@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: #2d1e2f;
+    background-color: #fff9f5;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(255, 182, 193, 0.28) 0%, transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(255, 224, 130, 0.28) 0%, transparent 34%),
+      radial-gradient(circle at 75% 84%, rgba(168, 230, 207, 0.25) 0%, transparent 38%),
+      radial-gradient(rgba(255, 107, 139, 0.12) 1.25px, transparent 1.25px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Die-cut vinyl sticker feel */
+.sticker-cutout {
+  filter:
+    drop-shadow(0 2px 0 #ffffff)
+    drop-shadow(0 -2px 0 #ffffff)
+    drop-shadow(2px 0 0 #ffffff)
+    drop-shadow(-2px 0 0 #ffffff)
+    drop-shadow(0 8px 14px rgba(45, 30, 47, 0.14));
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.sticker-cutout:hover {
+  filter:
+    drop-shadow(0 2.5px 0 #ffffff)
+    drop-shadow(0 -2.5px 0 #ffffff)
+    drop-shadow(2.5px 0 0 #ffffff)
+    drop-shadow(-2.5px 0 0 #ffffff)
+    drop-shadow(0 14px 22px rgba(255, 107, 139, 0.24));
+}
+
+/* Tactile 3D sticker button */
+.btn-tactile-pink {
+  box-shadow: 0 5px 0 #d9466a, 0 12px 24px -6px rgba(255, 107, 139, 0.45);
+}
+.btn-tactile-pink:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #d9466a, 0 6px 12px -4px rgba(255, 107, 139, 0.35);
+}
+
+.btn-tactile-mint {
+  box-shadow: 0 5px 0 #2b9d8f, 0 12px 24px -6px rgba(78, 205, 196, 0.45);
+}
+.btn-tactile-mint:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #2b9d8f, 0 6px 12px -4px rgba(78, 205, 196, 0.35);
+}
+
+.btn-tactile-cream {
+  box-shadow: 0 4px 0 #e6d5dc;
+}
+.btn-tactile-cream:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #e6d5dc;
+}
+
+/* Holographic shimmer pass */
+@keyframes holoSweep {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
+}
+
+.holo-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.45) 38%,
+    rgba(255, 214, 232, 0.35) 45%,
+    rgba(195, 245, 235, 0.35) 52%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  animation: holoSweep 5.5s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
