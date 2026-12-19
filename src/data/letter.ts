@@ -26,24 +26,14 @@ export interface TermClause {
 }
 
 export const TERMS_AND_CONDITIONS: TermClause[] = [
-  { number: 1, text: 'Listen to unlimited bakbak — no skipping episodes!' },
-  { number: 2, text: 'Read all my dramatic poems & hype the poet! 😂' },
-  { number: 3, text: 'Permanent unpaid role: my first official poem reader.' },
-  { number: 4, text: 'Laugh at my terrible jokes (fake laughs accepted).' },
-  { number: 5, text: 'Answer random midnight philosophy & weird questions.' },
-  { number: 6, text: 'Never leave my memes & reels on seen! 😂' },
-  { number: 7, text: 'Send regular cooking, Advocate & travel updates.' },
-  { number: 8, text: 'Kailash trip together is a mandatory promise! 🏔️' },
+  { number: 1, text: 'Laugh at my terrible jokes (fake laughs accepted).' },
+  { number: 2, text: 'Answer random midnight philosophy & weird questions.' },
+  { number: 3, text: 'Kailash trip together is a mandatory promise! 🏔️' },
   {
-    number: 9,
+    number: 4,
     text: "No pretending on tough days — I'm always here to listen.",
   },
-  { number: 10, text: 'My occasional craziness has no uninstall button!' },
-  { number: 11, text: 'Chocolate VIPs occasionally owe bestie chocolates! 🍫' },
-  { number: 12, text: 'Little surprises to make you smile deserve tiny hype.' },
-  { number: 13, text: 'Big life updates must arrive as Breaking News!' },
-  { number: 14, text: 'Unlimited teasing allowed, unlimited kindness required.' },
-  { number: 15, text: 'No Auto-Unfriend, no ghosting, no expiry date!' },
+  { number: 5, text: 'Chocolate VIPs occasionally owe bestie chocolates! 🍫' },
 ]
 
 export const SPECIAL_PRIVILEGES = [

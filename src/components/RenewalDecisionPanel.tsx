@@ -9,7 +9,6 @@ import { CuteSticker } from './Stickers'
 interface RenewalDecisionPanelProps {
   stage: FlowStage
   selectedPlan: PlanId
-  selectedPerksCount: number
   friendName: string
   senderName: string
   friendEmail: string
@@ -23,7 +22,6 @@ interface RenewalDecisionPanelProps {
 export function RenewalDecisionPanel({
   stage,
   selectedPlan,
-  selectedPerksCount,
   friendName,
   senderName,
   friendEmail,
@@ -124,7 +122,7 @@ export function RenewalDecisionPanel({
           >
             <div className="text-center md:text-left space-y-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4]">
-                <Sparkles className="w-3.5 h-3.5" /> Step 3 · Final Decision
+                <Sparkles className="w-3.5 h-3.5" /> Final Decision
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
                 Ready to activate, {friendName}?
@@ -133,10 +131,6 @@ export function RenewalDecisionPanel({
                 Selected:{' '}
                 <span className="text-[#2D1E2F] font-extrabold">
                   {activePlan.name}
-                </span>{' '}
-                +{' '}
-                <span className="text-[#FF6B8B] font-extrabold">
-                  {selectedPerksCount} bonus perks
                 </span>{' '}
                 ({activePlan.paymentMethod})
               </p>

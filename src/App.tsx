@@ -5,7 +5,6 @@ import { ArrowLeft, Camera, Sparkles, Volume2, VolumeX } from 'lucide-react'
 import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
-import { FriendshipStats } from './components/FriendshipStats'
 import {
   PrivilegesCard,
   PromiseCard,
@@ -14,7 +13,7 @@ import {
 } from './components/LetterSectionCards'
 import { OpeningSplash } from './components/OpeningSplash'
 import { PhotoGalleryCard } from './components/PhotoGalleryCard'
-import { PerksSelectorCard, SubscriptionTierCard } from './components/PlanSelector'
+import { SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
@@ -127,9 +126,9 @@ export function App() {
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(
     () => initialSub?.selectedPlan ?? 'bestie-pro'
   )
-  const [selectedPerks, setSelectedPerks] = useState<string[]>(
+  const [selectedPerks] = useState<string[]>(
     () =>
-      initialSub?.selectedPerks ?? PERK_ADDONS.slice(0, 4).map((p) => p.id)
+      initialSub?.selectedPerks ?? PERK_ADDONS.map((p) => p.id)
   )
   const [stickerToast, setStickerToast] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -235,12 +234,6 @@ export function App() {
         return 'Tap me! Mochi is waiting on your verdict~ 🍓'
     }
   }, [stage, selectedPlan, mascotMood, config.friendName, config.senderName])
-
-  const handleTogglePerk = (id: string) => {
-    setSelectedPerks((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    )
-  }
 
   const handleAdvanceCancel = () => {
     setHoverMood(null)
@@ -634,18 +627,15 @@ export function App() {
               <RenewalLetterCard />
             </StackCard>
             <StackCard index={3}>
-              <FriendshipStats yearsLabel={config.yearsLabel} />
-            </StackCard>
-            <StackCard index={4}>
               <PrivilegesCard />
             </StackCard>
-            <StackCard index={5}>
+            <StackCard index={4}>
               <TermsConditionsCard />
             </StackCard>
-            <StackCard index={6}>
+            <StackCard index={5}>
               <PromiseCard />
             </StackCard>
-            <StackCard index={7} disableScale>
+            <StackCard index={6} disableScale>
               <ActivatedCertificate
                 config={config}
                 friendEmail={friendEmail}
@@ -685,11 +675,8 @@ export function App() {
                 <StackCard index={1}>
                   <RenewalLetterCard />
                 </StackCard>
-                <StackCard index={2}>
-                  <FriendshipStats yearsLabel={config.yearsLabel} />
-                </StackCard>
                 {SUBSCRIPTION_PLANS.map((plan, idx) => (
-                  <StackCard key={plan.id} index={3 + idx}>
+                  <StackCard key={plan.id} index={2 + idx}>
                     <SubscriptionTierCard
                       plan={plan}
                       tierNumber={idx + 1}
@@ -699,33 +686,25 @@ export function App() {
                     />
                   </StackCard>
                 ))}
-                <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
-                  <PerksSelectorCard
-                    selectedPlan={selectedPlan}
-                    selectedPerks={selectedPerks}
-                    onTogglePerk={handleTogglePerk}
-                  />
-                </StackCard>
-                <StackCard index={4 + SUBSCRIPTION_PLANS.length}>
+                <StackCard index={2 + SUBSCRIPTION_PLANS.length}>
                   <PrivilegesCard />
                 </StackCard>
-                <StackCard index={5 + SUBSCRIPTION_PLANS.length}>
+                <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
                   <TermsConditionsCard />
                 </StackCard>
-                <StackCard index={6 + SUBSCRIPTION_PLANS.length}>
+                <StackCard index={4 + SUBSCRIPTION_PLANS.length}>
                   <PromiseCard />
                 </StackCard>
               </>
             )}
 
             <StackCard
-              index={stage === 'review' ? 7 + SUBSCRIPTION_PLANS.length : 1}
+              index={stage === 'review' ? 5 + SUBSCRIPTION_PLANS.length : 1}
               disableScale
             >
               <RenewalDecisionPanel
                 stage={stage}
                 selectedPlan={selectedPlan}
-                selectedPerksCount={selectedPerks.length}
                 friendName={config.friendName}
                 senderName={config.senderName}
                 friendEmail={friendEmail}
