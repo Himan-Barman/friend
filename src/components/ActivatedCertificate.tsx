@@ -401,6 +401,7 @@ export function ActivatedCertificate({
               whileDrag={{ scale: s.scale * 1.2, zIndex: 40 }}
               onDoubleClick={() => handleRemoveSticker(s.uid)}
               title="Drag to move • Double-click to peel off"
+              data-lenis-prevent-touch
               style={{
                 left: `${s.x}%`,
                 top: `${s.y}%`,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useTransform } from 'framer-motion'
+import { useLenis } from 'lenis/react'
 
 interface StackCardProps {
   index: number
@@ -9,9 +10,9 @@ interface StackCardProps {
 }
 
 /**
- * High-performance sticky scroll-stacking card wrapper.
+ * High-performance sticky scroll-stacking card wrapper synced with Lenis RAF.
  * Tracks scroll via an un-stuck static anchor above each card so every card
- * fans cleanly at the top edge without sticky layout-read jitter or lag.
+ * fans cleanly at the top edge without sticky layout-read jitter or frame lag.
  */
 export function StackCard({
   index,
@@ -24,6 +25,23 @@ export function StackCard({
   const [stickyTop, setStickyTop] = useState(12 + index * 9)
   const [startScrollY, setStartScrollY] = useState(0)
   const [fitsViewport, setFitsViewport] = useState(true)
+
+  const scrollY = useMotionValue(
+    typeof window !== 'undefined' ? window.scrollY : 0
+  )
+
+  const lenisInstance = useLenis((lenis) => {
+    scrollY.set(lenis.scroll)
+  })
+
+  useEffect(() => {
+    if (lenisInstance) return
+    const onNativeScroll = () => {
+      scrollY.set(window.scrollY)
+    }
+    window.addEventListener('scroll', onNativeScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onNativeScroll)
+  }, [lenisInstance, scrollY])
 
   useEffect(() => {
     const anchor = anchorRef.current
@@ -60,7 +78,6 @@ export function StackCard({
     }
   }, [index])
 
-  const { scrollY } = useScroll()
   const scale = useTransform(
     scrollY,
     [startScrollY, startScrollY + 1800],

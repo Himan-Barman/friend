@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useLenis } from 'lenis/react'
 import { Sparkles } from 'lucide-react'
 import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
+import { OpeningSplash } from './components/OpeningSplash'
 import { PerksSelectorCard, SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
@@ -69,12 +71,45 @@ export function App() {
     })
   )
   const [stage, setStage] = useState<FlowStage>('review')
+  const [showOpening, setShowOpening] = useState(true)
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<PlanId>('bestie-pro')
   const [selectedPerks, setSelectedPerks] = useState<string[]>(() =>
     PERK_ADDONS.slice(0, 4).map((p) => p.id)
   )
   const [stickerToast, setStickerToast] = useState<string | null>(null)
+
+  const lenis = useLenis()
+
+  const handleCloseOpening = useCallback(() => {
+    setShowOpening(false)
+  }, [])
+
+  useEffect(() => {
+    if (!lenis) return
+    if (showOpening) {
+      lenis.stop()
+    } else {
+      lenis.start()
+      lenis.resize()
+    }
+  }, [lenis, showOpening])
+
+  useEffect(() => {
+    if (!lenis) return
+    const rafId = window.requestAnimationFrame(() => {
+      lenis.resize()
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [lenis, stage, selectedPlan])
+
+  const scrollToTop = useCallback(() => {
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 0.9 })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [lenis])
 
   const showToast = (msg: string) => {
     setStickerToast(msg)
@@ -200,12 +235,22 @@ export function App() {
   const handleActivate = () => {
     setHoverMood(null)
     setStage('activated')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scrollToTop()
     void dispatchRenewalEmails(selectedPlan, false)
   }
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      <AnimatePresence>
+        {showOpening && (
+          <OpeningSplash
+            friendName={config.friendName}
+            senderName={config.senderName}
+            onComplete={handleCloseOpening}
+          />
+        )}
+      </AnimatePresence>
+
       <FloatingStickerField
         isSadMode={stage === 'cancel-1' || stage === 'cancel-2' || stage === 'paused'}
         onStickerPop={showToast}
@@ -410,7 +455,7 @@ export function App() {
             }}
             onReplay={() => {
               setStage('review')
-              window.scrollTo({ top: 0, behavior: 'smooth' })
+              scrollToTop()
             }}
           />
         ) : (
