@@ -288,44 +288,52 @@ export function TermsConditionsCard() {
         </AnimatePresence>
       </div>
 
-      {/* Footer Navigation + Smile Agree */}
-      <div className="mt-3 pt-3 border-t border-[#EDE0E7] flex flex-wrap items-center justify-between gap-2">
+      {/* Footer Navigation + Smile Agree (single row on mobile & desktop) */}
+      <div className="mt-3 pt-3 border-t border-[#EDE0E7] flex items-center justify-between gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => setSmiled((s) => !s)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-extrabold cursor-pointer transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border-2 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             smiled
               ? 'bg-[#D9FBF2] border-[#2B9D8F] text-[#176E63]'
               : 'bg-white border-[#E6CFD9] text-[#6E5A6F]'
           }`}
         >
           <span
-            className={`w-4 h-4 rounded-md flex items-center justify-center border ${
+            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-md flex items-center justify-center border shrink-0 ${
               smiled
                 ? 'bg-[#2B9D8F] border-[#2B9D8F] text-white'
                 : 'bg-white border-[#C8B2BF]'
             }`}
           >
-            {smiled && <Check className="w-3 h-3 stroke-[3]" />}
+            {smiled && <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />}
           </span>
-          Smiling &amp; Agree 😊
+          <span>Smiling &amp; Agree 😊</span>
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             disabled={step === 0}
+            aria-label="Previous clauses"
             onClick={() => setStep((s) => Math.max(0, s - 1))}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF4F8] disabled:opacity-40 disabled:cursor-not-allowed text-[#2D1E2F] text-xs font-extrabold border-2 border-[#E6CFD9] cursor-pointer inline-flex items-center gap-1"
+            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF4F8] disabled:opacity-40 disabled:cursor-not-allowed text-[#2D1E2F] text-[11px] sm:text-xs font-extrabold border-2 border-[#E6CFD9] cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Back</span>
           </button>
           <button
             type="button"
             onClick={() => setStep((s) => (s + 1) % TERMS_STEPS.length)}
-            className="px-3.5 py-1.5 rounded-xl bg-[#FFF3CD] hover:bg-[#FFE8A3] text-[#6B4B00] text-xs font-extrabold border-2 border-[#FFD166] cursor-pointer inline-flex items-center gap-1"
+            className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#FFF3CD] hover:bg-[#FFE8A3] text-[#6B4B00] text-[11px] sm:text-xs font-extrabold border-2 border-[#FFD166] cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
           >
-            {step < 2 ? 'Next 5' : 'Back to 1–5'}{' '}
+            {step < 2 ? (
+              <>
+                Next<span className="hidden sm:inline"> 5</span>
+              </>
+            ) : (
+              '1–5'
+            )}
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

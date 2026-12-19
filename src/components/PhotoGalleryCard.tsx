@@ -45,9 +45,9 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
     id: 'drama',
     src: dramaPhoto,
     tag: '🎭 MOOD FORECAST',
-    title: 'Teasing vs. Dramatic Pout',
+    title: 'Roasting vs. Dramatic Pout',
     caption:
-      'Unlimited teasing on the left, iconic crossed-arms Future Advocate pout on the right!',
+      'Unlimited roasting on the left, iconic crossed-arms Future Advocate pout on the right!',
   },
   {
     id: 'books',
