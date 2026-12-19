@@ -23,15 +23,17 @@ export function SubscriptionTierCard({
     <motion.button
       type="button"
       onClick={() => onSelect(plan.id)}
+      aria-pressed={isSelected}
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.99 }}
-      className={`group relative w-full min-h-[480px] md:min-h-[360px] flex flex-col justify-center text-left rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-7 border-[2.5px] transition-colors cursor-pointer bg-gradient-to-br ${plan.bgTint} ${
+      className={`subscription-tier group relative w-full min-h-[480px] md:min-h-[360px] flex flex-col justify-center text-left rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-7 border-[2.5px] transition-colors cursor-pointer bg-gradient-to-br ${plan.bgTint} ${
         isSelected
           ? 'border-[#2D1E2F] ring-4 ring-[#FF6B8B]/20 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]'
           : 'border-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]'
       }`}
     >
       <div className="grid grid-cols-1 md:grid-cols-[290px_1fr] lg:grid-cols-[320px_1fr] gap-3.5 sm:gap-7 items-center">
+        {isSelected && <span className="tier-selected-marker" aria-hidden="true"><Check className="w-3 h-3" /> YOUR PICK</span>}
         {/* Visual Showcase Frame */}
         <div className="relative w-full h-40 sm:h-auto sm:aspect-[6/5] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#2D1E2F]/20 bg-white shadow-xs">
           {plan.photoSrc ? (

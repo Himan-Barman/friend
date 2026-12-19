@@ -19,6 +19,8 @@ import { StackCard } from './components/StackCard'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
 import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
 import { sendRenewalEmails } from './services/emailService'
+import { rememberSavedEmail } from './services/googleAuth'
+import { DeckNavigator } from './components/DeckNavigator'
 import type {
   EmailDeliveryState,
   FlowStage,
@@ -61,6 +63,7 @@ function saveSubscriptionToStorage(sub: SavedSubscription) {
   } catch {
     // Ignore storage write errors
   }
+  rememberSavedEmail(sub.friendEmail)
 }
 
 function getInitialConfig(): PersonalizationConfig {
@@ -314,7 +317,8 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="bestie-portal relative min-h-screen flex flex-col">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <audio
         ref={audioRef}
         src={MUSIC_SRC}
@@ -377,7 +381,7 @@ export function App() {
       </AnimatePresence>
 
       {/* Top Navigation Pill Bar */}
-      <header className="relative z-10 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
+      <header inert={showOpening} className="portal-header relative z-10 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
         <div className="rounded-full bg-white/90 backdrop-blur-md border-2 border-[#2D1E2F] px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 shadow-[0_4px_0_#2D1E2F]">
           <button
             type="button"
@@ -442,13 +446,15 @@ export function App() {
       </header>
 
       {/* Main Content (Scroll-Stacking Deck or Photo Gallery Only) */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
+      <main id="main-content" inert={showOpening} className="portal-deck relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
         {showGalleryOnly ? (
           <PhotoGalleryCard />
         ) : (
           <>
+            {/* Keep every section in the same stacking context. */}
+            <DeckNavigator stage={stage} selectedPlan={selectedPlan} disabled={showOpening} />
             {/* Card 0: Hero Card */}
-            <StackCard index={0}>
+            <StackCard index={0} id="welcome" label="Your friendship renewal" className="hero-stack">
           <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden">
           {/* Decorative soft corner stickers inside hero */}
           <div className="hidden sm:block absolute -top-3 -right-3 rotate-12 opacity-90 pointer-events-auto">
@@ -470,7 +476,7 @@ export function App() {
                 </span>
               </div>
 
-              <h1 className="text-[1.55rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
+              <h1 className="text-[1.9rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
                 {(stage === 'activated' || stage === 'member') &&
                 selectedPlan === 'starter' ? (
                   <>
@@ -499,6 +505,7 @@ export function App() {
                 {config.customNote}
               </p>
 
+              <div className="hero-renewal-meta"><span className="renewal-dot" /> 2027 Renewal <span className="meta-divider" /> 3 sweet plans <span className="meta-divider" /> Paid in treats</div>
               {/* Cute Sticker Strip for mobile/tablet */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
                 <CuteSticker
@@ -623,10 +630,10 @@ export function App() {
             <StackCard index={1}>
               <PhotoGalleryCard />
             </StackCard>
-            <StackCard index={2}>
+            <StackCard index={2} id="letter" label="A letter for you">
               <RenewalLetterCard />
             </StackCard>
-            <StackCard index={3}>
+            <StackCard index={3} id="perks" label="Your friendship privileges">
               <PrivilegesCard />
             </StackCard>
             <StackCard index={4}>
@@ -635,7 +642,7 @@ export function App() {
             <StackCard index={5}>
               <PromiseCard />
             </StackCard>
-            <StackCard index={6} disableScale>
+            <StackCard index={6} id="renew" label="Your active pass" disableScale>
               <ActivatedCertificate
                 config={config}
                 friendEmail={friendEmail}
@@ -672,11 +679,11 @@ export function App() {
           <>
             {stage === 'review' && (
               <>
-                <StackCard index={1}>
+                <StackCard index={1} id="letter" label="A letter for you">
                   <RenewalLetterCard />
                 </StackCard>
                 {SUBSCRIPTION_PLANS.map((plan, idx) => (
-                  <StackCard key={plan.id} index={2 + idx}>
+                  <StackCard key={plan.id} index={2 + idx} id={idx === 0 ? 'plans' : undefined} label={`${plan.name} plan`}>
                     <SubscriptionTierCard
                       plan={plan}
                       tierNumber={idx + 1}
@@ -686,7 +693,7 @@ export function App() {
                     />
                   </StackCard>
                 ))}
-                <StackCard index={2 + SUBSCRIPTION_PLANS.length}>
+                <StackCard index={2 + SUBSCRIPTION_PLANS.length} id="perks" label="Your friendship privileges">
                   <PrivilegesCard />
                 </StackCard>
                 <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
@@ -700,6 +707,8 @@ export function App() {
 
             <StackCard
               index={stage === 'review' ? 5 + SUBSCRIPTION_PLANS.length : 1}
+              id="renew"
+              label="Confirm your renewal"
               disableScale
             >
               <RenewalDecisionPanel
@@ -721,8 +730,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center">
-        <p className="text-xs font-bold text-[#8B738E]">
+      <footer inert={showOpening} className="portal-footer relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center">
+        <p className="text-xs font-bold text-[#8B738E] leading-relaxed">
           BestiePass™ Portal · Billing Currency: Free Vibes, 1 Kinder Joy &amp; 1
           Chocolate · Zero Unsubscribe Penalties (mostly) 💖
           {(stage === 'activated' || stage === 'member') && (

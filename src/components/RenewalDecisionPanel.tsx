@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { HeartHandshake, Mail, RotateCcw, Sparkles } from 'lucide-react'
+import { HeartHandshake, RotateCcw, Sparkles } from 'lucide-react'
 import { CANCEL_STAGES, SUBSCRIPTION_PLANS } from '../data/plans'
 import { isValidEmail } from '../services/emailService'
 import type { FlowStage, MascotMood, PlanId } from '../types/friendship'
+import { EmailPickerField } from './EmailPickerField'
 import { CuteSticker } from './Stickers'
 
 interface RenewalDecisionPanelProps {
@@ -68,53 +69,29 @@ export function RenewalDecisionPanel({
     onActivate()
   }
 
-  const renderEmailField = (compact = false) => (
-    <div
-      className={`rounded-2xl border-2 transition-colors text-left ${
-        emailError
-          ? 'bg-[#FFF3F6] border-[#FF4D6D]'
-          : 'bg-[#FFF9FB] border-[#EFE0E8]'
-      } ${compact ? 'p-3.5 max-w-md mx-auto mb-5' : 'p-4'}`}
-    >
-      <label className="block">
-        <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2D1E2F]">
-          <Mail className="w-3.5 h-3.5 text-[#FF6B8B]" />
-          {friendName}&apos;s Email Address (Required for Pass Delivery)
-        </span>
-        <input
-          ref={emailInputRef}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          value={friendEmail}
-          onChange={(e) => {
-            onChangeFriendEmail(e.target.value)
-            if (emailError && isValidEmail(e.target.value)) {
-              setEmailError(null)
-            }
-          }}
-          placeholder="brishti@gmail.com"
-          className="mt-2 w-full rounded-xl border-2 border-[#E6CFD9] focus:border-[#FF6B8B] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2D1E2F] outline-none"
-        />
-      </label>
-      {emailError ? (
-        <p className="mt-1.5 text-xs font-extrabold text-[#D90429]">
-          {emailError}
-        </p>
-      ) : (
-        <p className="mt-1.5 text-[11px] sm:text-xs font-semibold text-[#6E5A6F]">
-          When you click Activate, confirmation emails go to your inbox and {senderName}&apos;s! ✨
-        </p>
-      )}
-    </div>
-  )
+  const handleEmailChange = (nextEmail: string) => {
+    onChangeFriendEmail(nextEmail)
+    if (emailError && isValidEmail(nextEmail)) {
+      setEmailError(null)
+    }
+  }
+
+  const handleClearEmailError = () => {
+    setEmailError(null)
+  }
 
   return (
     <section className="w-full">
       <AnimatePresence mode="wait">
         {stage === 'review' && (
-          <motion.div
+          <motion.form
             key="review"
+            autoComplete="on"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleTryActivate()
+            }}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -136,16 +113,23 @@ export function RenewalDecisionPanel({
               </p>
             </div>
 
-            {renderEmailField(false)}
+            <EmailPickerField
+              friendName={friendName}
+              senderName={senderName}
+              value={friendEmail}
+              error={emailError}
+              inputRef={emailInputRef}
+              onChange={handleEmailChange}
+              onClearError={handleClearEmailError}
+            />
 
             <div className="flex flex-col sm:flex-row items-center justify-end gap-3.5 w-full">
               <motion.button
-                type="button"
+                type="submit"
                 onMouseEnter={() => onHoverMood('excited')}
                 onMouseLeave={() => onHoverMood(null)}
                 onFocus={() => onHoverMood('excited')}
                 onBlur={() => onHoverMood(null)}
-                onClick={handleTryActivate}
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.96 }}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg tracking-wide border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer flex items-center justify-center gap-2.5"
@@ -173,12 +157,18 @@ export function RenewalDecisionPanel({
                 Hmm... Don&apos;t Renew
               </motion.button>
             </div>
-          </motion.div>
+          </motion.form>
         )}
 
         {(stage === 'cancel-1' || stage === 'cancel-2') && (
-          <motion.div
+          <motion.form
             key={stage}
+            autoComplete="on"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleTryActivate()
+            }}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -202,14 +192,24 @@ export function RenewalDecisionPanel({
               {CANCEL_STAGES[stage].subtitle}
             </p>
 
-            {!isValidEmail(friendEmail) && renderEmailField(true)}
+            {!isValidEmail(friendEmail) && (
+              <EmailPickerField
+                friendName={friendName}
+                senderName={senderName}
+                value={friendEmail}
+                error={emailError}
+                compact
+                inputRef={emailInputRef}
+                onChange={handleEmailChange}
+                onClearError={handleClearEmailError}
+              />
+            )}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <motion.button
-                type="button"
+                type="submit"
                 onMouseEnter={() => onHoverMood('excited')}
                 onMouseLeave={() => onHoverMood(null)}
-                onClick={handleTryActivate}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-display font-bold text-lg border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer"
@@ -230,12 +230,18 @@ export function RenewalDecisionPanel({
                   : CANCEL_STAGES[stage].leaveButton}
               </motion.button>
             </div>
-          </motion.div>
+          </motion.form>
         )}
 
         {stage === 'paused' && (
-          <motion.div
+          <motion.form
             key="paused"
+            autoComplete="on"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleTryActivate()
+            }}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -258,12 +264,22 @@ export function RenewalDecisionPanel({
               brings everything back!
             </p>
 
-            {!isValidEmail(friendEmail) && renderEmailField(true)}
+            {!isValidEmail(friendEmail) && (
+              <EmailPickerField
+                friendName={friendName}
+                senderName={senderName}
+                value={friendEmail}
+                error={emailError}
+                compact
+                inputRef={emailInputRef}
+                onChange={handleEmailChange}
+                onClearError={handleClearEmailError}
+              />
+            )}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <motion.button
-                type="button"
-                onClick={handleTryActivate}
+                type="submit"
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.96 }}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer inline-flex items-center justify-center gap-2"
@@ -281,7 +297,7 @@ export function RenewalDecisionPanel({
                 Back to Plans
               </button>
             </div>
-          </motion.div>
+          </motion.form>
         )}
       </AnimatePresence>
     </section>

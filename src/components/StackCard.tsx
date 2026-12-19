@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useMotionValue, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import { useLenis } from 'lenis/react'
 
 interface StackCardProps {
   index: number
+  id?: string
+  label?: string
   children: ReactNode
   className?: string
   disableScale?: boolean
@@ -18,8 +20,11 @@ export function StackCard({
   index,
   children,
   className = '',
+  id,
+  label,
   disableScale = false,
 }: StackCardProps) {
+  const reducedMotion = useReducedMotion()
   const anchorRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const [stickyTop, setStickyTop] = useState(10 + Math.min(index, 7) * 7)
@@ -81,20 +86,22 @@ export function StackCard({
   const scale = useTransform(
     scrollY,
     [startScrollY, startScrollY + 1800],
-    [1, disableScale || !fitsViewport ? 1 : 0.89]
+    [1, disableScale || reducedMotion || !fitsViewport ? 1 : 0.89]
   )
 
   return (
     <>
-      <div ref={anchorRef} aria-hidden="true" className="h-0 w-full pointer-events-none" />
+      <div id={id} ref={anchorRef} aria-hidden="true" className="h-0 w-full pointer-events-none" />
       <div
         ref={stickyRef}
+        role={label ? 'region' : undefined}
+        aria-label={label}
         style={{
           position: 'sticky',
           top: `${stickyTop}px`,
           zIndex: 10 + index,
         }}
-        className={`mb-5 sm:mb-7 last:mb-0 ${className}`}
+        className={`stack-card mb-6 sm:mb-9 last:mb-0 ${className}`}
       >
         <motion.div
           style={{ scale, transformOrigin: '50% 0%' }}
