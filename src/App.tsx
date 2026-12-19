@@ -13,6 +13,7 @@ import {
   TermsConditionsCard,
 } from './components/LetterSectionCards'
 import { OpeningSplash } from './components/OpeningSplash'
+import { PhotoGalleryCard } from './components/PhotoGalleryCard'
 import { PerksSelectorCard, SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
@@ -25,9 +26,41 @@ import type {
   MascotMood,
   PersonalizationConfig,
   PlanId,
+  SavedSubscription,
 } from './types/friendship'
 
 const STORAGE_KEY = 'bestiepass_personalization_v2'
+const SUBSCRIPTION_STORAGE_KEY = 'bestiepass_active_subscription_v1'
+
+function getSavedSubscription(): SavedSubscription | null {
+  try {
+    const raw = window.localStorage.getItem(SUBSCRIPTION_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<SavedSubscription>
+    if (parsed.selectedPlan && parsed.passCode && parsed.activationTime) {
+      return {
+        friendEmail: parsed.friendEmail || '',
+        selectedPlan: parsed.selectedPlan,
+        selectedPerks: Array.isArray(parsed.selectedPerks)
+          ? parsed.selectedPerks
+          : PERK_ADDONS.slice(0, 4).map((p) => p.id),
+        passCode: parsed.passCode,
+        activationTime: parsed.activationTime,
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null
+}
+
+function saveSubscriptionToStorage(sub: SavedSubscription) {
+  try {
+    window.localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(sub))
+  } catch {
+    // Ignore storage write errors
+  }
+}
 
 function getInitialConfig(): PersonalizationConfig {
   const params = new URLSearchParams(window.location.search)
@@ -60,28 +93,40 @@ function getInitialConfig(): PersonalizationConfig {
 }
 
 export function App() {
+  const [initialSub] = useState<SavedSubscription | null>(getSavedSubscription)
   const [config] = useState<PersonalizationConfig>(getInitialConfig)
-  const [friendEmail, setFriendEmail] = useState('')
+  const [friendEmail, setFriendEmail] = useState(
+    () => initialSub?.friendEmail ?? ''
+  )
   const [emailState, setEmailState] = useState<EmailDeliveryState>({
     status: 'idle',
     message: '',
   })
-  const [passCode] = useState(
-    () => `BST-${Math.floor(1000 + Math.random() * 9000)}-VIP`
+  const [passCode, setPassCode] = useState(
+    () =>
+      initialSub?.passCode ??
+      `BST-${Math.floor(1000 + Math.random() * 9000)}-VIP`
   )
-  const [activationTime] = useState(() =>
-    new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    })
+  const [activationTime, setActivationTime] = useState(
+    () =>
+      initialSub?.activationTime ??
+      new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
   )
-  const [stage, setStage] = useState<FlowStage>('review')
+  const [stage, setStage] = useState<FlowStage>(() =>
+    initialSub ? 'member' : 'review'
+  )
   const [showOpening, setShowOpening] = useState(true)
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
-  const [selectedPlan, setSelectedPlan] = useState<PlanId>('bestie-pro')
-  const [selectedPerks, setSelectedPerks] = useState<string[]>(() =>
-    PERK_ADDONS.slice(0, 4).map((p) => p.id)
+  const [selectedPlan, setSelectedPlan] = useState<PlanId>(
+    () => initialSub?.selectedPlan ?? 'bestie-pro'
+  )
+  const [selectedPerks, setSelectedPerks] = useState<string[]>(
+    () =>
+      initialSub?.selectedPerks ?? PERK_ADDONS.slice(0, 4).map((p) => p.id)
   )
   const [stickerToast, setStickerToast] = useState<string | null>(null)
 
@@ -125,7 +170,7 @@ export function App() {
   }
 
   const mascotMood: MascotMood = useMemo(() => {
-    if (stage === 'activated') {
+    if (stage === 'activated' || stage === 'member') {
       return selectedPlan === 'starter' ? 'pleading' : 'celebrating'
     }
     if (stage === 'paused') return 'paused'
@@ -134,7 +179,10 @@ export function App() {
   }, [stage, selectedPlan, hoverMood])
 
   const mascotQuip = useMemo(() => {
-    if (stage === 'activated' && selectedPlan === 'starter') {
+    if (
+      (stage === 'activated' || stage === 'member') &&
+      selectedPlan === 'starter'
+    ) {
       return `Free tier?! Cute little miser ${config.friendName} kept all the snacks from ${config.senderName} 🥺💸`
     }
     switch (mascotMood) {
@@ -152,7 +200,7 @@ export function App() {
   }, [stage, selectedPlan, mascotMood, config.friendName, config.senderName])
 
   const statusBadge = useMemo(() => {
-    if (stage === 'activated') {
+    if (stage === 'activated' || stage === 'member') {
       if (selectedPlan === 'starter') {
         return {
           label: 'ACTIVE • MISER MODE 💸',
@@ -161,7 +209,7 @@ export function App() {
         }
       }
       return {
-        label: 'ACTIVE • RENEWED',
+        label: stage === 'member' ? 'ALREADY ACTIVATED ✓' : 'ACTIVE • RENEWED',
         classes: 'bg-[#D9FBF2] text-[#176E63] border-[#4ECDC4]',
         dot: 'bg-[#2B9D8F]',
       }
@@ -241,8 +289,34 @@ export function App() {
   const handleActivate = () => {
     setHoverMood(null)
     setStage('activated')
+    saveSubscriptionToStorage({
+      friendEmail,
+      selectedPlan,
+      selectedPerks,
+      passCode,
+      activationTime,
+    })
     scrollToTop()
     void dispatchRenewalEmails(selectedPlan, false)
+  }
+
+  const handleResetSavedPass = () => {
+    try {
+      window.localStorage.removeItem(SUBSCRIPTION_STORAGE_KEY)
+    } catch {
+      // Ignore storage failures
+    }
+    setPassCode(`BST-${Math.floor(1000 + Math.random() * 9000)}-VIP`)
+    setActivationTime(
+      new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    )
+    setEmailState({ status: 'idle', message: '' })
+    setStage('review')
+    scrollToTop()
   }
 
   return (
@@ -252,6 +326,7 @@ export function App() {
           <OpeningSplash
             friendName={config.friendName}
             senderName={config.senderName}
+            alreadyActive={stage === 'member'}
             onComplete={handleCloseOpening}
           />
         )}
@@ -325,12 +400,13 @@ export function App() {
               </div>
 
               <h1 className="text-[1.55rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
-                {stage === 'activated' && selectedPlan === 'starter' ? (
+                {(stage === 'activated' || stage === 'member') &&
+                selectedPlan === 'starter' ? (
                   <>
                     Renewed on Free...{' '}
                     <span className="text-[#EA580C]">Okay Cutie Miser!</span> 🥺💸
                   </>
-                ) : stage === 'activated' ? (
+                ) : stage === 'activated' || stage === 'member' ? (
                   <>
                     Friendship <span className="text-[#2B9D8F]">Activated</span> for
                     Life!
@@ -452,6 +528,13 @@ export function App() {
             }}
             onUpgradePlan={(nextPlan) => {
               setSelectedPlan(nextPlan)
+              saveSubscriptionToStorage({
+                friendEmail,
+                selectedPlan: nextPlan,
+                selectedPerks,
+                passCode,
+                activationTime,
+              })
               showToast(
                 nextPlan === 'bestie-pro'
                   ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
@@ -464,6 +547,59 @@ export function App() {
               scrollToTop()
             }}
           />
+        ) : stage === 'member' ? (
+          <>
+            <StackCard index={1}>
+              <PhotoGalleryCard />
+            </StackCard>
+            <StackCard index={2}>
+              <RenewalLetterCard />
+            </StackCard>
+            <StackCard index={3}>
+              <FriendshipStats yearsLabel={config.yearsLabel} />
+            </StackCard>
+            <StackCard index={4}>
+              <PrivilegesCard />
+            </StackCard>
+            <StackCard index={5}>
+              <TermsConditionsCard />
+            </StackCard>
+            <StackCard index={6}>
+              <PromiseCard />
+            </StackCard>
+            <StackCard index={7} disableScale>
+              <ActivatedCertificate
+                config={config}
+                friendEmail={friendEmail}
+                emailState={emailState}
+                passCode={passCode}
+                activationTime={activationTime}
+                selectedPlan={selectedPlan}
+                selectedPerks={selectedPerks}
+                isReturningMember
+                onRetryEmail={() => {
+                  void dispatchRenewalEmails(selectedPlan, false)
+                }}
+                onUpgradePlan={(nextPlan) => {
+                  setSelectedPlan(nextPlan)
+                  saveSubscriptionToStorage({
+                    friendEmail,
+                    selectedPlan: nextPlan,
+                    selectedPerks,
+                    passCode,
+                    activationTime,
+                  })
+                  showToast(
+                    nextPlan === 'bestie-pro'
+                      ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
+                      : 'Chocolate VIP secured! Bestie fed 🍫💖'
+                  )
+                  void dispatchRenewalEmails(nextPlan, true)
+                }}
+                onReplay={handleResetSavedPass}
+              />
+            </StackCard>
+          </>
         ) : (
           <>
             {stage === 'review' && (
@@ -530,6 +666,15 @@ export function App() {
         <p className="text-xs font-bold text-[#8B738E]">
           BestiePass™ Portal · Billing Currency: Free Vibes, 1 Kinder Joy &amp; 1
           Chocolate · Zero Unsubscribe Penalties (mostly) 💖
+          {(stage === 'activated' || stage === 'member') && (
+            <button
+              type="button"
+              onClick={handleResetSavedPass}
+              className="ml-2 underline opacity-45 hover:opacity-100 cursor-pointer"
+            >
+              Reset pass
+            </button>
+          )}
         </p>
       </footer>
     </div>

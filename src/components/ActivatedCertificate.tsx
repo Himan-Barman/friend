@@ -29,6 +29,7 @@ interface ActivatedCertificateProps {
   activationTime: string
   selectedPlan: PlanId
   selectedPerks: string[]
+  isReturningMember?: boolean
   onRetryEmail: () => void
   onUpgradePlan: (nextPlan: PlanId) => void
   onReplay: () => void
@@ -42,6 +43,7 @@ export function ActivatedCertificate({
   activationTime,
   selectedPlan,
   selectedPerks,
+  isReturningMember = false,
   onRetryEmail,
   onUpgradePlan,
   onReplay,
@@ -73,6 +75,8 @@ export function ActivatedCertificate({
   })
 
   useEffect(() => {
+    if (isReturningMember) return
+
     if (isMiserMode) {
       confetti({
         particleCount: 18,
@@ -107,7 +111,7 @@ export function ActivatedCertificate({
       })
     }, 320)
     return () => window.clearTimeout(timer)
-  }, [isMiserMode])
+  }, [isMiserMode, isReturningMember])
 
   const handleCopyReceipt = async () => {
     const perksText =
@@ -286,6 +290,170 @@ export function ActivatedCertificate({
     link.click()
   }
 
+  const lastCardContent = (
+    <div className="w-full min-h-[480px] md:min-h-[380px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
+      {isReturningMember && (
+        <div className="rounded-xl bg-[#E3FAF4] border border-[#4ECDC4] px-3.5 py-2 text-xs font-extrabold text-[#176E63] text-center">
+          ✨ Already Activated for 2027 — No need to renew or purchase again!
+        </div>
+      )}
+
+      {/* Compact Active Pass Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#EDE0E7]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src={brishtiBaddiePhoto}
+            alt={`${config.friendName} VIP`}
+            className="w-11 h-11 rounded-xl object-cover object-[50%_24%] border-2 border-[#2D1E2F] shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-sm sm:text-base font-bold text-[#2D1E2F] truncate">
+              {plan.name} · {plan.priceLabel}
+            </p>
+            <p className="text-[11px] font-mono font-bold text-[#7D687F]">
+              {passCode} • {activationTime}
+            </p>
+          </div>
+        </div>
+
+        <span
+          className={`px-3 py-1 rounded-xl border-2 font-mono font-extrabold text-xs tracking-wider ${
+            isMiserMode
+              ? 'bg-[#FFF3CD] border-[#EA580C] text-[#9A3412]'
+              : 'bg-[#D9FBF2] border-[#2B9D8F] text-[#176E63]'
+          }`}
+        >
+          {isMiserMode ? '✓ MISER MODE ($0)' : '✓ ACTIVATED'}
+        </span>
+      </div>
+
+      {/* Cute Bestie Miser Poem & Quick Upgrade (only when renewed on Free) */}
+      {isMiserMode && (
+        <div className="rounded-2xl bg-gradient-to-br from-[#FFF7E8] to-[#FFF0F6] border-2 border-[#FDBA74] p-4 flex flex-col sm:flex-row items-center gap-3.5">
+          <div className="shrink-0">
+            <CuteSticker kind="rain-cloud" size={56} interactive={false} />
+          </div>
+          <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
+            <p className="text-xs sm:text-sm font-extrabold text-[#9A3412]">
+              📜 Miser Poem for {config.friendName} (From Hungry {config.senderName}) 🥺
+            </p>
+            <p className="rounded-xl bg-white border border-dashed border-[#F7B98A] px-3 py-2 text-xs font-bold text-[#3F2D42] italic leading-relaxed">
+              Roses are red, Kinder Joys are sweet / You picked the Free Tier and hid
+              every treat / No chocolate for {config.senderName}, not even one bite /
+              Certified miser… yet still my bestie for life! 💖🍫
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => onUpgradePlan('bestie-pro')}
+                className="px-3 py-1.5 rounded-xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white text-xs font-extrabold border-2 border-[#2D1E2F] cursor-pointer"
+              >
+                Okay fine, 1 Kinder Joy 🥚
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpgradePlan('soulmate-vip')}
+                className="px-3 py-1.5 rounded-xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] text-xs font-extrabold border-2 border-[#2D1E2F] cursor-pointer"
+              >
+                Fine, 1 Chocolate Bar 🍫
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Email Delivery Status Banner */}
+      {emailState.status !== 'idle' && (
+        <div
+          className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            emailState.status === 'sent'
+              ? 'bg-[#EAFCF7] border-[#4ECDC4] text-[#176E63]'
+              : emailState.status === 'sending'
+                ? 'bg-[#EEF1FF] border-[#A5B4FC] text-[#354B8C]'
+                : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            {emailState.status === 'sending' ? (
+              <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
+            ) : (
+              <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
+            )}
+            <p className="min-w-0 text-xs sm:text-sm font-bold break-words">
+              {emailState.message}
+            </p>
+          </div>
+
+          {(emailState.status === 'error' ||
+            emailState.status === 'not_configured') && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {emailState.status === 'error' && (
+                <button
+                  type="button"
+                  onClick={onRetryEmail}
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#FDBA74] text-[#9A3412] text-xs font-extrabold cursor-pointer hover:bg-[#FFFDF9]"
+                >
+                  Retry Email
+                </button>
+              )}
+              <a
+                href={mailtoUrl}
+                className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
+              >
+                <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Share & Save Actions */}
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-1">
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={handleCopyReceipt}
+          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
+        >
+          {copied ? (
+            <>
+              <Check className="w-4 h-4 text-[#4ECDC4]" /> Copied Receipt!
+            </>
+          ) : (
+            <>
+              <Copy className="w-4 h-4" /> Copy Friendship Receipt
+            </>
+          )}
+        </motion.button>
+
+        <motion.button
+          type="button"
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          onClick={handleDownloadCard}
+          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
+        >
+          <Download className="w-4 h-4" /> Download Keepsake Card
+        </motion.button>
+
+        {!isReturningMember && (
+          <button
+            type="button"
+            onClick={onReplay}
+            className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
+          >
+            <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
+          </button>
+        )}
+      </div>
+    </div>
+  )
+
+  if (isReturningMember) {
+    return lastCardContent
+  }
+
   return (
     <div className="w-full">
       {/* Middle Card (index 1): Interactive Bestie Photo Gallery */}
@@ -295,155 +463,7 @@ export function ActivatedCertificate({
 
       {/* Last Card (index 2): Email Status, Pass Receipt Summary & Actions */}
       <StackCard index={2} disableScale>
-        <div className="w-full min-h-[480px] md:min-h-[380px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
-          {/* Compact Active Pass Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#EDE0E7]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src={brishtiBaddiePhoto}
-                alt={`${config.friendName} VIP`}
-                className="w-11 h-11 rounded-xl object-cover object-[50%_24%] border-2 border-[#2D1E2F] shrink-0"
-              />
-              <div className="min-w-0">
-                <p className="text-sm sm:text-base font-bold text-[#2D1E2F] truncate">
-                  {plan.name} · {plan.priceLabel}
-                </p>
-                <p className="text-[11px] font-mono font-bold text-[#7D687F]">
-                  {passCode} • {activationTime}
-                </p>
-              </div>
-            </div>
-
-            <span
-              className={`px-3 py-1 rounded-xl border-2 font-mono font-extrabold text-xs tracking-wider ${
-                isMiserMode
-                  ? 'bg-[#FFF3CD] border-[#EA580C] text-[#9A3412]'
-                  : 'bg-[#D9FBF2] border-[#2B9D8F] text-[#176E63]'
-              }`}
-            >
-              {isMiserMode ? '✓ MISER MODE ($0)' : '✓ ACTIVATED'}
-            </span>
-          </div>
-
-          {/* Cute Bestie Miser Poem & Quick Upgrade (only when renewed on Free) */}
-          {isMiserMode && (
-            <div className="rounded-2xl bg-gradient-to-br from-[#FFF7E8] to-[#FFF0F6] border-2 border-[#FDBA74] p-4 flex flex-col sm:flex-row items-center gap-3.5">
-              <div className="shrink-0">
-                <CuteSticker kind="rain-cloud" size={56} interactive={false} />
-              </div>
-              <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
-                <p className="text-xs sm:text-sm font-extrabold text-[#9A3412]">
-                  📜 Miser Poem for {config.friendName} (From Hungry {config.senderName}) 🥺
-                </p>
-                <p className="rounded-xl bg-white border border-dashed border-[#F7B98A] px-3 py-2 text-xs font-bold text-[#3F2D42] italic leading-relaxed">
-                  Roses are red, Kinder Joys are sweet / You picked the Free Tier and hid
-                  every treat / No chocolate for {config.senderName}, not even one bite /
-                  Certified miser… yet still my bestie for life! 💖🍫
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onUpgradePlan('bestie-pro')}
-                    className="px-3 py-1.5 rounded-xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white text-xs font-extrabold border-2 border-[#2D1E2F] cursor-pointer"
-                  >
-                    Okay fine, 1 Kinder Joy 🥚
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onUpgradePlan('soulmate-vip')}
-                    className="px-3 py-1.5 rounded-xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] text-xs font-extrabold border-2 border-[#2D1E2F] cursor-pointer"
-                  >
-                    Fine, 1 Chocolate Bar 🍫
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Email Delivery Status Banner */}
-          {emailState.status !== 'idle' && (
-            <div
-              className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                emailState.status === 'sent'
-                  ? 'bg-[#EAFCF7] border-[#4ECDC4] text-[#176E63]'
-                  : emailState.status === 'sending'
-                    ? 'bg-[#EEF1FF] border-[#A5B4FC] text-[#354B8C]'
-                    : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
-              }`}
-            >
-              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                {emailState.status === 'sending' ? (
-                  <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
-                ) : (
-                  <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-                )}
-                <p className="min-w-0 text-xs sm:text-sm font-bold break-words">
-                  {emailState.message}
-                </p>
-              </div>
-
-              {(emailState.status === 'error' ||
-                emailState.status === 'not_configured') && (
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {emailState.status === 'error' && (
-                    <button
-                      type="button"
-                      onClick={onRetryEmail}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-[#FDBA74] text-[#9A3412] text-xs font-extrabold cursor-pointer hover:bg-[#FFFDF9]"
-                    >
-                      Retry Email
-                    </button>
-                  )}
-                  <a
-                    href={mailtoUrl}
-                    className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
-                  >
-                    <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
-                  </a>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Share & Save Actions */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-1">
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={handleCopyReceipt}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4 text-[#4ECDC4]" /> Copied Receipt!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" /> Copy Friendship Receipt
-                </>
-              )}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={handleDownloadCard}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" /> Download Keepsake Card
-            </motion.button>
-
-            <button
-              type="button"
-              onClick={onReplay}
-              className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
-            >
-              <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
-            </button>
-          </div>
-        </div>
+        {lastCardContent}
       </StackCard>
     </div>
   )

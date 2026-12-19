@@ -7,6 +7,7 @@ import { CuteSticker, MochiMascotSticker } from './Stickers'
 interface OpeningSplashProps {
   friendName: string
   senderName: string
+  alreadyActive?: boolean
   onComplete: () => void
 }
 
@@ -15,6 +16,7 @@ type OpeningStep = 'welcome' | 'card' | 'popping'
 export function OpeningSplash({
   friendName,
   senderName,
+  alreadyActive = false,
   onComplete,
 }: OpeningSplashProps) {
   const [step, setStep] = useState<OpeningStep>('welcome')
@@ -160,7 +162,7 @@ export function OpeningSplash({
                 transition={{ delay: 0.24, duration: 0.45 }}
                 className="text-4xl sm:text-5xl font-bold font-display text-[#2D1E2F] tracking-tight leading-tight"
               >
-                Welcome,{' '}
+                {alreadyActive ? 'Welcome Back, ' : 'Welcome, '}
                 <span className="text-[#FF6B8B]">{friendName}!</span> 💖
               </motion.h1>
 
@@ -170,8 +172,9 @@ export function OpeningSplash({
                 transition={{ delay: 0.42, duration: 0.4 }}
                 className="text-sm sm:text-base font-bold text-[#6E5A6F]"
               >
-                From <span className="text-[#2D1E2F]">{senderName}</span> · Opening your
-                invitation card...
+                {alreadyActive
+                  ? `From ${senderName} · Your 2027 BestiePass™ is already active!`
+                  : `From ${senderName} · Opening your invitation card...`}
               </motion.p>
             </div>
           </motion.div>
@@ -250,12 +253,16 @@ export function OpeningSplash({
               <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2D1E2F] leading-tight">
                 {step === 'popping'
                   ? 'Party Time!! 🎉💖'
-                  : 'Your BestiePass™ Awaits!'}
+                  : alreadyActive
+                    ? 'Your Pass Is Already Active!'
+                    : 'Your BestiePass™ Awaits!'}
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F]">
                 {step === 'popping'
                   ? `Opening your friendship portal, ${friendName}...`
-                  : 'Tap this card to pop the confetti & enter your portal!'}
+                  : alreadyActive
+                    ? 'No need to renew again — tap card to view memories & pass!'
+                    : 'Tap this card to pop the confetti & enter your portal!'}
               </p>
             </div>
 

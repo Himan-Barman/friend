@@ -11,6 +11,15 @@ export type FlowStage =
   | 'cancel-2'
   | 'paused'
   | 'activated'
+  | 'member'
+
+export interface SavedSubscription {
+  friendEmail: string
+  selectedPlan: PlanId
+  selectedPerks: string[]
+  passCode: string
+  activationTime: string
+}
 
 export type PlanId = 'starter' | 'bestie-pro' | 'soulmate-vip'
 
