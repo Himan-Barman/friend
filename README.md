@@ -46,6 +46,16 @@ VITE_OWNER_EMAIL=srhimonbarman@gmail.com
 
 > If deploying to Vercel, Netlify, or GitHub Pages, add these same `VITE_*` variables in your hosting environment settings.
 
+## Background Music (44s Continuous Loop)
+
+Place your `pascal-friendships.mp3` file (Pascal Letoublon – *Friendships*) at:
+
+```text
+public/audio/pascal-friendships.mp3
+```
+
+The player automatically attempts playback starting at `44` seconds (`0:44`), triggers smoothly on welcome card tap if browser autoplay is restricted, and loops continuously back to `0:44` whenever the song ends.
+
 ## Run Locally
 
 ```bash

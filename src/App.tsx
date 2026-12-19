@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLenis } from 'lenis/react'
-import { Sparkles } from 'lucide-react'
+import { ArrowLeft, Camera, Sparkles, Volume2, VolumeX } from 'lucide-react'
 import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
@@ -31,6 +31,8 @@ import type {
 
 const STORAGE_KEY = 'bestiepass_personalization_v2'
 const SUBSCRIPTION_STORAGE_KEY = 'bestiepass_active_subscription_v1'
+const MUSIC_SRC = '/audio/pascal-friendships.mp3'
+const MUSIC_LOOP_START_SEC = 44
 
 function getSavedSubscription(): SavedSubscription | null {
   try {
@@ -120,6 +122,7 @@ export function App() {
     initialSub ? 'member' : 'review'
   )
   const [showOpening, setShowOpening] = useState(true)
+  const [showGalleryOnly, setShowGalleryOnly] = useState(false)
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(
     () => initialSub?.selectedPlan ?? 'bestie-pro'
@@ -129,8 +132,42 @@ export function App() {
       initialSub?.selectedPerks ?? PERK_ADDONS.slice(0, 4).map((p) => p.id)
   )
   const [stickerToast, setStickerToast] = useState<string | null>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const attemptedAutoplayRef = useRef(false)
+  const [audioReady, setAudioReady] = useState(false)
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false)
 
   const lenis = useLenis()
+
+  const getMusicLoopStart = (el: HTMLAudioElement) =>
+    Number.isFinite(el.duration) && el.duration > MUSIC_LOOP_START_SEC
+      ? MUSIC_LOOP_START_SEC
+      : 0
+
+  const startMusicFromLoopPoint = useCallback(() => {
+    const el = audioRef.current
+    if (!el || el.error) return
+    const loopStart = getMusicLoopStart(el)
+    if (el.currentTime < loopStart) {
+      el.currentTime = loopStart
+    }
+    if (el.paused) {
+      el.play()
+        .then(() => setIsMusicPlaying(true))
+        .catch(() => setIsMusicPlaying(false))
+    }
+  }, [])
+
+  const toggleMusic = () => {
+    const el = audioRef.current
+    if (!el || !audioReady) return
+    if (el.paused) {
+      startMusicFromLoopPoint()
+    } else {
+      el.pause()
+      setIsMusicPlaying(false)
+    }
+  }
 
   const handleCloseOpening = useCallback(() => {
     setShowOpening(false)
@@ -152,7 +189,7 @@ export function App() {
       lenis.resize()
     })
     return () => window.cancelAnimationFrame(rafId)
-  }, [lenis, stage, selectedPlan])
+  }, [lenis, stage, selectedPlan, showGalleryOnly])
 
   const scrollToTop = useCallback(() => {
     if (lenis) {
@@ -198,42 +235,6 @@ export function App() {
         return 'Tap me! Mochi is waiting on your verdict~ 🍓'
     }
   }, [stage, selectedPlan, mascotMood, config.friendName, config.senderName])
-
-  const statusBadge = useMemo(() => {
-    if (stage === 'activated' || stage === 'member') {
-      if (selectedPlan === 'starter') {
-        return {
-          label: 'ACTIVE • MISER MODE 💸',
-          classes: 'bg-[#FFF3CD] text-[#9A3412] border-[#FDBA74]',
-          dot: 'bg-[#EA580C]',
-        }
-      }
-      return {
-        label: stage === 'member' ? 'ALREADY ACTIVATED ✓' : 'ACTIVE • RENEWED',
-        classes: 'bg-[#D9FBF2] text-[#176E63] border-[#4ECDC4]',
-        dot: 'bg-[#2B9D8F]',
-      }
-    }
-    if (stage === 'paused') {
-      return {
-        label: 'PAUSED 🥺',
-        classes: 'bg-[#E5ECFF] text-[#354B8C] border-[#9BB3FF]',
-        dot: 'bg-[#5A7BE0]',
-      }
-    }
-    if (stage === 'cancel-1' || stage === 'cancel-2') {
-      return {
-        label: 'ALERT • WAIT!!',
-        classes: 'bg-[#FFE8F0] text-[#C9365A] border-[#FF8FAB]',
-        dot: 'bg-[#FF6B8B]',
-      }
-    }
-    return {
-      label: 'RENEWAL PENDING',
-      classes: 'bg-[#FFF3CD] text-[#805B00] border-[#FFD166]',
-      dot: 'bg-[#F59E0B]',
-    }
-  }, [stage, selectedPlan])
 
   const handleTogglePerk = (id: string) => {
     setSelectedPerks((prev) =>
@@ -321,12 +322,43 @@ export function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col">
+      <audio
+        ref={audioRef}
+        src={MUSIC_SRC}
+        preload="auto"
+        onCanPlay={(e) => {
+          const el = e.currentTarget
+          setAudioReady(true)
+          if (!attemptedAutoplayRef.current) {
+            attemptedAutoplayRef.current = true
+            startMusicFromLoopPoint()
+          }
+          if (el.currentTime < getMusicLoopStart(el) && el.paused) {
+            el.currentTime = getMusicLoopStart(el)
+          }
+        }}
+        onEnded={(e) => {
+          const el = e.currentTarget
+          el.currentTime = getMusicLoopStart(el)
+          el.play()
+            .then(() => setIsMusicPlaying(true))
+            .catch(() => setIsMusicPlaying(false))
+        }}
+        onPause={() => setIsMusicPlaying(false)}
+        onPlay={() => setIsMusicPlaying(true)}
+        onError={() => {
+          setAudioReady(false)
+          setIsMusicPlaying(false)
+        }}
+      />
+
       <AnimatePresence>
         {showOpening && (
           <OpeningSplash
             friendName={config.friendName}
             senderName={config.senderName}
             alreadyActive={stage === 'member'}
+            onUserInteract={startMusicFromLoopPoint}
             onComplete={handleCloseOpening}
           />
         )}
@@ -354,30 +386,76 @@ export function App() {
       {/* Top Navigation Pill Bar */}
       <header className="relative z-10 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
         <div className="rounded-full bg-white/90 backdrop-blur-md border-2 border-[#2D1E2F] px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 shadow-[0_4px_0_#2D1E2F]">
-          <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setShowGalleryOnly(false)}
+            className="flex items-center gap-2 min-w-0 cursor-pointer text-left"
+          >
             <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFE8F0] border-2 border-[#2D1E2F] flex items-center justify-center text-sm sm:text-base shrink-0">
               🍓
             </span>
             <span className="font-display font-bold text-base sm:text-lg text-[#2D1E2F] truncate">
               BestiePass<span className="text-[#FF6B8B]">™</span>
             </span>
-          </div>
+          </button>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-mono font-bold ${statusBadge.classes}`}
+            {audioReady && (
+              <button
+                type="button"
+                onClick={toggleMusic}
+                aria-label={isMusicPlaying ? 'Pause music' : 'Play music'}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-[#2D1E2F] bg-[#FFF4F8] hover:bg-[#FFE4EE] text-[#2D1E2F] text-[10px] sm:text-[11px] font-extrabold cursor-pointer transition-colors"
+              >
+                {isMusicPlaying ? (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-[#FF6B8B]" />
+                    <span className="hidden sm:inline">Music</span>
+                  </>
+                ) : (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5 text-[#7D687F]" />
+                    <span className="hidden sm:inline">Muted</span>
+                  </>
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setShowGalleryOnly((prev) => !prev)
+                scrollToTop()
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border-2 border-[#2D1E2F] text-[11px] sm:text-xs font-extrabold cursor-pointer transition-colors ${
+                showGalleryOnly
+                  ? 'bg-[#2D1E2F] text-white'
+                  : 'bg-[#FFF3CD] hover:bg-[#FFE8A3] text-[#2D1E2F]'
+              }`}
             >
-              <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse ${statusBadge.dot}`} />
-              {statusBadge.label}
-            </span>
+              {showGalleryOnly ? (
+                <>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </>
+              ) : (
+                <>
+                  <Camera className="w-3.5 h-3.5 text-[#D9466A]" />
+                  <span>Photo Gallery</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content (Scroll-Stacking Deck) */}
+      {/* Main Content (Scroll-Stacking Deck or Photo Gallery Only) */}
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
-        {/* Card 0: Hero Card */}
-        <StackCard index={0}>
+        {showGalleryOnly ? (
+          <PhotoGalleryCard />
+        ) : (
+          <>
+            {/* Card 0: Hero Card */}
+            <StackCard index={0}>
           <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden">
           {/* Decorative soft corner stickers inside hero */}
           <div className="hidden sm:block absolute -top-3 -right-3 rotate-12 opacity-90 pointer-events-auto">
@@ -658,6 +736,8 @@ export function App() {
                 onResetToReview={() => setStage('review')}
               />
             </StackCard>
+          </>
+        )}
           </>
         )}
       </main>

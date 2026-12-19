@@ -8,6 +8,7 @@ interface OpeningSplashProps {
   friendName: string
   senderName: string
   alreadyActive?: boolean
+  onUserInteract?: () => void
   onComplete: () => void
 }
 
@@ -17,6 +18,7 @@ export function OpeningSplash({
   friendName,
   senderName,
   alreadyActive = false,
+  onUserInteract,
   onComplete,
 }: OpeningSplashProps) {
   const [step, setStep] = useState<OpeningStep>('welcome')
@@ -78,6 +80,7 @@ export function OpeningSplash({
   }
 
   const handleCardTap = () => {
+    onUserInteract?.()
     if (step !== 'card') return
     setStep('popping')
     firePartyPoppers()
@@ -132,7 +135,10 @@ export function OpeningSplash({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: -18 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            onClick={() => setStep('card')}
+            onClick={() => {
+              onUserInteract?.()
+              setStep('card')
+            }}
             className="w-full max-w-md text-center space-y-4 cursor-pointer px-2"
           >
             <motion.div
