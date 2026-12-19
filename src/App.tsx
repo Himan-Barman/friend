@@ -6,6 +6,12 @@ import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
+import {
+  PrivilegesCard,
+  PromiseCard,
+  RenewalLetterCard,
+  TermsConditionsCard,
+} from './components/LetterSectionCards'
 import { OpeningSplash } from './components/OpeningSplash'
 import { PerksSelectorCard, SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
@@ -463,10 +469,13 @@ export function App() {
             {stage === 'review' && (
               <>
                 <StackCard index={1}>
+                  <RenewalLetterCard />
+                </StackCard>
+                <StackCard index={2}>
                   <FriendshipStats yearsLabel={config.yearsLabel} />
                 </StackCard>
                 {SUBSCRIPTION_PLANS.map((plan, idx) => (
-                  <StackCard key={plan.id} index={2 + idx}>
+                  <StackCard key={plan.id} index={3 + idx}>
                     <SubscriptionTierCard
                       plan={plan}
                       tierNumber={idx + 1}
@@ -476,18 +485,27 @@ export function App() {
                     />
                   </StackCard>
                 ))}
-                <StackCard index={2 + SUBSCRIPTION_PLANS.length}>
+                <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
                   <PerksSelectorCard
                     selectedPlan={selectedPlan}
                     selectedPerks={selectedPerks}
                     onTogglePerk={handleTogglePerk}
                   />
                 </StackCard>
+                <StackCard index={4 + SUBSCRIPTION_PLANS.length}>
+                  <PrivilegesCard />
+                </StackCard>
+                <StackCard index={5 + SUBSCRIPTION_PLANS.length}>
+                  <TermsConditionsCard />
+                </StackCard>
+                <StackCard index={6 + SUBSCRIPTION_PLANS.length}>
+                  <PromiseCard />
+                </StackCard>
               </>
             )}
 
             <StackCard
-              index={stage === 'review' ? 3 + SUBSCRIPTION_PLANS.length : 1}
+              index={stage === 'review' ? 7 + SUBSCRIPTION_PLANS.length : 1}
               disableScale
             >
               <RenewalDecisionPanel

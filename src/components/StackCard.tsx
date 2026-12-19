@@ -22,7 +22,7 @@ export function StackCard({
 }: StackCardProps) {
   const anchorRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
-  const [stickyTop, setStickyTop] = useState(12 + index * 9)
+  const [stickyTop, setStickyTop] = useState(10 + Math.min(index, 7) * 7)
   const [startScrollY, setStartScrollY] = useState(0)
   const [fitsViewport, setFitsViewport] = useState(true)
 
@@ -51,7 +51,7 @@ export function StackCard({
     const measure = () => {
       const cardHeight = stickyEl.offsetHeight
       const vh = window.innerHeight
-      const baseTop = 12 + index * 9
+      const baseTop = 10 + Math.min(index, 7) * 7
       const fits = cardHeight + baseTop + 12 <= vh
       const nextStickyTop = fits ? baseTop : Math.round(vh - cardHeight - 12)
 
