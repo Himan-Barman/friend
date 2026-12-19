@@ -139,25 +139,26 @@ export function PerksSelectorCard({
     SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
 
   return (
-    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B8B] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6] mb-2">
-            ✨ Step 2 · Customize Perks
-          </span>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#2D1E2F]">
-            Bonus Free Perks Included ({selectedPerks.length}/{PERK_ADDONS.length} active)
-          </h3>
-          <p className="text-xs sm:text-sm text-[#6E5A6F] font-semibold">
-            Toggle whichever perks you want stamped onto your renewal pass &amp; email:
-          </p>
-        </div>
-        <span className="self-start sm:self-auto shrink-0 font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-[#FFF6D6] text-[#805B00] border border-[#FFE082] whitespace-nowrap">
+    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF6B8B] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6]">
+          ✨ Step 2 · Customize Perks
+        </span>
+        <span className="font-mono text-[11px] sm:text-xs font-bold px-3 py-1 rounded-xl bg-[#FFF6D6] text-[#805B00] border border-[#FFE082] whitespace-nowrap">
           TOTAL DUE: {activePlan.priceLabel.toUpperCase()}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      <div className="mb-4">
+        <h3 className="text-xl sm:text-2xl font-bold text-[#2D1E2F]">
+          Bonus Free Perks ({selectedPerks.length}/{PERK_ADDONS.length} active)
+        </h3>
+        <p className="text-xs sm:text-sm text-[#6E5A6F] font-semibold">
+          Tap any perk to include it on your renewal pass &amp; email:
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
         {PERK_ADDONS.map((perk) => {
           const active = selectedPerks.includes(perk.id)
           return (
@@ -166,34 +167,34 @@ export function PerksSelectorCard({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={() => onTogglePerk(perk.id)}
-              className={`flex items-start gap-3 text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+              className={`flex items-start gap-2 sm:gap-2.5 text-left p-2.5 sm:p-3 rounded-2xl border-2 transition-all cursor-pointer ${
                 active
                   ? 'bg-[#FFF3F7] border-[#FF6B8B] shadow-xs'
-                  : 'bg-[#FCFAFB] border-[#EFE3E9] opacity-75 hover:opacity-100'
+                  : 'bg-[#FCFAFB] border-[#EFE3E9] opacity-80 hover:opacity-100'
               }`}
             >
-              <span className="text-2xl leading-none mt-0.5 select-none">
+              <span className="text-lg sm:text-xl leading-none mt-0.5 select-none shrink-0">
                 {perk.emoji}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-sm font-extrabold text-[#2D1E2F] truncate">
+                <div className="flex items-start justify-between gap-1.5">
+                  <span className="text-xs sm:text-sm font-extrabold text-[#2D1E2F] leading-tight">
                     {perk.label}
                   </span>
                   <span
-                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                    className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center shrink-0 border mt-0.5 ${
                       active
                         ? 'bg-[#FF6B8B] border-[#FF6B8B] text-white'
                         : 'bg-white border-[#D6C3CE]'
                     }`}
                   >
-                    {active && <Check className="w-3 h-3 stroke-[3]" />}
+                    {active && <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 stroke-[3]" />}
                   </span>
                 </div>
-                <p className="text-xs text-[#6E5A6F] font-semibold mt-0.5">
+                <p className="hidden sm:block text-[11px] text-[#6E5A6F] font-semibold mt-0.5 truncate">
                   {perk.description}
                 </p>
-                <span className="inline-block mt-1 text-[11px] font-bold text-[#FF6B8B]">
+                <span className="inline-block mt-1 text-[10px] sm:text-[11px] font-bold text-[#FF6B8B]">
                   {perk.costNote}
                 </span>
               </div>
