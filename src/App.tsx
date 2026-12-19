@@ -5,7 +5,7 @@ import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
-import { PerksSelectorCard, TierSelectorCard } from './components/PlanSelector'
+import { PerksSelectorCard, SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
@@ -420,13 +420,18 @@ export function App() {
                 <StackCard index={1}>
                   <FriendshipStats yearsLabel={config.yearsLabel} />
                 </StackCard>
-                <StackCard index={2}>
-                  <TierSelectorCard
-                    selectedPlan={selectedPlan}
-                    onSelectPlan={setSelectedPlan}
-                  />
-                </StackCard>
-                <StackCard index={3}>
+                {SUBSCRIPTION_PLANS.map((plan, idx) => (
+                  <StackCard key={plan.id} index={2 + idx}>
+                    <SubscriptionTierCard
+                      plan={plan}
+                      tierNumber={idx + 1}
+                      totalTiers={SUBSCRIPTION_PLANS.length}
+                      isSelected={selectedPlan === plan.id}
+                      onSelect={setSelectedPlan}
+                    />
+                  </StackCard>
+                ))}
+                <StackCard index={2 + SUBSCRIPTION_PLANS.length}>
                   <PerksSelectorCard
                     selectedPlan={selectedPlan}
                     selectedPerks={selectedPerks}
@@ -436,7 +441,10 @@ export function App() {
               </>
             )}
 
-            <StackCard index={stage === 'review' ? 4 : 1} disableScale>
+            <StackCard
+              index={stage === 'review' ? 3 + SUBSCRIPTION_PLANS.length : 1}
+              disableScale
+            >
               <RenewalDecisionPanel
                 stage={stage}
                 selectedPlan={selectedPlan}

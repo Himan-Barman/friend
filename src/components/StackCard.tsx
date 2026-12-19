@@ -20,7 +20,7 @@ export function StackCard({
   disableScale = false,
 }: StackCardProps) {
   const outerRef = useRef<HTMLDivElement>(null)
-  const [stickyTop, setStickyTop] = useState(14 + index * 12)
+  const [stickyTop, setStickyTop] = useState(12 + index * 10)
   const [fitsViewport, setFitsViewport] = useState(true)
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export function StackCard({
     const updateStickyTop = () => {
       const cardHeight = el.offsetHeight
       const vh = window.innerHeight
-      const baseTop = 14 + index * 12
+      const baseTop = 12 + index * 10
       if (cardHeight + baseTop + 16 <= vh) {
         setStickyTop(baseTop)
         setFitsViewport(true)

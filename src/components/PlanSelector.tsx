@@ -1,132 +1,126 @@
 import { motion } from 'framer-motion'
 import { Check, Sparkles } from 'lucide-react'
 import { PERK_ADDONS, SUBSCRIPTION_PLANS } from '../data/plans'
-import type { PlanId } from '../types/friendship'
+import type { PlanId, SubscriptionPlan } from '../types/friendship'
 import { CuteSticker } from './Stickers'
 
-interface TierSelectorCardProps {
-  selectedPlan: PlanId
-  onSelectPlan: (id: PlanId) => void
+interface SubscriptionTierCardProps {
+  plan: SubscriptionPlan
+  tierNumber: number
+  totalTiers: number
+  isSelected: boolean
+  onSelect: (id: PlanId) => void
 }
 
-export function TierSelectorCard({
-  selectedPlan,
-  onSelectPlan,
-}: TierSelectorCardProps) {
+export function SubscriptionTierCard({
+  plan,
+  tierNumber,
+  totalTiers,
+  isSelected,
+  onSelect,
+}: SubscriptionTierCardProps) {
   return (
-    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)] space-y-5">
-      <div className="text-center sm:text-left">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2B9D8F] bg-[#E3FAF4] px-3 py-1 rounded-full border border-[#A6EBDC]">
-          <Sparkles className="w-3.5 h-3.5" /> Step 1 · Pick Your Renewal Plan
-        </span>
-        <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F] mt-2">
-          Choose Your Friendship Tier
-        </h2>
-        <p className="text-sm sm:text-base text-[#6E5A6F] font-semibold">
-          Zero cash needed — pick Free, 1 Kinder Joy, or 1 Chocolate with 100% unconditional hype.
-        </p>
-      </div>
+    <motion.button
+      type="button"
+      onClick={() => onSelect(plan.id)}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.99 }}
+      className={`group relative w-full text-left rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-8 border-[2.5px] transition-all cursor-pointer bg-gradient-to-br ${plan.bgTint} ${
+        isSelected
+          ? 'border-[#2D1E2F] ring-4 ring-[#FF6B8B]/20 shadow-[0_8px_0_#2D1E2F,0_22px_45px_-14px_rgba(45,30,47,0.22)]'
+          : 'border-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_20px_40px_-18px_rgba(45,30,47,0.14)]'
+      }`}
+    >
+      <div className="grid grid-cols-1 md:grid-cols-[290px_1fr] lg:grid-cols-[330px_1fr] gap-5 sm:gap-7 items-center">
+        {/* Visual Showcase Frame */}
+        <div className="relative w-full aspect-[4/3] sm:aspect-[6/5] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#2D1E2F]/20 bg-white shadow-xs">
+          {plan.photoSrc ? (
+            <>
+              <img
+                src={plan.photoSrc}
+                alt={plan.photoAlt ?? plan.name}
+                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+              <span className="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs border border-[#2D1E2F]/15 text-xs font-extrabold text-[#2D1E2F] shadow-xs">
+                {plan.priceLabel}
+              </span>
+            </>
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#EEF1FF] to-[#F7F8FF] p-4">
+              <CuteSticker kind={plan.stickerType} size={108} interactive={false} />
+              <span className="mt-2 px-3 py-0.5 rounded-full bg-white border border-[#D4DCFF] text-xs font-extrabold text-[#5567B8]">
+                100% FREE TIER
+              </span>
+            </div>
+          )}
+        </div>
 
-      {/* Tier Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {SUBSCRIPTION_PLANS.map((plan) => {
-          const isSelected = selectedPlan === plan.id
-          return (
-            <motion.button
-              key={plan.id}
-              type="button"
-              onClick={() => onSelectPlan(plan.id)}
-              whileHover={{ y: -4 }}
-              whileTap={{ scale: 0.98 }}
-              className={`group relative flex flex-col text-left rounded-3xl p-5 border-2 transition-all cursor-pointer bg-gradient-to-b ${plan.bgTint} ${
-                isSelected
-                  ? 'border-[#2D1E2F] shadow-[0_6px_0_#2D1E2F,0_16px_28px_-8px_rgba(45,30,47,0.18)]'
-                  : 'border-[#E9DCE3] hover:border-[#C8B2BF] shadow-sm'
-              }`}
-            >
-              {plan.badge && (
+        {/* Tier Details */}
+        <div className="flex flex-col min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#2B9D8F] bg-white px-3 py-1 rounded-full border border-[#A6EBDC]">
+              <Sparkles className="w-3 h-3" /> Plan {tierNumber} of {totalTiers}
+            </span>
+
+            {plan.badge && (
+              <span
+                className="text-[11px] font-extrabold tracking-wider px-3 py-1 rounded-full text-white border-2 border-[#2D1E2F] shadow-xs"
+                style={{ backgroundColor: plan.accentColor }}
+              >
+                {plan.badge}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-4 border-b border-[#E5D6DF]">
+            <div className="min-w-0">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
+                {plan.name}
+              </h2>
+              <p className="text-xs sm:text-sm font-bold text-[#6E5A6F] mt-0.5">
+                {plan.tagline}
+              </p>
+            </div>
+
+            <div className="text-left sm:text-right">
+              <span className="block text-2xl sm:text-3xl font-extrabold font-display text-[#2D1E2F] leading-none">
+                {plan.priceLabel}
+              </span>
+              <span className="inline-block mt-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#6E5A6F] border border-[#EBDDE4]">
+                {plan.paymentMethod}
+              </span>
+            </div>
+          </div>
+
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+            {plan.features.map((feat) => (
+              <li
+                key={feat}
+                className="flex items-start gap-2 text-sm font-semibold text-[#3F2D42]"
+              >
                 <span
-                  className="absolute -top-3 right-4 z-10 text-[11px] font-extrabold tracking-wider px-3 py-1 rounded-full text-white border-2 border-[#2D1E2F] shadow-sm"
+                  className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-white"
                   style={{ backgroundColor: plan.accentColor }}
                 >
-                  {plan.badge}
+                  <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </span>
-              )}
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
 
-              {/* Visual Showcase Header (Real HQ Photo or Cute Mascot) */}
-              <div className="relative w-full aspect-[4/3] sm:aspect-[6/5] rounded-2xl overflow-hidden border-2 border-[#2D1E2F]/15 bg-white mb-4 shadow-xs">
-                {plan.photoSrc ? (
-                  <>
-                    <img
-                      src={plan.photoSrc}
-                      alt={plan.photoAlt ?? plan.name}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs border border-[#2D1E2F]/15 text-[11px] font-extrabold text-[#2D1E2F] shadow-xs">
-                      {plan.priceLabel}
-                    </span>
-                  </>
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#EEF1FF] to-[#F7F8FF] p-4">
-                    <CuteSticker kind={plan.stickerType} size={102} interactive={false} />
-                    <span className="mt-2 px-3 py-0.5 rounded-full bg-white border border-[#D4DCFF] text-[11px] font-extrabold text-[#5567B8]">
-                      100% FREE TIER
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="mb-3">
-                <h3 className="text-xl font-bold text-[#2D1E2F]">
-                  {plan.name}
-                </h3>
-                <p className="text-xs font-bold text-[#6E5A6F] mt-0.5">
-                  {plan.tagline}
-                </p>
-              </div>
-
-              <div className="mb-4 pb-3 border-b border-[#EBDDE4]">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-extrabold font-display text-[#2D1E2F]">
-                    {plan.priceLabel}
-                  </span>
-                </div>
-                <span className="inline-block mt-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#6E5A6F] border border-[#EBDDE4]">
-                  {plan.paymentMethod}
-                </span>
-              </div>
-
-              <ul className="space-y-2 mb-4">
-                {plan.features.map((feat) => (
-                  <li
-                    key={feat}
-                    className="flex items-start gap-2 text-sm font-semibold text-[#3F2D42]"
-                  >
-                    <span
-                      className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-white"
-                      style={{ backgroundColor: plan.accentColor }}
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div
-                className={`mt-auto w-full py-2 rounded-2xl text-center text-sm font-extrabold border-2 transition-colors ${
-                  isSelected
-                    ? 'bg-[#2D1E2F] text-white border-[#2D1E2F]'
-                    : 'bg-white text-[#2D1E2F] border-[#E6D6DF]'
-                }`}
-              >
-                {isSelected ? '✓ Selected Tier' : 'Select This Tier'}
-              </div>
-            </motion.button>
-          )
-        })}
+          <div
+            className={`w-full sm:w-auto sm:self-start px-6 py-2.5 rounded-2xl text-center text-sm font-extrabold border-2 transition-colors ${
+              isSelected
+                ? 'bg-[#2D1E2F] text-white border-[#2D1E2F]'
+                : 'bg-white text-[#2D1E2F] border-[#2D1E2F]'
+            }`}
+          >
+            {isSelected ? '✓ Selected Tier' : `Choose ${plan.name}`}
+          </div>
+        </div>
       </div>
-    </section>
+    </motion.button>
   )
 }
 
