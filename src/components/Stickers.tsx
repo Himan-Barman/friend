@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import brishtiBaddiePhoto from '../assets/brishti-baddie.jpg'
 import chocolatePhoto from '../assets/chocolate.jpg'
 import kinderJoyPhoto from '../assets/kinder-joy.jpg'
 import type { MascotMood, StickerKind } from '../types/friendship'
@@ -536,6 +537,44 @@ export function BobaBuddySticker({ size = 84 }: { size?: number }) {
   )
 }
 
+export function RealBaddieSticker({ size = 84 }: { size?: number }) {
+  return (
+    <motion.div
+      style={{ width: size, height: size }}
+      className="relative inline-flex items-center justify-center select-none"
+      animate={{ y: [0, -5, 0], rotate: [-3, 2.5, -3] }}
+      transition={{ duration: 3.1, repeat: Infinity, ease: 'easeInOut' }}
+    >
+      <div className="w-full h-full rounded-[22%] p-[3px] bg-white border-[3px] border-[#2D1E2F] shadow-[0_6px_14px_rgba(45,30,47,0.2)] overflow-hidden">
+        <img
+          src={brishtiBaddiePhoto}
+          alt="Brishti real baddie sticker"
+          draggable={false}
+          className="w-full h-full object-cover object-[50%_26%] rounded-[16%]"
+        />
+      </div>
+      <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full bg-[#2D1E2F] text-[#FFD166] text-[8px] font-extrabold tracking-wider whitespace-nowrap border border-white shadow-xs">
+        BADDIE
+      </span>
+      <motion.svg
+        width={Math.max(18, Math.round(size * 0.28))}
+        height={Math.max(18, Math.round(size * 0.28))}
+        viewBox="0 0 24 24"
+        className="absolute -top-1.5 -right-1.5 pointer-events-none"
+        animate={{ scale: [0.85, 1.25, 0.85], rotate: [0, 14, 0] }}
+        transition={{ duration: 1.5, repeat: Infinity }}
+      >
+        <path
+          d="M 12 2 L 14.5 9.5 L 22 12 L 14.5 14.5 L 12 22 L 9.5 14.5 L 2 12 L 9.5 9.5 Z"
+          fill="#FF6B8B"
+          stroke="#2D1E2F"
+          strokeWidth="2"
+        />
+      </motion.svg>
+    </motion.div>
+  )
+}
+
 export function KinderJoySticker({ size = 84 }: { size?: number }) {
   return (
     <motion.div
@@ -907,6 +946,8 @@ export function CuteSticker({
     switch (kind) {
       case 'mochi':
         return <MochiMascotSticker mood={mood} size={size} />
+      case 'real-baddie':
+        return <RealBaddieSticker size={size} />
       case 'boba':
         return <BobaBuddySticker size={size} />
       case 'kinder-joy':

@@ -41,6 +41,7 @@ function PersonalizeDialog({
     const params = new URLSearchParams()
     if (c.friendName.trim()) params.set('to', c.friendName.trim())
     if (c.senderName.trim()) params.set('from', c.senderName.trim())
+    if (c.ownerEmail.trim()) params.set('owner', c.ownerEmail.trim())
     if (c.yearsLabel.trim()) params.set('years', c.yearsLabel.trim())
     if (c.customNote.trim()) params.set('note', c.customNote.trim())
     return `${window.location.origin}${window.location.pathname}?${params.toString()}`
@@ -49,6 +50,7 @@ function PersonalizeDialog({
   const normalizeDraft = (): PersonalizationConfig => ({
     friendName: draft.friendName.trim() || 'Brishti',
     senderName: draft.senderName.trim() || 'Himan',
+    ownerEmail: draft.ownerEmail.trim() || 'srhimonbarman@gmail.com',
     yearsLabel: draft.yearsLabel.trim() || 'Official Bestie',
     customNote: draft.customNote.trim() || config.customNote,
   })
@@ -144,20 +146,37 @@ function PersonalizeDialog({
             </label>
           </div>
 
-          <label className="block">
-            <span className="text-xs font-extrabold uppercase tracking-wide text-[#6E5A6F]">
-              Friendship Streak Label
-            </span>
-            <input
-              type="text"
-              value={draft.yearsLabel}
-              onChange={(e) =>
-                setDraft((d) => ({ ...d, yearsLabel: e.target.value }))
-              }
-              placeholder="e.g. 4 Years Strong"
-              className="mt-1 w-full rounded-xl border-2 border-[#E9D7E0] focus:border-[#FF6B8B] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2D1E2F] outline-none"
-            />
-          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-[#6E5A6F]">
+                Your Notification Email
+              </span>
+              <input
+                type="email"
+                value={draft.ownerEmail}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, ownerEmail: e.target.value }))
+                }
+                placeholder="srhimonbarman@gmail.com"
+                className="mt-1 w-full rounded-xl border-2 border-[#E9D7E0] focus:border-[#FF6B8B] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2D1E2F] outline-none"
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-[#6E5A6F]">
+                Friendship Streak Label
+              </span>
+              <input
+                type="text"
+                value={draft.yearsLabel}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, yearsLabel: e.target.value }))
+                }
+                placeholder="e.g. Official Bestie"
+                className="mt-1 w-full rounded-xl border-2 border-[#E9D7E0] focus:border-[#FF6B8B] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2D1E2F] outline-none"
+              />
+            </label>
+          </div>
 
           <label className="block">
             <span className="text-xs font-extrabold uppercase tracking-wide text-[#6E5A6F]">

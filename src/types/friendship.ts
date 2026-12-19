@@ -39,6 +39,7 @@ export interface PerkAddon {
 
 export type StickerKind =
   | 'mochi'
+  | 'real-baddie'
   | 'boba'
   | 'kinder-joy'
   | 'chocolate-bar'
@@ -67,6 +68,19 @@ export interface PlacedSticker {
 export interface PersonalizationConfig {
   friendName: string
   senderName: string
+  ownerEmail: string
   customNote: string
   yearsLabel: string
+}
+
+export type EmailDeliveryStatus =
+  | 'idle'
+  | 'sending'
+  | 'sent'
+  | 'not_configured'
+  | 'error'
+
+export interface EmailDeliveryState {
+  status: EmailDeliveryStatus
+  message: string
 }

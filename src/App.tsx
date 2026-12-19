@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SlidersHorizontal, Sparkles } from 'lucide-react'
+import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
@@ -8,8 +9,10 @@ import { PersonalizeModal } from './components/PersonalizeModal'
 import { PlanSelector } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
-import { DEFAULT_PERSONALIZATION, PERK_ADDONS } from './data/plans'
+import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
+import { sendRenewalEmails } from './services/emailService'
 import type {
+  EmailDeliveryState,
   FlowStage,
   MascotMood,
   PersonalizationConfig,
@@ -21,12 +24,17 @@ const STORAGE_KEY = 'bestiepass_personalization_v2'
 function getInitialConfig(): PersonalizationConfig {
   const params = new URLSearchParams(window.location.search)
   const hasUrlParams =
-    params.has('to') || params.has('from') || params.has('note') || params.has('years')
+    params.has('to') ||
+    params.has('from') ||
+    params.has('owner') ||
+    params.has('note') ||
+    params.has('years')
 
   if (hasUrlParams) {
     return {
       friendName: params.get('to') || DEFAULT_PERSONALIZATION.friendName,
       senderName: params.get('from') || DEFAULT_PERSONALIZATION.senderName,
+      ownerEmail: params.get('owner') || DEFAULT_PERSONALIZATION.ownerEmail,
       yearsLabel: params.get('years') || DEFAULT_PERSONALIZATION.yearsLabel,
       customNote: params.get('note') || DEFAULT_PERSONALIZATION.customNote,
     }
@@ -45,6 +53,21 @@ function getInitialConfig(): PersonalizationConfig {
 
 export function App() {
   const [config, setConfig] = useState<PersonalizationConfig>(getInitialConfig)
+  const [friendEmail, setFriendEmail] = useState('')
+  const [emailState, setEmailState] = useState<EmailDeliveryState>({
+    status: 'idle',
+    message: '',
+  })
+  const [passCode] = useState(
+    () => `BST-${Math.floor(1000 + Math.random() * 9000)}-VIP`
+  )
+  const [activationTime] = useState(() =>
+    new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  )
   const [isPersonalizeOpen, setIsPersonalizeOpen] = useState(false)
   const [stage, setStage] = useState<FlowStage>('review')
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
@@ -149,10 +172,44 @@ export function App() {
     })
   }
 
+  const dispatchRenewalEmails = async (planId: PlanId, isUpgrade = false) => {
+    const plan =
+      SUBSCRIPTION_PLANS.find((p) => p.id === planId) ?? SUBSCRIPTION_PLANS[1]
+    const perksLabels = PERK_ADDONS.filter((p) =>
+      selectedPerks.includes(p.id)
+    ).map((p) => `${p.emoji} ${p.label}`)
+
+    setEmailState({
+      status: 'sending',
+      message: `Sending renewal emails to ${friendEmail} & ${config.ownerEmail}...`,
+    })
+
+    const result = await sendRenewalEmails({
+      friendEmail,
+      friendName: config.friendName,
+      senderName: config.senderName,
+      ownerEmail: config.ownerEmail,
+      planName: plan.name,
+      planPrice: plan.priceLabel,
+      paymentMethod: plan.paymentMethod,
+      isMiserMode: planId === 'starter',
+      perks: perksLabels,
+      passId: passCode,
+      activatedDate: activationTime,
+      isUpgrade,
+    })
+
+    setEmailState(result)
+    if (result.status === 'sent') {
+      showToast('Renewal emails delivered! 💌')
+    }
+  }
+
   const handleActivate = () => {
     setHoverMood(null)
     setStage('activated')
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    void dispatchRenewalEmails(selectedPlan, false)
   }
 
   return (
@@ -269,6 +326,11 @@ export function App() {
               {/* Cute Sticker Strip for mobile/tablet */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
                 <CuteSticker
+                  kind="real-baddie"
+                  size={48}
+                  onClick={() => showToast('Certified Real Baddie energy! 😎🔥')}
+                />
+                <CuteSticker
                   kind="kinder-joy"
                   size={48}
                   onClick={() => showToast('Kinder Joy surprise unlocked! 🥚')}
@@ -291,31 +353,54 @@ export function App() {
               </div>
             </div>
 
-            {/* Hero Reactive Mascot Stage */}
+            {/* Hero Reactive Mascot + Real Baddie Polaroid Stage */}
             <div className="flex flex-col items-center justify-center">
-              <div className="relative flex flex-col items-center w-full max-w-[270px]">
+              <div className="relative flex flex-col items-center w-full max-w-[330px]">
                 <motion.div
                   key={mascotQuip}
                   initial={{ opacity: 0, y: 6, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="mb-2 px-3.5 py-2 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-xs sm:text-sm font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
+                  className="mb-3 px-3.5 py-2 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-xs sm:text-sm font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
                 >
                   {mascotQuip}
                 </motion.div>
 
-                <div className="relative flex items-center justify-center rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-3 sm:p-4">
-                  <MochiMascotSticker
-                    mood={mascotMood}
-                    size={164}
-                    className="sm:!w-[190px] sm:!h-[190px]"
-                    onPoke={() =>
-                      showToast(
-                        mascotMood === 'pleading' || mascotMood === 'paused'
-                          ? 'Mochi appreciates the headpat 🥺'
-                          : 'Mochi sends 1000 sparkles! ✨'
-                      )
-                    }
-                  />
+                <div className="flex items-center justify-center gap-2.5 sm:gap-4 w-full">
+                  {/* Real Baddie Polaroid Card */}
+                  <motion.button
+                    type="button"
+                    onClick={() => showToast('Real Baddie status: 100/10 😎✨')}
+                    whileHover={{ scale: 1.05, rotate: 0 }}
+                    whileTap={{ scale: 0.96 }}
+                    className="w-[108px] sm:w-[144px] shrink-0 -rotate-3 rounded-2xl bg-white p-1.5 sm:p-2 pb-2 border-[2.5px] border-[#2D1E2F] shadow-[0_5px_0_#2D1E2F] cursor-pointer text-center"
+                  >
+                    <div className="aspect-[4/5] w-full rounded-xl overflow-hidden border border-[#2D1E2F]/15 bg-[#F7E8EE]">
+                      <img
+                        src={brishtiBaddiePhoto}
+                        alt={`${config.friendName} real baddie portrait`}
+                        className="w-full h-full object-cover object-[50%_24%]"
+                      />
+                    </div>
+                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[9px] sm:text-[10px] font-extrabold tracking-wider">
+                      😎 REAL BADDIE
+                    </span>
+                  </motion.button>
+
+                  {/* Reactive Mochi Mascot */}
+                  <div className="relative flex items-center justify-center rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-2 sm:p-3 shrink-0">
+                    <MochiMascotSticker
+                      mood={mascotMood}
+                      size={116}
+                      className="sm:!w-[158px] sm:!h-[158px]"
+                      onPoke={() =>
+                        showToast(
+                          mascotMood === 'pleading' || mascotMood === 'paused'
+                            ? 'Mochi appreciates the headpat 🥺'
+                            : 'Mochi sends 1000 sparkles! ✨'
+                        )
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -326,8 +411,15 @@ export function App() {
         {stage === 'activated' ? (
           <ActivatedCertificate
             config={config}
+            friendEmail={friendEmail}
+            emailState={emailState}
+            passCode={passCode}
+            activationTime={activationTime}
             selectedPlan={selectedPlan}
             selectedPerks={selectedPerks}
+            onRetryEmail={() => {
+              void dispatchRenewalEmails(selectedPlan, false)
+            }}
             onUpgradePlan={(nextPlan) => {
               setSelectedPlan(nextPlan)
               showToast(
@@ -335,6 +427,7 @@ export function App() {
                   ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
                   : 'Chocolate VIP secured! Bestie fed 🍫💖'
               )
+              void dispatchRenewalEmails(nextPlan, true)
             }}
             onReplay={() => {
               setStage('review')
@@ -360,6 +453,9 @@ export function App() {
               selectedPlan={selectedPlan}
               selectedPerksCount={selectedPerks.length}
               friendName={config.friendName}
+              senderName={config.senderName}
+              friendEmail={friendEmail}
+              onChangeFriendEmail={setFriendEmail}
               onHoverMood={setHoverMood}
               onActivate={handleActivate}
               onAdvanceCancel={handleAdvanceCancel}

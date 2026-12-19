@@ -5,17 +5,22 @@ import {
   Check,
   Copy,
   Download,
+  Loader2,
+  Mail,
   RotateCcw,
   Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react'
+import brishtiBaddiePhoto from '../assets/brishti-baddie.jpg'
 import {
   PERK_ADDONS,
   STICKER_CATALOG,
   SUBSCRIPTION_PLANS,
 } from '../data/plans'
+import { buildMailtoFallbackUrl } from '../services/emailService'
 import type {
+  EmailDeliveryState,
   PersonalizationConfig,
   PlacedSticker,
   PlanId,
@@ -25,21 +30,31 @@ import { CuteSticker } from './Stickers'
 
 interface ActivatedCertificateProps {
   config: PersonalizationConfig
+  friendEmail: string
+  emailState: EmailDeliveryState
+  passCode: string
+  activationTime: string
   selectedPlan: PlanId
   selectedPerks: string[]
+  onRetryEmail: () => void
   onUpgradePlan: (nextPlan: PlanId) => void
   onReplay: () => void
 }
 
 const DEFAULT_STAMPS: PlacedSticker[] = [
-  { uid: 'stamp-1', kind: 'star-trophy', x: 92, y: 46, rotate: 12, scale: 0.9 },
+  { uid: 'stamp-1', kind: 'real-baddie', x: 92, y: 46, rotate: 10, scale: 0.9 },
   { uid: 'stamp-2', kind: 'disco-heart', x: 8, y: 84, rotate: -10, scale: 0.85 },
 ]
 
 export function ActivatedCertificate({
   config,
+  friendEmail,
+  emailState,
+  passCode,
+  activationTime,
   selectedPlan,
   selectedPerks,
+  onRetryEmail,
   onUpgradePlan,
   onReplay,
 }: ActivatedCertificateProps) {
@@ -47,21 +62,25 @@ export function ActivatedCertificate({
   const [placedStickers, setPlacedStickers] =
     useState<PlacedSticker[]>(DEFAULT_STAMPS)
   const [copied, setCopied] = useState(false)
-  const [activationTime] = useState(() =>
-    new Date().toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    })
-  )
-  const [passCode] = useState(
-    () => `BST-${Math.floor(1000 + Math.random() * 9000)}-VIP`
-  )
 
   const plan =
     SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
   const isMiserMode = selectedPlan === 'starter'
   const activePerks = PERK_ADDONS.filter((p) => selectedPerks.includes(p.id))
+
+  const mailtoUrl = buildMailtoFallbackUrl({
+    friendEmail,
+    friendName: config.friendName,
+    senderName: config.senderName,
+    ownerEmail: config.ownerEmail,
+    planName: plan.name,
+    planPrice: plan.priceLabel,
+    paymentMethod: plan.paymentMethod,
+    isMiserMode,
+    perks: activePerks.map((p) => `${p.emoji} ${p.label}`),
+    passId: passCode,
+    activatedDate: activationTime,
+  })
 
   useEffect(() => {
     if (isMiserMode) {
@@ -119,9 +138,9 @@ export function ActivatedCertificate({
 
   const handleAutoDecorate = () => {
     const presets: PlacedSticker[] = [
-      { uid: 'auto-1', kind: 'kinder-joy', x: 92, y: 44, rotate: 14, scale: 0.92 },
-      { uid: 'auto-2', kind: 'chocolate-bar', x: 7, y: 22, rotate: -12, scale: 0.84 },
-      { uid: 'auto-3', kind: 'sparkle-cat', x: 91, y: 82, rotate: -8, scale: 0.88 },
+      { uid: 'auto-1', kind: 'real-baddie', x: 92, y: 44, rotate: 12, scale: 0.92 },
+      { uid: 'auto-2', kind: 'kinder-joy', x: 7, y: 22, rotate: -12, scale: 0.84 },
+      { uid: 'auto-3', kind: 'chocolate-bar', x: 91, y: 82, rotate: -8, scale: 0.88 },
       { uid: 'auto-4', kind: 'disco-heart', x: 9, y: 84, rotate: 10, scale: 0.86 },
       { uid: 'auto-5', kind: 'star-trophy', x: 50, y: 88, rotate: -4, scale: 0.78 },
     ]
@@ -218,17 +237,32 @@ export function ActivatedCertificate({
     ctx.font = 'bold 24px sans-serif'
     ctx.fillText(isMiserMode ? 'MISER MODE 💸' : 'ACTIVATED ✓', 845, 154)
 
-    // Headings
+    // Headings + Real Baddie VIP Member Photo
+    try {
+      const baddieImg = await loadImage(brishtiBaddiePhoto)
+      ctx.save()
+      roundRect(ctx, 120, 204, 112, 124, 20)
+      ctx.clip()
+      drawCoverImage(ctx, baddieImg, 120, 204, 112, 124, 0.25)
+      ctx.restore()
+      ctx.strokeStyle = '#2D1E2F'
+      ctx.lineWidth = 4
+      roundRect(ctx, 120, 204, 112, 124, 20)
+      ctx.stroke()
+    } catch {
+      // Skip portrait if decode fails
+    }
+
     ctx.fillStyle = '#2D1E2F'
-    ctx.font = 'bold 54px sans-serif'
-    ctx.fillText(`${config.friendName}'s Friendship Pass`, 120, 255)
+    ctx.font = 'bold 50px sans-serif'
+    ctx.fillText(`${config.friendName}'s Friendship Pass`, 254, 255)
 
     ctx.fillStyle = '#6E5A6F'
-    ctx.font = '600 28px sans-serif'
+    ctx.font = '600 26px sans-serif'
     ctx.fillText(
-      `Renewed with ${config.senderName} • ${config.yearsLabel}`,
-      120,
-      308
+      `Real Baddie Edition • Renewed with ${config.senderName}`,
+      254,
+      304
     )
 
     // Plan box
@@ -414,22 +448,35 @@ export function ActivatedCertificate({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 sm:gap-5 items-center">
-            <div className="space-y-1 min-w-0">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#FF6B8B]">
-                Official Member Certificate
-              </p>
-              <h3 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] break-words">
-                {config.friendName}
-              </h3>
-              <p className="text-sm sm:text-base font-semibold text-[#6E5A6F]">
-                Subscribed to{' '}
-                <span className="font-extrabold text-[#2D1E2F]">
-                  {config.senderName}
-                </span>{' '}
-                under the{' '}
-                <span className="font-extrabold text-[#FF6B8B]">{plan.name}</span>{' '}
-                tier
-              </p>
+            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="relative shrink-0">
+                <img
+                  src={brishtiBaddiePhoto}
+                  alt={`${config.friendName} real baddie VIP photo`}
+                  className="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl object-cover object-[50%_24%] border-[2.5px] border-[#2D1E2F] shadow-xs"
+                />
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[9px] font-extrabold tracking-wider whitespace-nowrap border border-white">
+                  BADDIE
+                </span>
+              </div>
+
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#FF6B8B]">
+                  Official Member Certificate
+                </p>
+                <h3 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] break-words">
+                  {config.friendName}
+                </h3>
+                <p className="text-sm sm:text-base font-semibold text-[#6E5A6F]">
+                  Subscribed to{' '}
+                  <span className="font-extrabold text-[#2D1E2F]">
+                    {config.senderName}
+                  </span>{' '}
+                  under the{' '}
+                  <span className="font-extrabold text-[#FF6B8B]">{plan.name}</span>{' '}
+                  tier
+                </p>
+              </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-2xl bg-white/95 border-2 border-[#EEDCE5] px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xs min-w-0">
@@ -588,7 +635,7 @@ export function ActivatedCertificate({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
           {STICKER_CATALOG.map((item) => (
             <motion.button
               key={item.kind}
@@ -611,6 +658,51 @@ export function ActivatedCertificate({
           ))}
         </div>
       </div>
+
+      {/* Email Delivery Status Banner */}
+      {emailState.status !== 'idle' && (
+        <div
+          className={`rounded-2xl border-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            emailState.status === 'sent'
+              ? 'bg-[#EAFCF7] border-[#4ECDC4] text-[#176E63]'
+              : emailState.status === 'sending'
+                ? 'bg-[#EEF1FF] border-[#A5B4FC] text-[#354B8C]'
+                : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            {emailState.status === 'sending' ? (
+              <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
+            ) : (
+              <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
+            )}
+            <div className="min-w-0 text-xs sm:text-sm font-bold break-words">
+              <p>{emailState.message}</p>
+            </div>
+          </div>
+
+          {(emailState.status === 'error' ||
+            emailState.status === 'not_configured') && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {emailState.status === 'error' && (
+                <button
+                  type="button"
+                  onClick={onRetryEmail}
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#FDBA74] text-[#9A3412] text-xs font-extrabold cursor-pointer hover:bg-[#FFFDF9]"
+                >
+                  Retry Email
+                </button>
+              )}
+              <a
+                href={mailtoUrl}
+                className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
+              >
+                <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Share & Save Actions */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3">
@@ -652,6 +744,23 @@ export function ActivatedCertificate({
       </div>
     </motion.section>
   )
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  yBias = 0.5
+) {
+  const scale = Math.max(w / img.width, h / img.height)
+  const drawW = img.width * scale
+  const drawH = img.height * scale
+  const drawX = x + (w - drawW) / 2
+  const drawY = y + (h - drawH) * yBias
+  ctx.drawImage(img, drawX, drawY, drawW, drawH)
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

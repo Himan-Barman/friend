@@ -10,6 +10,7 @@ import type {
 export const DEFAULT_PERSONALIZATION: PersonalizationConfig = {
   friendName: 'Brishti',
   senderName: 'Himan',
+  ownerEmail: import.meta.env.VITE_OWNER_EMAIL || 'srhimonbarman@gmail.com',
   customNote:
     'Hey Brishti! Your official BestiePass™ subscription with Himan is up for renewal. Choose your tier below and decide whether to activate another year of chaos & good vibes!',
   yearsLabel: 'Official Bestie',
@@ -133,10 +134,10 @@ export const FRIENDSHIP_WRAPPED_STATS = [
     bg: 'bg-[#FFE8F0]/70 border-[#FFB6CE]',
   },
   {
-    label: 'Vibe Compatibility',
-    value: '100.0%',
-    subtext: 'Verified by science*',
-    sticker: 'disco-heart' as const,
+    label: 'Real Baddie Energy',
+    value: '100/10',
+    subtext: 'Sunset shades certified 😎',
+    sticker: 'real-baddie' as const,
     bg: 'bg-[#E5FAF4]/70 border-[#A3EAD7]',
   },
   {
@@ -149,6 +150,7 @@ export const FRIENDSHIP_WRAPPED_STATS = [
 ]
 
 export const STICKER_CATALOG: StickerCatalogItem[] = [
+  { kind: 'real-baddie', label: 'Real Baddie', caption: 'Main Character' },
   { kind: 'mochi', label: 'Mochi Mascot', caption: 'Certified Bestie' },
   { kind: 'kinder-joy', label: 'Kinder Joy', caption: 'Bestie Pro Tax' },
   { kind: 'chocolate-bar', label: 'Chocolate', caption: 'Sweetest VIP' },

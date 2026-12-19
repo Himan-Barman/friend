@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { HeartHandshake, RotateCcw, Sparkles } from 'lucide-react'
+import { HeartHandshake, Mail, RotateCcw, Sparkles } from 'lucide-react'
 import { CANCEL_STAGES, SUBSCRIPTION_PLANS } from '../data/plans'
+import { isValidEmail } from '../services/emailService'
 import type { FlowStage, MascotMood, PlanId } from '../types/friendship'
 import { CuteSticker } from './Stickers'
 
@@ -10,6 +11,9 @@ interface RenewalDecisionPanelProps {
   selectedPlan: PlanId
   selectedPerksCount: number
   friendName: string
+  senderName: string
+  friendEmail: string
+  onChangeFriendEmail: (email: string) => void
   onHoverMood: (mood: MascotMood | null) => void
   onActivate: () => void
   onAdvanceCancel: () => void
@@ -21,11 +25,16 @@ export function RenewalDecisionPanel({
   selectedPlan,
   selectedPerksCount,
   friendName,
+  senderName,
+  friendEmail,
+  onChangeFriendEmail,
   onHoverMood,
   onActivate,
   onAdvanceCancel,
   onResetToReview,
 }: RenewalDecisionPanelProps) {
+  const emailInputRef = useRef<HTMLInputElement>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [dodgeCount, setDodgeCount] = useState(0)
   const [dodgeOffset, setDodgeOffset] = useState({ x: 0, y: 0 })
 
@@ -45,8 +54,62 @@ export function RenewalDecisionPanel({
   const handleReset = () => {
     setDodgeCount(0)
     setDodgeOffset({ x: 0, y: 0 })
+    setEmailError(null)
     onResetToReview()
   }
+
+  const handleTryActivate = () => {
+    if (!isValidEmail(friendEmail)) {
+      setEmailError(
+        `Wait ${friendName}! Enter a valid email first so we can send your BestiePass™ & notify ${senderName} 💌`
+      )
+      emailInputRef.current?.focus()
+      return
+    }
+    setEmailError(null)
+    onActivate()
+  }
+
+  const renderEmailField = (compact = false) => (
+    <div
+      className={`rounded-2xl border-2 transition-colors text-left ${
+        emailError
+          ? 'bg-[#FFF3F6] border-[#FF4D6D]'
+          : 'bg-[#FFF9FB] border-[#EFE0E8]'
+      } ${compact ? 'p-3.5 max-w-md mx-auto mb-5' : 'p-4'}`}
+    >
+      <label className="block">
+        <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2D1E2F]">
+          <Mail className="w-3.5 h-3.5 text-[#FF6B8B]" />
+          {friendName}&apos;s Email Address (Required for Pass Delivery)
+        </span>
+        <input
+          ref={emailInputRef}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={friendEmail}
+          onChange={(e) => {
+            onChangeFriendEmail(e.target.value)
+            if (emailError && isValidEmail(e.target.value)) {
+              setEmailError(null)
+            }
+          }}
+          placeholder="brishti@gmail.com"
+          className="mt-2 w-full rounded-xl border-2 border-[#E6CFD9] focus:border-[#FF6B8B] bg-white px-3.5 py-2.5 text-sm font-bold text-[#2D1E2F] outline-none"
+        />
+      </label>
+      {emailError ? (
+        <p className="mt-1.5 text-xs font-extrabold text-[#D90429]">
+          {emailError}
+        </p>
+      ) : (
+        <p className="mt-1.5 text-[11px] sm:text-xs font-semibold text-[#6E5A6F]">
+          When you click Activate, confirmation emails go to your inbox and {senderName}&apos;s! ✨
+        </p>
+      )}
+    </div>
+  )
 
   return (
     <section className="w-full">
@@ -57,9 +120,9 @@ export function RenewalDecisionPanel({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="rounded-[1.75rem] sm:rounded-[2rem] bg-white/95 border-2 border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_40px_-12px_rgba(45,30,47,0.16)] overflow-hidden"
+            className="rounded-[1.75rem] sm:rounded-[2rem] bg-white/95 border-2 border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_40px_-12px_rgba(45,30,47,0.16)] overflow-hidden space-y-5"
           >
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-5">
               <div className="text-center md:text-left space-y-1.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4]">
                   <Sparkles className="w-3.5 h-3.5" /> Step 2 · Final Decision
@@ -87,7 +150,7 @@ export function RenewalDecisionPanel({
                   onMouseLeave={() => onHoverMood(null)}
                   onFocus={() => onHoverMood('excited')}
                   onBlur={() => onHoverMood(null)}
-                  onClick={onActivate}
+                  onClick={handleTryActivate}
                   whileHover={{ scale: 1.04, y: -2 }}
                   whileTap={{ scale: 0.96 }}
                   className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg tracking-wide border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer flex items-center justify-center gap-2.5"
@@ -105,6 +168,7 @@ export function RenewalDecisionPanel({
                   onClick={() => {
                     setDodgeCount(0)
                     setDodgeOffset({ x: 0, y: 0 })
+                    setEmailError(null)
                     onAdvanceCancel()
                   }}
                   whileHover={{ scale: 1.02 }}
@@ -115,6 +179,8 @@ export function RenewalDecisionPanel({
                 </motion.button>
               </div>
             </div>
+
+            {renderEmailField(false)}
           </motion.div>
         )}
 
@@ -140,16 +206,18 @@ export function RenewalDecisionPanel({
             <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F] max-w-xl mx-auto">
               {CANCEL_STAGES[stage].title}
             </h2>
-            <p className="text-sm sm:text-base text-[#6E5A6F] font-semibold max-w-lg mx-auto mt-2 mb-6">
+            <p className="text-sm sm:text-base text-[#6E5A6F] font-semibold max-w-lg mx-auto mt-2 mb-5">
               {CANCEL_STAGES[stage].subtitle}
             </p>
+
+            {!isValidEmail(friendEmail) && renderEmailField(true)}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <motion.button
                 type="button"
                 onMouseEnter={() => onHoverMood('excited')}
                 onMouseLeave={() => onHoverMood(null)}
-                onClick={onActivate}
+                onClick={handleTryActivate}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.96 }}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-display font-bold text-lg border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer"
@@ -192,16 +260,18 @@ export function RenewalDecisionPanel({
             <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
               Friendship Subscription Paused... 🥺
             </h2>
-            <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-lg mx-auto mt-2 mb-6">
+            <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-lg mx-auto mt-2 mb-5">
               We&apos;ve safely saved all your inside jokes and snack credits in cold
               storage. Whenever you miss chaotic memes &amp; top-tier loyalty, one tap
               brings everything back!
             </p>
 
+            {!isValidEmail(friendEmail) && renderEmailField(true)}
+
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <motion.button
                 type="button"
-                onClick={onActivate}
+                onClick={handleTryActivate}
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.96 }}
                 className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer inline-flex items-center justify-center gap-2"
