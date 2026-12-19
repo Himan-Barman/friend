@@ -122,65 +122,63 @@ export function RenewalDecisionPanel({
             exit={{ opacity: 0, y: -10 }}
             className="rounded-[1.75rem] sm:rounded-[2rem] bg-white/95 border-2 border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_40px_-12px_rgba(45,30,47,0.16)] overflow-hidden space-y-5"
           >
-            <div className="flex flex-col md:flex-row items-center justify-between gap-5">
-              <div className="text-center md:text-left space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4]">
-                  <Sparkles className="w-3.5 h-3.5" /> Step 2 · Final Decision
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
-                  Ready to activate, {friendName}?
-                </h2>
-                <p className="text-sm sm:text-base font-semibold text-[#6E5A6F]">
-                  Selected:{' '}
-                  <span className="text-[#2D1E2F] font-extrabold">
-                    {activePlan.name}
-                  </span>{' '}
-                  +{' '}
-                  <span className="text-[#FF6B8B] font-extrabold">
-                    {selectedPerksCount} bonus perks
-                  </span>{' '}
-                  ({activePlan.paymentMethod})
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center gap-3.5 w-full md:w-auto">
-                <motion.button
-                  type="button"
-                  onMouseEnter={() => onHoverMood('excited')}
-                  onMouseLeave={() => onHoverMood(null)}
-                  onFocus={() => onHoverMood('excited')}
-                  onBlur={() => onHoverMood(null)}
-                  onClick={handleTryActivate}
-                  whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg tracking-wide border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer flex items-center justify-center gap-2.5"
-                >
-                  <HeartHandshake className="w-5 h-5" />
-                  Activate &amp; Renew!
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  onMouseEnter={() => onHoverMood('pleading')}
-                  onMouseLeave={() => onHoverMood(null)}
-                  onFocus={() => onHoverMood('pleading')}
-                  onBlur={() => onHoverMood(null)}
-                  onClick={() => {
-                    setDodgeCount(0)
-                    setDodgeOffset({ x: 0, y: 0 })
-                    setEmailError(null)
-                    onAdvanceCancel()
-                  }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#FFF6F9] hover:bg-[#FFEBF2] text-[#6E5A6F] hover:text-[#2D1E2F] font-bold text-sm border-2 border-[#E3CFD8] btn-tactile-cream cursor-pointer"
-                >
-                  Hmm... Don&apos;t Renew
-                </motion.button>
-              </div>
+            <div className="text-center md:text-left space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4]">
+                <Sparkles className="w-3.5 h-3.5" /> Step 2 · Final Decision
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
+                Ready to activate, {friendName}?
+              </h2>
+              <p className="text-sm sm:text-base font-semibold text-[#6E5A6F]">
+                Selected:{' '}
+                <span className="text-[#2D1E2F] font-extrabold">
+                  {activePlan.name}
+                </span>{' '}
+                +{' '}
+                <span className="text-[#FF6B8B] font-extrabold">
+                  {selectedPerksCount} bonus perks
+                </span>{' '}
+                ({activePlan.paymentMethod})
+              </p>
             </div>
 
             {renderEmailField(false)}
+
+            <div className="flex flex-col sm:flex-row items-center justify-end gap-3.5 w-full">
+              <motion.button
+                type="button"
+                onMouseEnter={() => onHoverMood('excited')}
+                onMouseLeave={() => onHoverMood(null)}
+                onFocus={() => onHoverMood('excited')}
+                onBlur={() => onHoverMood(null)}
+                onClick={handleTryActivate}
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-lg tracking-wide border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer flex items-center justify-center gap-2.5"
+              >
+                <HeartHandshake className="w-5 h-5" />
+                Activate &amp; Renew!
+              </motion.button>
+
+              <motion.button
+                type="button"
+                onMouseEnter={() => onHoverMood('pleading')}
+                onMouseLeave={() => onHoverMood(null)}
+                onFocus={() => onHoverMood('pleading')}
+                onBlur={() => onHoverMood(null)}
+                onClick={() => {
+                  setDodgeCount(0)
+                  setDodgeOffset({ x: 0, y: 0 })
+                  setEmailError(null)
+                  onAdvanceCancel()
+                }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#FFF6F9] hover:bg-[#FFEBF2] text-[#6E5A6F] hover:text-[#2D1E2F] font-bold text-sm border-2 border-[#E3CFD8] btn-tactile-cream cursor-pointer"
+              >
+                Hmm... Don&apos;t Renew
+              </motion.button>
+            </div>
           </motion.div>
         )}
 

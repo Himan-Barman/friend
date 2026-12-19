@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
-import { PersonalizeModal } from './components/PersonalizeModal'
 import { PlanSelector } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
@@ -52,7 +51,7 @@ function getInitialConfig(): PersonalizationConfig {
 }
 
 export function App() {
-  const [config, setConfig] = useState<PersonalizationConfig>(getInitialConfig)
+  const [config] = useState<PersonalizationConfig>(getInitialConfig)
   const [friendEmail, setFriendEmail] = useState('')
   const [emailState, setEmailState] = useState<EmailDeliveryState>({
     status: 'idle',
@@ -68,7 +67,6 @@ export function App() {
       year: 'numeric',
     })
   )
-  const [isPersonalizeOpen, setIsPersonalizeOpen] = useState(false)
   const [stage, setStage] = useState<FlowStage>('review')
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<PlanId>('bestie-pro')
@@ -147,16 +145,6 @@ export function App() {
     }
   }, [stage, selectedPlan])
 
-  const handleSaveConfig = (next: PersonalizationConfig) => {
-    setConfig(next)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-    } catch {
-      // Ignore storage failures
-    }
-    showToast('Personalization updated! ✨')
-  }
-
   const handleTogglePerk = (id: string) => {
     setSelectedPerks((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -175,9 +163,7 @@ export function App() {
   const dispatchRenewalEmails = async (planId: PlanId, isUpgrade = false) => {
     const plan =
       SUBSCRIPTION_PLANS.find((p) => p.id === planId) ?? SUBSCRIPTION_PLANS[1]
-    const perksLabels = PERK_ADDONS.filter((p) =>
-      selectedPerks.includes(p.id)
-    ).map((p) => `${p.emoji} ${p.label}`)
+    const chosenPerks = PERK_ADDONS.filter((p) => selectedPerks.includes(p.id))
 
     setEmailState({
       status: 'sending',
@@ -189,11 +175,16 @@ export function App() {
       friendName: config.friendName,
       senderName: config.senderName,
       ownerEmail: config.ownerEmail,
+      yearsLabel: config.yearsLabel,
       planName: plan.name,
+      planTagline: plan.tagline,
       planPrice: plan.priceLabel,
       paymentMethod: plan.paymentMethod,
+      planAccentColor: plan.accentColor,
+      planFeatures: plan.features,
       isMiserMode: planId === 'starter',
-      perks: perksLabels,
+      selectedPerks: chosenPerks,
+      totalPerksCount: PERK_ADDONS.length,
       passId: passCode,
       activatedDate: activationTime,
       isUpgrade,
@@ -245,22 +236,13 @@ export function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <span
-              className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-mono font-bold ${statusBadge.classes}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-mono font-bold ${statusBadge.classes}`}
             >
-              <span className={`w-2 h-2 rounded-full animate-pulse ${statusBadge.dot}`} />
+              <span className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full animate-pulse ${statusBadge.dot}`} />
               {statusBadge.label}
             </span>
-
-            <button
-              type="button"
-              onClick={() => setIsPersonalizeOpen(true)}
-              className="px-3 sm:px-3.5 py-1.5 rounded-full bg-[#FFF5F8] hover:bg-[#FFE8F0] text-[#2D1E2F] text-xs font-extrabold border-2 border-[#E6CFD9] cursor-pointer inline-flex items-center gap-1.5 transition-colors"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B8B]" />
-              <span>Customize</span>
-            </button>
           </div>
         </div>
       </header>
@@ -286,12 +268,6 @@ export function App() {
                 </span>
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F2EDFF] text-[#5B4794] border border-[#D7CCFF] text-xs font-extrabold">
                   From {config.senderName}
-                </span>
-                <span
-                  className={`inline-flex sm:hidden items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-mono font-bold ${statusBadge.classes}`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${statusBadge.dot}`} />
-                  {statusBadge.label}
                 </span>
               </div>
 
@@ -471,13 +447,6 @@ export function App() {
           Chocolate · Zero Unsubscribe Penalties (mostly) 💖
         </p>
       </footer>
-
-      <PersonalizeModal
-        open={isPersonalizeOpen}
-        config={config}
-        onClose={() => setIsPersonalizeOpen(false)}
-        onSave={handleSaveConfig}
-      />
     </div>
   )
 }
