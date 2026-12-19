@@ -27,6 +27,7 @@ import type {
   StickerKind,
 } from '../types/friendship'
 import { CuteSticker } from './Stickers'
+import { StackCard } from './StackCard'
 
 interface ActivatedCertificateProps {
   config: PersonalizationConfig
@@ -344,49 +345,45 @@ export function ActivatedCertificate({
   }
 
   return (
-    <motion.section
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="w-full space-y-6"
-    >
-      {/* Celebration Banner */}
-      <div className="text-center space-y-2 px-1">
-        {isMiserMode ? (
-          <>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF3CD] text-[#9A3412] border-2 border-[#FDBA74] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
-              💸 Cutest Miser Award • $0.00 Spent
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] leading-tight">
-              Free Renewal?! Still My Bestie (Just A Stingy One!) 🥺💖
-            </h2>
-            <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-xl mx-auto">
-              <span className="text-[#2D1E2F] font-extrabold">{config.friendName}</span>{' '}
-              looked at 1 Kinder Joy &amp; 1 Chocolate and said{' '}
-              <span className="italic">&ldquo;bestie discount applies today, {config.senderName}!&rdquo;</span>{' '}
-              Still love you though, you adorable snack-hoarder 😭💕
-            </p>
-          </>
-        ) : (
-          <>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#D9FBF2] text-[#176E63] border-2 border-[#4ECDC4] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
-              <Sparkles className="w-4 h-4" /> Subscription Officially Activated!
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] leading-tight">
-              Yay!! BestiePass™ Renewed! 🎉💖
-            </h2>
-            <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-xl mx-auto">
-              Thank you for renewing, <span className="text-[#2D1E2F] font-extrabold">{config.friendName}</span>!
-              Stamp cute animated stickers onto your official pass below!
-            </p>
-          </>
-        )}
-      </div>
-
-      {/* Official Interactive Pass Card */}
-      <div
-        ref={cardRef}
-        className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border-[2.5px] sm:border-[3px] border-[#2D1E2F] bg-gradient-to-br from-[#FFFFFF] via-[#FFF7FA] to-[#F3FFFC] p-5 sm:p-10 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_10px_0_#2D1E2F,0_25px_50px_-15px_rgba(255,107,139,0.28)]"
-      >
+    <div className="w-full space-y-6 sm:space-y-8">
+      {/* Card 1: Celebration + Official Interactive Pass Card */}
+      <StackCard index={1}>
+        <div
+          ref={cardRef}
+          className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border-[2.5px] sm:border-[3px] border-[#2D1E2F] bg-gradient-to-br from-[#FFFFFF] via-[#FFF7FA] to-[#F3FFFC] p-5 sm:p-10 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_10px_0_#2D1E2F,0_25px_50px_-15px_rgba(255,107,139,0.28)]"
+        >
+          {/* Celebration Banner Header inside card */}
+          <div className="relative z-10 text-center space-y-2 pb-6 mb-6 border-b-2 border-dashed border-[#EBD8E2]">
+            {isMiserMode ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF3CD] text-[#9A3412] border-2 border-[#FDBA74] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
+                  💸 Cutest Miser Award • $0.00 Spent
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] leading-tight">
+                  Free Renewal?! Still My Bestie (Just A Stingy One!) 🥺💖
+                </h2>
+                <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-xl mx-auto">
+                  <span className="text-[#2D1E2F] font-extrabold">{config.friendName}</span>{' '}
+                  looked at 1 Kinder Joy &amp; 1 Chocolate and said{' '}
+                  <span className="italic">&ldquo;bestie discount applies today, {config.senderName}!&rdquo;</span>{' '}
+                  Still love you though, you adorable snack-hoarder 😭💕
+                </p>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#D9FBF2] text-[#176E63] border-2 border-[#4ECDC4] text-[11px] sm:text-xs font-extrabold uppercase tracking-wider">
+                  <Sparkles className="w-4 h-4" /> Subscription Officially Activated!
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-bold text-[#2D1E2F] leading-tight">
+                  Yay!! BestiePass™ Renewed! 🎉💖
+                </h2>
+                <p className="text-sm sm:text-base font-semibold text-[#6E5A6F] max-w-xl mx-auto">
+                  Thank you for renewing, <span className="text-[#2D1E2F] font-extrabold">{config.friendName}</span>!
+                  Stamp cute animated stickers onto your official pass below!
+                </p>
+              </>
+            )}
+          </div>
         {/* Holographic Shimmer */}
         <div className="pointer-events-none absolute inset-0 holo-sheen opacity-65" />
 
@@ -609,145 +606,152 @@ export function ActivatedCertificate({
             <span>NEXT BILLING: NEVER (AUTO-HYPE)</span>
           </div>
         </div>
-      </div>
-
-      {/* Interactive Sticker Scrapbook Tray */}
-      <div className="rounded-3xl bg-white/90 border-2 border-[#EFE1E8] p-4 sm:p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-[#2D1E2F]">
-              Sticker Scrapbook Pack ✨
-            </h3>
-            <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F]">
-              Tap any cute sticker to stamp it onto your BestiePass™!
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleAutoDecorate}
-              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#FFF3CD] hover:bg-[#FFE8A3] text-[#6B4B00] text-xs font-extrabold border border-[#FFD166] cursor-pointer inline-flex items-center justify-center gap-1.5"
-            >
-              <Wand2 className="w-3.5 h-3.5" /> Auto-Decorate
-            </button>
-            <button
-              type="button"
-              onClick={() => setPlacedStickers([])}
-              className="px-3 py-2 rounded-xl bg-[#FFF5F8] hover:bg-[#FFE8F0] text-[#7D687F] text-xs font-extrabold border border-[#E6CFD9] cursor-pointer inline-flex items-center justify-center gap-1"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Clear
-            </button>
-          </div>
         </div>
+      </StackCard>
 
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
-          {STICKER_CATALOG.map((item) => (
-            <motion.button
-              key={item.kind}
-              type="button"
-              whileHover={{ scale: 1.08, y: -3 }}
-              whileTap={{ scale: 0.92 }}
-              onClick={() => handleStampSticker(item.kind)}
-              className="flex flex-col items-center p-2 sm:p-2.5 rounded-2xl bg-[#FFF9FB] hover:bg-[#FFF0F5] border-2 border-[#EFE0E8] hover:border-[#FF8FAB] transition-colors cursor-pointer"
-            >
-              <CuteSticker
-                kind={item.kind}
-                size={46}
-                mood="celebrating"
-                interactive={false}
-              />
-              <span className="text-[11px] font-extrabold text-[#2D1E2F] mt-1.5 text-center leading-tight">
-                {item.label}
-              </span>
-            </motion.button>
-          ))}
-        </div>
-      </div>
-
-      {/* Email Delivery Status Banner */}
-      {emailState.status !== 'idle' && (
-        <div
-          className={`rounded-2xl border-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-            emailState.status === 'sent'
-              ? 'bg-[#EAFCF7] border-[#4ECDC4] text-[#176E63]'
-              : emailState.status === 'sending'
-                ? 'bg-[#EEF1FF] border-[#A5B4FC] text-[#354B8C]'
-                : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
-          }`}
-        >
-          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            {emailState.status === 'sending' ? (
-              <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
-            ) : (
-              <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-            )}
-            <div className="min-w-0 text-xs sm:text-sm font-bold break-words">
-              <p>{emailState.message}</p>
+      {/* Card 2: Interactive Sticker Scrapbook Tray */}
+      <StackCard index={2}>
+        <div className="rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-[#2D1E2F]">
+                Sticker Scrapbook Pack ✨
+              </h3>
+              <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F]">
+                Tap any cute sticker to stamp it onto your BestiePass™!
+              </p>
             </div>
-          </div>
-
-          {(emailState.status === 'error' ||
-            emailState.status === 'not_configured') && (
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {emailState.status === 'error' && (
-                <button
-                  type="button"
-                  onClick={onRetryEmail}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-[#FDBA74] text-[#9A3412] text-xs font-extrabold cursor-pointer hover:bg-[#FFFDF9]"
-                >
-                  Retry Email
-                </button>
-              )}
-              <a
-                href={mailtoUrl}
-                className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleAutoDecorate}
+                className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#FFF3CD] hover:bg-[#FFE8A3] text-[#6B4B00] text-xs font-extrabold border border-[#FFD166] cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
-                <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
-              </a>
+                <Wand2 className="w-3.5 h-3.5" /> Auto-Decorate
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlacedStickers([])}
+                className="px-3 py-2 rounded-xl bg-[#FFF5F8] hover:bg-[#FFE8F0] text-[#7D687F] text-xs font-extrabold border border-[#E6CFD9] cursor-pointer inline-flex items-center justify-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Clear
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+            {STICKER_CATALOG.map((item) => (
+              <motion.button
+                key={item.kind}
+                type="button"
+                whileHover={{ scale: 1.08, y: -3 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => handleStampSticker(item.kind)}
+                className="flex flex-col items-center p-2 sm:p-2.5 rounded-2xl bg-[#FFF9FB] hover:bg-[#FFF0F5] border-2 border-[#EFE0E8] hover:border-[#FF8FAB] transition-colors cursor-pointer"
+              >
+                <CuteSticker
+                  kind={item.kind}
+                  size={46}
+                  mood="celebrating"
+                  interactive={false}
+                />
+                <span className="text-[11px] font-extrabold text-[#2D1E2F] mt-1.5 text-center leading-tight">
+                  {item.label}
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </StackCard>
+
+      {/* Card 3: Email Delivery Status & Share Actions */}
+      <StackCard index={3} disableScale>
+        <div className="rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-5">
+          {emailState.status !== 'idle' && (
+            <div
+              className={`rounded-2xl border-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                emailState.status === 'sent'
+                  ? 'bg-[#EAFCF7] border-[#4ECDC4] text-[#176E63]'
+                  : emailState.status === 'sending'
+                    ? 'bg-[#EEF1FF] border-[#A5B4FC] text-[#354B8C]'
+                    : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
+              }`}
+            >
+              <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                {emailState.status === 'sending' ? (
+                  <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
+                ) : (
+                  <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
+                )}
+                <div className="min-w-0 text-xs sm:text-sm font-bold break-words">
+                  <p>{emailState.message}</p>
+                </div>
+              </div>
+
+              {(emailState.status === 'error' ||
+                emailState.status === 'not_configured') && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {emailState.status === 'error' && (
+                    <button
+                      type="button"
+                      onClick={onRetryEmail}
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#FDBA74] text-[#9A3412] text-xs font-extrabold cursor-pointer hover:bg-[#FFFDF9]"
+                    >
+                      Retry Email
+                    </button>
+                  )}
+                  <a
+                    href={mailtoUrl}
+                    className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
+                  >
+                    <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
+                  </a>
+                </div>
+              )}
             </div>
           )}
+
+          {/* Share & Save Actions */}
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleCopyReceipt}
+              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4 text-[#4ECDC4]" /> Copied Receipt!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" /> Copy Friendship Receipt
+                </>
+              )}
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleDownloadCard}
+              className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
+            >
+              <Download className="w-4 h-4" /> Download Keepsake Card
+            </motion.button>
+
+            <button
+              type="button"
+              onClick={onReplay}
+              className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
+            >
+              <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
+            </button>
+          </div>
         </div>
-      )}
-
-      {/* Share & Save Actions */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3">
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={handleCopyReceipt}
-          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
-        >
-          {copied ? (
-            <>
-              <Check className="w-4 h-4 text-[#4ECDC4]" /> Copied Receipt!
-            </>
-          ) : (
-            <>
-              <Copy className="w-4 h-4" /> Copy Friendship Receipt
-            </>
-          )}
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={handleDownloadCard}
-          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
-        >
-          <Download className="w-4 h-4" /> Download Keepsake Card
-        </motion.button>
-
-        <button
-          type="button"
-          onClick={onReplay}
-          className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
-        >
-          <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
-        </button>
-      </div>
-    </motion.section>
+      </StackCard>
+    </div>
   )
 }
 

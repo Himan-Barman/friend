@@ -5,8 +5,9 @@ import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
 import { FriendshipStats } from './components/FriendshipStats'
-import { PlanSelector } from './components/PlanSelector'
+import { PerksSelectorCard, TierSelectorCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
+import { StackCard } from './components/StackCard'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
 import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
 import { sendRenewalEmails } from './services/emailService'
@@ -247,10 +248,11 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-10 space-y-7 sm:space-y-10">
-        {/* Hero Card */}
-        <section className="relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-white/90 backdrop-blur-md border-[2.5px] border-[#2D1E2F] p-5 sm:p-9 shadow-[0_6px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] overflow-hidden">
+      {/* Main Content (Scroll-Stacking Deck) */}
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-10 space-y-6 sm:space-y-8">
+        {/* Card 0: Hero Card */}
+        <StackCard index={0}>
+          <section className="relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-9 shadow-[0_6px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] overflow-hidden">
           {/* Decorative soft corner stickers inside hero */}
           <div className="hidden sm:block absolute -top-3 -right-3 rotate-12 opacity-90 pointer-events-auto">
             <CuteSticker
@@ -381,7 +383,8 @@ export function App() {
               </div>
             </div>
           </div>
-        </section>
+          </section>
+        </StackCard>
 
         {/* Flow Body */}
         {stage === 'activated' ? (
@@ -414,29 +417,40 @@ export function App() {
           <>
             {stage === 'review' && (
               <>
-                <FriendshipStats yearsLabel={config.yearsLabel} />
-                <PlanSelector
-                  selectedPlan={selectedPlan}
-                  onSelectPlan={setSelectedPlan}
-                  selectedPerks={selectedPerks}
-                  onTogglePerk={handleTogglePerk}
-                />
+                <StackCard index={1}>
+                  <FriendshipStats yearsLabel={config.yearsLabel} />
+                </StackCard>
+                <StackCard index={2}>
+                  <TierSelectorCard
+                    selectedPlan={selectedPlan}
+                    onSelectPlan={setSelectedPlan}
+                  />
+                </StackCard>
+                <StackCard index={3}>
+                  <PerksSelectorCard
+                    selectedPlan={selectedPlan}
+                    selectedPerks={selectedPerks}
+                    onTogglePerk={handleTogglePerk}
+                  />
+                </StackCard>
               </>
             )}
 
-            <RenewalDecisionPanel
-              stage={stage}
-              selectedPlan={selectedPlan}
-              selectedPerksCount={selectedPerks.length}
-              friendName={config.friendName}
-              senderName={config.senderName}
-              friendEmail={friendEmail}
-              onChangeFriendEmail={setFriendEmail}
-              onHoverMood={setHoverMood}
-              onActivate={handleActivate}
-              onAdvanceCancel={handleAdvanceCancel}
-              onResetToReview={() => setStage('review')}
-            />
+            <StackCard index={stage === 'review' ? 4 : 1} disableScale>
+              <RenewalDecisionPanel
+                stage={stage}
+                selectedPlan={selectedPlan}
+                selectedPerksCount={selectedPerks.length}
+                friendName={config.friendName}
+                senderName={config.senderName}
+                friendEmail={friendEmail}
+                onChangeFriendEmail={setFriendEmail}
+                onHoverMood={setHoverMood}
+                onActivate={handleActivate}
+                onAdvanceCancel={handleAdvanceCancel}
+                onResetToReview={() => setStage('review')}
+              />
+            </StackCard>
           </>
         )}
       </main>

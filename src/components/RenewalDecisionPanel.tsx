@@ -120,11 +120,11 @@ export function RenewalDecisionPanel({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="rounded-[1.75rem] sm:rounded-[2rem] bg-white/95 border-2 border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_40px_-12px_rgba(45,30,47,0.16)] overflow-hidden space-y-5"
+            className="rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_40px_-12px_rgba(45,30,47,0.16)] overflow-hidden space-y-5"
           >
             <div className="text-center md:text-left space-y-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4]">
-                <Sparkles className="w-3.5 h-3.5" /> Step 2 · Final Decision
+                <Sparkles className="w-3.5 h-3.5" /> Step 3 · Final Decision
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
                 Ready to activate, {friendName}?
@@ -188,7 +188,7 @@ export function RenewalDecisionPanel({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="rounded-[1.75rem] sm:rounded-[2rem] bg-[#FFF8FB] border-2 border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] text-center overflow-hidden"
+            className="rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFF8FB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] text-center overflow-hidden"
           >
             <div className="flex justify-center mb-3">
               <CuteSticker
@@ -245,7 +245,7 @@ export function RenewalDecisionPanel({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="rounded-[1.75rem] sm:rounded-[2rem] bg-gradient-to-b from-[#F4F7FF] to-[#FFF9FC] border-2 border-[#2D1E2F] p-5 sm:p-9 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] text-center overflow-hidden"
+            className="rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-b from-[#F4F7FF] to-[#FFF9FC] border-[2.5px] border-[#2D1E2F] p-5 sm:p-9 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] text-center overflow-hidden"
           >
             <div className="flex justify-center gap-3 mb-3">
               <CuteSticker kind="rain-cloud" size={88} />

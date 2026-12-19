@@ -4,24 +4,17 @@ import { PERK_ADDONS, SUBSCRIPTION_PLANS } from '../data/plans'
 import type { PlanId } from '../types/friendship'
 import { CuteSticker } from './Stickers'
 
-interface PlanSelectorProps {
+interface TierSelectorCardProps {
   selectedPlan: PlanId
   onSelectPlan: (id: PlanId) => void
-  selectedPerks: string[]
-  onTogglePerk: (id: string) => void
 }
 
-export function PlanSelector({
+export function TierSelectorCard({
   selectedPlan,
   onSelectPlan,
-  selectedPerks,
-  onTogglePerk,
-}: PlanSelectorProps) {
-  const activePlan =
-    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
-
+}: TierSelectorCardProps) {
   return (
-    <section className="w-full space-y-6">
+    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)] space-y-5">
       <div className="text-center sm:text-left">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2B9D8F] bg-[#E3FAF4] px-3 py-1 rounded-full border border-[#A6EBDC]">
           <Sparkles className="w-3.5 h-3.5" /> Step 1 · Pick Your Renewal Plan
@@ -61,7 +54,7 @@ export function PlanSelector({
               )}
 
               {/* Visual Showcase Header (Real HQ Photo or Cute Mascot) */}
-              <div className="relative w-full aspect-[4/3] sm:aspect-[6/5] rounded-2xl overflow-hidden border-2 border-[#2D1E2F]/15 bg-white/80 mb-4 shadow-xs">
+              <div className="relative w-full aspect-[4/3] sm:aspect-[6/5] rounded-2xl overflow-hidden border-2 border-[#2D1E2F]/15 bg-white mb-4 shadow-xs">
                 {plan.photoSrc ? (
                   <>
                     <img
@@ -98,7 +91,7 @@ export function PlanSelector({
                     {plan.priceLabel}
                   </span>
                 </div>
-                <span className="inline-block mt-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/90 text-[#6E5A6F] border border-[#EBDDE4]">
+                <span className="inline-block mt-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#6E5A6F] border border-[#EBDDE4]">
                   {plan.paymentMethod}
                 </span>
               </div>
@@ -124,7 +117,7 @@ export function PlanSelector({
                 className={`mt-auto w-full py-2 rounded-2xl text-center text-sm font-extrabold border-2 transition-colors ${
                   isSelected
                     ? 'bg-[#2D1E2F] text-white border-[#2D1E2F]'
-                    : 'bg-white/80 text-[#2D1E2F] border-[#E6D6DF]'
+                    : 'bg-white text-[#2D1E2F] border-[#E6D6DF]'
                 }`}
               >
                 {isSelected ? '✓ Selected Tier' : 'Select This Tier'}
@@ -133,67 +126,86 @@ export function PlanSelector({
           )
         })}
       </div>
+    </section>
+  )
+}
 
-      {/* Add-on Perks */}
-      <div className="rounded-3xl bg-white/90 border-2 border-[#EFE1E8] p-4 sm:p-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
-          <div className="min-w-0">
-            <h3 className="text-base sm:text-lg font-bold text-[#2D1E2F]">
-              Bonus Free Perks Included ({selectedPerks.length}/{PERK_ADDONS.length} active)
-            </h3>
-            <p className="text-xs sm:text-sm text-[#6E5A6F] font-semibold">
-              Toggle whichever perks you want stamped onto your renewal pass:
-            </p>
-          </div>
-          <span className="self-start sm:self-auto shrink-0 font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-[#FFF6D6] text-[#805B00] border border-[#FFE082] whitespace-nowrap">
-            TOTAL DUE: {activePlan.priceLabel.toUpperCase()}
+interface PerksSelectorCardProps {
+  selectedPlan: PlanId
+  selectedPerks: string[]
+  onTogglePerk: (id: string) => void
+}
+
+export function PerksSelectorCard({
+  selectedPlan,
+  selectedPerks,
+  onTogglePerk,
+}: PerksSelectorCardProps) {
+  const activePlan =
+    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
+
+  return (
+    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4">
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF6B8B] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6] mb-2">
+            ✨ Step 2 · Customize Perks
           </span>
+          <h3 className="text-xl sm:text-2xl font-bold text-[#2D1E2F]">
+            Bonus Free Perks Included ({selectedPerks.length}/{PERK_ADDONS.length} active)
+          </h3>
+          <p className="text-xs sm:text-sm text-[#6E5A6F] font-semibold">
+            Toggle whichever perks you want stamped onto your renewal pass &amp; email:
+          </p>
         </div>
+        <span className="self-start sm:self-auto shrink-0 font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-[#FFF6D6] text-[#805B00] border border-[#FFE082] whitespace-nowrap">
+          TOTAL DUE: {activePlan.priceLabel.toUpperCase()}
+        </span>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {PERK_ADDONS.map((perk) => {
-            const active = selectedPerks.includes(perk.id)
-            return (
-              <motion.button
-                key={perk.id}
-                type="button"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onTogglePerk(perk.id)}
-                className={`flex items-start gap-3 text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#FFF3F7] border-[#FF6B8B] shadow-xs'
-                    : 'bg-[#FCFAFB] border-[#EFE3E9] opacity-75 hover:opacity-100'
-                }`}
-              >
-                <span className="text-2xl leading-none mt-0.5 select-none">
-                  {perk.emoji}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-sm font-extrabold text-[#2D1E2F] truncate">
-                      {perk.label}
-                    </span>
-                    <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
-                        active
-                          ? 'bg-[#FF6B8B] border-[#FF6B8B] text-white'
-                          : 'bg-white border-[#D6C3CE]'
-                      }`}
-                    >
-                      {active && <Check className="w-3 h-3 stroke-[3]" />}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#6E5A6F] font-semibold mt-0.5">
-                    {perk.description}
-                  </p>
-                  <span className="inline-block mt-1 text-[11px] font-bold text-[#FF6B8B]">
-                    {perk.costNote}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        {PERK_ADDONS.map((perk) => {
+          const active = selectedPerks.includes(perk.id)
+          return (
+            <motion.button
+              key={perk.id}
+              type="button"
+              whileTap={{ scale: 0.97 }}
+              onClick={() => onTogglePerk(perk.id)}
+              className={`flex items-start gap-3 text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${
+                active
+                  ? 'bg-[#FFF3F7] border-[#FF6B8B] shadow-xs'
+                  : 'bg-[#FCFAFB] border-[#EFE3E9] opacity-75 hover:opacity-100'
+              }`}
+            >
+              <span className="text-2xl leading-none mt-0.5 select-none">
+                {perk.emoji}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-sm font-extrabold text-[#2D1E2F] truncate">
+                    {perk.label}
+                  </span>
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                      active
+                        ? 'bg-[#FF6B8B] border-[#FF6B8B] text-white'
+                        : 'bg-white border-[#D6C3CE]'
+                    }`}
+                  >
+                    {active && <Check className="w-3 h-3 stroke-[3]" />}
                   </span>
                 </div>
-              </motion.button>
-            )
-          })}
-        </div>
+                <p className="text-xs text-[#6E5A6F] font-semibold mt-0.5">
+                  {perk.description}
+                </p>
+                <span className="inline-block mt-1 text-[11px] font-bold text-[#FF6B8B]">
+                  {perk.costNote}
+                </span>
+              </div>
+            </motion.button>
+          )
+        })}
       </div>
     </section>
   )

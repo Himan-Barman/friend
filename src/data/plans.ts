@@ -67,7 +67,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     features: [
       'Everything in Bestie Pro + priority snack drops',
       'Unlimited "be honest, should I text them?" consults',
-      'Full emotional support sticker pack unlocked',
+      'Full cute sticker pack unlocked',
       'Lifetime auto-renewal (no exit clauses)',
     ],
   },
