@@ -41,24 +41,14 @@
   }
 }
 
-/* Die-cut vinyl sticker feel */
+/* Die-cut vinyl sticker feel (GPU-lightweight for smooth mobile scrolling) */
 .sticker-cutout {
-  filter:
-    drop-shadow(0 2px 0 #ffffff)
-    drop-shadow(0 -2px 0 #ffffff)
-    drop-shadow(2px 0 0 #ffffff)
-    drop-shadow(-2px 0 0 #ffffff)
-    drop-shadow(0 8px 14px rgba(45, 30, 47, 0.14));
-  transition: filter 0.25s ease, transform 0.25s ease;
+  filter: drop-shadow(0 4px 8px rgba(45, 30, 47, 0.14));
+  transition: transform 0.2s ease;
 }
 
 .sticker-cutout:hover {
-  filter:
-    drop-shadow(0 2.5px 0 #ffffff)
-    drop-shadow(0 -2.5px 0 #ffffff)
-    drop-shadow(2.5px 0 0 #ffffff)
-    drop-shadow(-2.5px 0 0 #ffffff)
-    drop-shadow(0 14px 22px rgba(255, 107, 139, 0.24));
+  filter: drop-shadow(0 8px 14px rgba(255, 107, 139, 0.24));
 }
 
 /* Tactile 3D sticker button */

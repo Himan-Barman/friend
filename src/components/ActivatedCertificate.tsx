@@ -345,12 +345,12 @@ export function ActivatedCertificate({
   }
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8">
+    <div className="w-full">
       {/* Card 1: Celebration + Official Interactive Pass Card */}
       <StackCard index={1}>
         <div
           ref={cardRef}
-          className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border-[2.5px] sm:border-[3px] border-[#2D1E2F] bg-gradient-to-br from-[#FFFFFF] via-[#FFF7FA] to-[#F3FFFC] p-5 sm:p-10 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_10px_0_#2D1E2F,0_25px_50px_-15px_rgba(255,107,139,0.28)]"
+          className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2.25rem] border-[2.5px] sm:border-[3px] border-[#2D1E2F] bg-gradient-to-br from-[#FFFFFF] via-[#FFF7FA] to-[#F3FFFC] p-5 sm:p-10 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]"
         >
           {/* Celebration Banner Header inside card */}
           <div className="relative z-10 text-center space-y-2 pb-6 mb-6 border-b-2 border-dashed border-[#EBD8E2]">

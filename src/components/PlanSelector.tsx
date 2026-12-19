@@ -25,15 +25,15 @@ export function SubscriptionTierCard({
       onClick={() => onSelect(plan.id)}
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.99 }}
-      className={`group relative w-full text-left rounded-[1.75rem] sm:rounded-[2.25rem] p-5 sm:p-8 border-[2.5px] transition-all cursor-pointer bg-gradient-to-br ${plan.bgTint} ${
+      className={`group relative w-full min-h-[480px] md:min-h-[360px] flex flex-col justify-center text-left rounded-[1.75rem] sm:rounded-[2.25rem] p-4 sm:p-7 border-[2.5px] transition-colors cursor-pointer bg-gradient-to-br ${plan.bgTint} ${
         isSelected
-          ? 'border-[#2D1E2F] ring-4 ring-[#FF6B8B]/20 shadow-[0_8px_0_#2D1E2F,0_22px_45px_-14px_rgba(45,30,47,0.22)]'
-          : 'border-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_20px_40px_-18px_rgba(45,30,47,0.14)]'
+          ? 'border-[#2D1E2F] ring-4 ring-[#FF6B8B]/20 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]'
+          : 'border-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]'
       }`}
     >
-      <div className="grid grid-cols-1 md:grid-cols-[290px_1fr] lg:grid-cols-[330px_1fr] gap-5 sm:gap-7 items-center">
+      <div className="grid grid-cols-1 md:grid-cols-[290px_1fr] lg:grid-cols-[320px_1fr] gap-3.5 sm:gap-7 items-center">
         {/* Visual Showcase Frame */}
-        <div className="relative w-full aspect-[4/3] sm:aspect-[6/5] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#2D1E2F]/20 bg-white shadow-xs">
+        <div className="relative w-full h-40 sm:h-auto sm:aspect-[6/5] rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#2D1E2F]/20 bg-white shadow-xs">
           {plan.photoSrc ? (
             <>
               <img
@@ -57,7 +57,7 @@ export function SubscriptionTierCard({
 
         {/* Tier Details */}
         <div className="flex flex-col min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#2B9D8F] bg-white px-3 py-1 rounded-full border border-[#A6EBDC]">
               <Sparkles className="w-3 h-3" /> Plan {tierNumber} of {totalTiers}
             </span>
@@ -72,9 +72,9 @@ export function SubscriptionTierCard({
             )}
           </div>
 
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-4 border-b border-[#E5D6DF]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2.5 sm:pb-3 mb-3 sm:mb-4 border-b border-[#E5D6DF]">
             <div className="min-w-0">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#2D1E2F]">
+              <h2 className="text-xl sm:text-3xl font-bold text-[#2D1E2F]">
                 {plan.name}
               </h2>
               <p className="text-xs sm:text-sm font-bold text-[#6E5A6F] mt-0.5">
@@ -83,20 +83,20 @@ export function SubscriptionTierCard({
             </div>
 
             <div className="text-left sm:text-right">
-              <span className="block text-2xl sm:text-3xl font-extrabold font-display text-[#2D1E2F] leading-none">
+              <span className="block text-xl sm:text-3xl font-extrabold font-display text-[#2D1E2F] leading-none">
                 {plan.priceLabel}
               </span>
-              <span className="inline-block mt-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#6E5A6F] border border-[#EBDDE4]">
+              <span className="inline-block mt-1 text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-[#6E5A6F] border border-[#EBDDE4]">
                 {plan.paymentMethod}
               </span>
             </div>
           </div>
 
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5 mb-3.5 sm:mb-5">
             {plan.features.map((feat) => (
               <li
                 key={feat}
-                className="flex items-start gap-2 text-sm font-semibold text-[#3F2D42]"
+                className="flex items-start gap-2 text-[13px] sm:text-sm font-semibold text-[#3F2D42] leading-snug"
               >
                 <span
                   className="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center shrink-0 text-white"
@@ -139,7 +139,7 @@ export function PerksSelectorCard({
     SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
 
   return (
-    <section className="w-full rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.14)]">
+    <section className="w-full min-h-[480px] md:min-h-[360px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF6B8B] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6]">
           ✨ Step 2 · Customize Perks

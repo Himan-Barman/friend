@@ -9,9 +9,9 @@ interface StackCardProps {
 }
 
 /**
- * Sticky scroll-stacking card wrapper.
- * Automatically clamps sticky `top` for cards taller than the viewport so
- * mobile users can always scroll through the entire card before the next one stacks over it.
+ * High-performance sticky scroll-stacking card wrapper.
+ * Tracks scroll via an un-stuck static anchor above each card so every card
+ * fans cleanly at the top edge without sticky layout-read jitter or lag.
  */
 export function StackCard({
   index,
@@ -19,64 +19,73 @@ export function StackCard({
   className = '',
   disableScale = false,
 }: StackCardProps) {
-  const outerRef = useRef<HTMLDivElement>(null)
-  const [stickyTop, setStickyTop] = useState(12 + index * 10)
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const stickyRef = useRef<HTMLDivElement>(null)
+  const [stickyTop, setStickyTop] = useState(12 + index * 9)
+  const [startScrollY, setStartScrollY] = useState(0)
   const [fitsViewport, setFitsViewport] = useState(true)
 
   useEffect(() => {
-    const el = outerRef.current
-    if (!el) return
+    const anchor = anchorRef.current
+    const stickyEl = stickyRef.current
+    if (!anchor || !stickyEl) return
 
-    const updateStickyTop = () => {
-      const cardHeight = el.offsetHeight
+    const measure = () => {
+      const cardHeight = stickyEl.offsetHeight
       const vh = window.innerHeight
-      const baseTop = 12 + index * 10
-      if (cardHeight + baseTop + 16 <= vh) {
-        setStickyTop(baseTop)
-        setFitsViewport(true)
-      } else {
-        setStickyTop(Math.round(vh - cardHeight - 16))
-        setFitsViewport(false)
-      }
+      const baseTop = 12 + index * 9
+      const fits = cardHeight + baseTop + 12 <= vh
+      const nextStickyTop = fits ? baseTop : Math.round(vh - cardHeight - 12)
+
+      setStickyTop(nextStickyTop)
+      setFitsViewport(fits)
+
+      const anchorDocTop = anchor.getBoundingClientRect().top + window.scrollY
+      setStartScrollY(Math.max(0, anchorDocTop - nextStickyTop))
     }
 
-    updateStickyTop()
-    const observer = new ResizeObserver(updateStickyTop)
-    observer.observe(el)
-    window.addEventListener('resize', updateStickyTop)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(stickyEl)
+    if (anchor.parentElement) {
+      ro.observe(anchor.parentElement)
+    }
+    window.addEventListener('resize', measure, { passive: true })
+    window.addEventListener('load', measure, { passive: true })
+
     return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', updateStickyTop)
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('load', measure)
     }
   }, [index])
 
-  const { scrollYProgress } = useScroll({
-    target: outerRef,
-    offset: ['start start', 'end start'],
-  })
-
+  const { scrollY } = useScroll()
   const scale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [1, disableScale || !fitsViewport ? 1 : 0.965]
+    scrollY,
+    [startScrollY, startScrollY + 1800],
+    [1, disableScale || !fitsViewport ? 1 : 0.89]
   )
 
   return (
-    <div
-      ref={outerRef}
-      style={{
-        position: 'sticky',
-        top: `${stickyTop}px`,
-        zIndex: 10 + index,
-      }}
-      className={className}
-    >
-      <motion.div
-        style={{ scale, transformOrigin: '50% 0%' }}
-        className="w-full will-change-transform"
+    <>
+      <div ref={anchorRef} aria-hidden="true" className="h-0 w-full pointer-events-none" />
+      <div
+        ref={stickyRef}
+        style={{
+          position: 'sticky',
+          top: `${stickyTop}px`,
+          zIndex: 10 + index,
+        }}
+        className={`mb-5 sm:mb-7 last:mb-0 ${className}`}
       >
-        {children}
-      </motion.div>
-    </div>
+        <motion.div
+          style={{ scale, transformOrigin: '50% 0%' }}
+          className="w-full will-change-transform"
+        >
+          {children}
+        </motion.div>
+      </div>
+    </>
   )
 }

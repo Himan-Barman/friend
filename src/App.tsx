@@ -249,31 +249,31 @@ export function App() {
       </header>
 
       {/* Main Content (Scroll-Stacking Deck) */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-10 space-y-6 sm:space-y-8">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8">
         {/* Card 0: Hero Card */}
         <StackCard index={0}>
-          <section className="relative rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-9 shadow-[0_6px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] sm:shadow-[0_8px_0_#2D1E2F,0_22px_45px_-18px_rgba(45,30,47,0.18)] overflow-hidden">
+          <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden">
           {/* Decorative soft corner stickers inside hero */}
           <div className="hidden sm:block absolute -top-3 -right-3 rotate-12 opacity-90 pointer-events-auto">
             <CuteSticker
               kind="disco-heart"
-              size={72}
+              size={68}
               onClick={() => showToast('Heart sparkles activated! 💖')}
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-5 sm:gap-6 items-center">
-            <div className="space-y-3.5 sm:space-y-4 text-center md:text-left min-w-0">
+          <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-4 sm:gap-6 items-center">
+            <div className="space-y-2.5 sm:space-y-4 text-center md:text-left min-w-0">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4] text-xs font-extrabold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4] text-[11px] sm:text-xs font-extrabold">
                   <Sparkles className="w-3.5 h-3.5" /> For {config.friendName}
                 </span>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F2EDFF] text-[#5B4794] border border-[#D7CCFF] text-xs font-extrabold">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F2EDFF] text-[#5B4794] border border-[#D7CCFF] text-[11px] sm:text-xs font-extrabold">
                   From {config.senderName}
                 </span>
               </div>
 
-              <h1 className="text-[1.75rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.12] tracking-tight break-words">
+              <h1 className="text-[1.55rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
                 {stage === 'activated' && selectedPlan === 'starter' ? (
                   <>
                     Renewed on Free...{' '}
@@ -297,35 +297,35 @@ export function App() {
                 )}
               </h1>
 
-              <p className="text-sm sm:text-lg font-semibold text-[#5C495E] leading-relaxed max-w-xl mx-auto md:mx-0">
+              <p className="text-xs sm:text-base font-semibold text-[#5C495E] leading-relaxed max-w-xl mx-auto md:mx-0">
                 {config.customNote}
               </p>
 
               {/* Cute Sticker Strip for mobile/tablet */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
                 <CuteSticker
                   kind="real-baddie"
-                  size={48}
+                  size={40}
                   onClick={() => showToast('Certified Real Baddie energy! 😎🔥')}
                 />
                 <CuteSticker
                   kind="kinder-joy"
-                  size={48}
+                  size={40}
                   onClick={() => showToast('Kinder Joy surprise unlocked! 🥚')}
                 />
                 <CuteSticker
                   kind="chocolate-bar"
-                  size={48}
+                  size={40}
                   onClick={() => showToast('Chocolate tax approved! 🍫')}
                 />
                 <CuteSticker
                   kind="sparkle-cat"
-                  size={48}
+                  size={40}
                   onClick={() => showToast('Purr-fect bestie energy! 🐱')}
                 />
                 <CuteSticker
                   kind="love-letter"
-                  size={48}
+                  size={40}
                   onClick={() => showToast('You got bestie mail! 💌')}
                 />
               </div>
@@ -338,7 +338,7 @@ export function App() {
                   key={mascotQuip}
                   initial={{ opacity: 0, y: 6, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="mb-3 px-3.5 py-2 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-xs sm:text-sm font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
+                  className="mb-2 px-3 py-1.5 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-[11px] sm:text-sm font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
                 >
                   {mascotQuip}
                 </motion.div>
@@ -350,7 +350,7 @@ export function App() {
                     onClick={() => showToast('Real Baddie status: 100/10 😎✨')}
                     whileHover={{ scale: 1.05, rotate: 0 }}
                     whileTap={{ scale: 0.96 }}
-                    className="w-[108px] sm:w-[144px] shrink-0 -rotate-3 rounded-2xl bg-white p-1.5 sm:p-2 pb-2 border-[2.5px] border-[#2D1E2F] shadow-[0_5px_0_#2D1E2F] cursor-pointer text-center"
+                    className="w-[96px] sm:w-[140px] shrink-0 -rotate-3 rounded-2xl bg-white p-1.5 sm:p-2 pb-1.5 sm:pb-2 border-[2.5px] border-[#2D1E2F] shadow-[0_4px_0_#2D1E2F] cursor-pointer text-center"
                   >
                     <div className="aspect-[4/5] w-full rounded-xl overflow-hidden border border-[#2D1E2F]/15 bg-[#F7E8EE]">
                       <img
@@ -359,7 +359,7 @@ export function App() {
                         className="w-full h-full object-cover object-[50%_24%]"
                       />
                     </div>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[9px] sm:text-[10px] font-extrabold tracking-wider">
+                    <span className="inline-block mt-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[8.5px] sm:text-[10px] font-extrabold tracking-wider">
                       😎 REAL BADDIE
                     </span>
                   </motion.button>
@@ -368,8 +368,8 @@ export function App() {
                   <div className="relative flex items-center justify-center rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-2 sm:p-3 shrink-0">
                     <MochiMascotSticker
                       mood={mascotMood}
-                      size={116}
-                      className="sm:!w-[158px] sm:!h-[158px]"
+                      size={104}
+                      className="sm:!w-[154px] sm:!h-[154px]"
                       onPoke={() =>
                         showToast(
                           mascotMood === 'pleading' || mascotMood === 'paused'
