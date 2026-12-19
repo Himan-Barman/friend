@@ -26,66 +26,24 @@ export interface TermClause {
 }
 
 export const TERMS_AND_CONDITIONS: TermClause[] = [
-  {
-    number: 1,
-    text: 'You must patiently listen to my unlimited bakbak. No skipping episodes, please!',
-  },
-  {
-    number: 2,
-    text: 'You must read all my poems, even the ridiculously dramatic ones. Appreciating the poet is compulsory! 😂',
-  },
-  {
-    number: 3,
-    text: 'Every new poem automatically makes you my first official reader. Congratulations on your permanent unpaid position!',
-  },
-  {
-    number: 4,
-    text: 'You must laugh at my jokes, even when they are absolutely terrible. A little fake laughter is perfectly acceptable!',
-  },
-  {
-    number: 5,
-    text: 'Random philosophical discussions and weird questions may arrive at any hour. Your participation is highly appreciated.',
-  },
-  {
-    number: 6,
-    text: 'All memes and reels sent by me deserve your precious attention. Leaving them on seen is emotionally unacceptable! 😂',
-  },
-  {
-    number: 7,
-    text: 'Regular updates about your cooking experiments, future Advocate adventures, and travel plans are mandatory.',
-  },
-  {
-    number: 8,
-    text: "One day, we MUST go to Kailash together. This is not a suggestion; it's a friendship bucket-list promise! 🏔️",
-  },
+  { number: 1, text: 'Listen to unlimited bakbak — no skipping episodes!' },
+  { number: 2, text: 'Read all my dramatic poems & hype the poet! 😂' },
+  { number: 3, text: 'Permanent unpaid role: my first official poem reader.' },
+  { number: 4, text: 'Laugh at my terrible jokes (fake laughs accepted).' },
+  { number: 5, text: 'Answer random midnight philosophy & weird questions.' },
+  { number: 6, text: 'Never leave my memes & reels on seen! 😂' },
+  { number: 7, text: 'Send regular cooking, Advocate & travel updates.' },
+  { number: 8, text: 'Kailash trip together is a mandatory promise! 🏔️' },
   {
     number: 9,
-    text: "On difficult days, you don't have to pretend everything is fine. Sometimes a little conversation is enough, and I'll always be happy to listen.",
+    text: "No pretending on tough days — I'm always here to listen.",
   },
-  {
-    number: 10,
-    text: 'My occasional craziness comes with the subscription. Unfortunately, there is no uninstall button!',
-  },
-  {
-    number: 11,
-    text: 'Chocolate VIP members may occasionally surprise their bestie with chocolates. Because friendship tastes sweeter with chocolate! 🍫',
-  },
-  {
-    number: 12,
-    text: 'My little surprises, thoughtful messages, and random efforts to make you smile deserve a tiny bit of appreciation.',
-  },
-  {
-    number: 13,
-    text: 'Important life updates must be delivered like Breaking News. Your unofficial news reporter deserves exclusive access!',
-  },
-  {
-    number: 14,
-    text: 'Unlimited teasing is allowed, but kindness and respect must always remain unlimited too.',
-  },
-  {
-    number: 15,
-    text: 'No Auto-Unfriend, No Ghosting, and definitely No Expiry Date on the memories we make!',
-  },
+  { number: 10, text: 'My occasional craziness has no uninstall button!' },
+  { number: 11, text: 'Chocolate VIPs occasionally owe bestie chocolates! 🍫' },
+  { number: 12, text: 'Little surprises to make you smile deserve tiny hype.' },
+  { number: 13, text: 'Big life updates must arrive as Breaking News!' },
+  { number: 14, text: 'Unlimited teasing allowed, unlimited kindness required.' },
+  { number: 15, text: 'No Auto-Unfriend, no ghosting, no expiry date!' },
 ]
 
 export const SPECIAL_PRIVILEGES = [
