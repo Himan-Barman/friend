@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useLenis } from 'lenis/react'
 import { ArrowLeft, ArrowRight, Camera, Expand, X } from 'lucide-react'
 import booksPhoto from '../assets/gallery-books.jpg'
 import dramaPhoto from '../assets/gallery-drama.jpg'
@@ -78,22 +79,44 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
 ]
 
 export function PhotoGalleryCard() {
+  const lenis = useLenis()
   const [activeIndex, setActiveIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
 
   const current = GALLERY_PHOTOS[activeIndex]
 
-  const goPrev = () => {
+  const goPrev = useCallback(() => {
     setActiveIndex((i) => (i - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length)
-  }
+  }, [])
 
-  const goNext = () => {
+  const goNext = useCallback(() => {
     setActiveIndex((i) => (i + 1) % GALLERY_PHOTOS.length)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!lightboxOpen) return
+    lenis?.stop()
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxOpen(false)
+      } else if (e.key === 'ArrowLeft') {
+        goPrev()
+      } else if (e.key === 'ArrowRight') {
+        goNext()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      lenis?.start()
+    }
+  }, [lightboxOpen, lenis, goPrev, goNext])
 
   return (
     <>
-      <section className="w-full min-h-[480px] md:min-h-[380px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+      <section className="w-full min-h-[520px] md:min-h-[400px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-2">
@@ -212,6 +235,7 @@ export function PhotoGalleryCard() {
           <AnimatePresence>
             {lightboxOpen && (
               <motion.div
+                data-lenis-prevent
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}

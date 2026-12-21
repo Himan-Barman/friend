@@ -46,17 +46,25 @@ export function EmailPickerField({
   const [savedEmails, setSavedEmails] = useState<string[]>(() => loadSavedEmails())
   const [googleProfile, setGoogleProfile] = useState<GoogleAccountProfile | null>(null)
 
+  const onChangeRef = useRef(onChange)
+  const onClearErrorRef = useRef(onClearError)
+
+  useEffect(() => {
+    onChangeRef.current = onChange
+    onClearErrorRef.current = onClearError
+  }, [onChange, onClearError])
+
   useEffect(() => {
     const unregister = registerGoogleAccountHandler((profile) => {
-      onChange(profile.email)
-      onClearError()
+      onChangeRef.current(profile.email)
+      onClearErrorRef.current()
       setSavedEmails(rememberSavedEmail(profile.email))
       setGoogleProfile(profile)
       setIsFocused(false)
     })
 
     return unregister
-  }, [onChange, onClearError])
+  }, [])
 
   useEffect(() => {
     if (!googleConfigured) return

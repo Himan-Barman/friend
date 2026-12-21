@@ -11,10 +11,20 @@ interface StackCardProps {
   disableScale?: boolean
 }
 
+function getDocumentTop(el: HTMLElement): number {
+  let top = 0
+  let node: HTMLElement | null = el
+  while (node) {
+    top += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return top
+}
+
 /**
- * High-performance sticky scroll-stacking card wrapper synced with Lenis RAF.
- * Tracks scroll via an un-stuck static anchor above each card so every card
- * fans cleanly at the top edge without sticky layout-read jitter or frame lag.
+ * Sticky scroll-stacking card wrapper synced with Lenis RAF.
+ * Uses strictly monotonic top offsets per card index so cards always layer cleanly
+ * in order without crossing or exposing prior card headings.
  */
 export function StackCard({
   index,
@@ -27,9 +37,8 @@ export function StackCard({
   const reducedMotion = useReducedMotion()
   const anchorRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
-  const [stickyTop, setStickyTop] = useState(10 + Math.min(index, 7) * 7)
+  const stickyTop = 10 + Math.min(index, 7) * 6
   const [startScrollY, setStartScrollY] = useState(0)
-  const [fitsViewport, setFitsViewport] = useState(true)
 
   const scrollY = useMotionValue(
     typeof window !== 'undefined' ? window.scrollY : 0
@@ -54,17 +63,8 @@ export function StackCard({
     if (!anchor || !stickyEl) return
 
     const measure = () => {
-      const cardHeight = stickyEl.offsetHeight
-      const vh = window.innerHeight
-      const baseTop = 10 + Math.min(index, 7) * 7
-      const fits = cardHeight + baseTop + 12 <= vh
-      const nextStickyTop = fits ? baseTop : Math.round(vh - cardHeight - 12)
-
-      setStickyTop(nextStickyTop)
-      setFitsViewport(fits)
-
-      const anchorDocTop = anchor.getBoundingClientRect().top + window.scrollY
-      setStartScrollY(Math.max(0, anchorDocTop - nextStickyTop))
+      const anchorDocTop = getDocumentTop(anchor)
+      setStartScrollY(Math.max(0, anchorDocTop - stickyTop))
     }
 
     measure()
@@ -81,12 +81,17 @@ export function StackCard({
       window.removeEventListener('resize', measure)
       window.removeEventListener('load', measure)
     }
-  }, [index])
+  }, [stickyTop])
+
+  const endScale =
+    disableScale || reducedMotion
+      ? 1
+      : Math.min(0.97, 0.90 + Math.min(index, 7) * 0.011)
 
   const scale = useTransform(
     scrollY,
-    [startScrollY, startScrollY + 1800],
-    [1, disableScale || reducedMotion || !fitsViewport ? 1 : 0.89]
+    [startScrollY, startScrollY + 900],
+    [1, endScale]
   )
 
   return (
@@ -101,7 +106,7 @@ export function StackCard({
           top: `${stickyTop}px`,
           zIndex: 10 + index,
         }}
-        className={`stack-card mb-6 sm:mb-9 last:mb-0 ${className}`}
+        className={`stack-card mb-6 sm:mb-8 last:mb-0 ${className}`}
       >
         <motion.div
           style={{ scale, transformOrigin: '50% 0%' }}

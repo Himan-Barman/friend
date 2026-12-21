@@ -166,3 +166,13 @@
   border: 2px solid #2d1e2f;
   cursor: pointer;
 }
+
+[data-video-frame]:fullscreen,
+[data-video-frame]:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  border-radius: 0;
+  border: 0;
+  background-color: #0d0810;
+}

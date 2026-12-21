@@ -520,8 +520,9 @@ export function App() {
           <PhotoGalleryCard />
         ) : (
           <>
-            {/* Card 0: Hero Card */}
-            <StackCard index={0} id="welcome" label="Your friendship renewal" className="hero-stack">
+            <div className="w-full">
+              {/* Card 0: Hero Card */}
+              <StackCard index={0} id="welcome" label="Your friendship renewal" className="hero-stack">
           <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden space-y-4 sm:space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] gap-4 sm:gap-7 items-center my-auto">
             {/* Vertically Centered Hero Text Block */}
@@ -655,43 +656,27 @@ export function App() {
           </section>
         </StackCard>
 
-        {/* Flow Body */}
-        {stage === 'activated' ? (
-          <ActivatedCertificate
-            config={config}
-            friendEmail={friendEmail}
-            emailState={emailState}
-            passCode={passCode}
-            activationTime={activationTime}
-            selectedPlan={selectedPlan}
-            selectedPerks={selectedPerks}
-            onRetryEmail={() => {
-              void dispatchRenewalEmails(selectedPlan, false)
-            }}
-            onUpgradePlan={(nextPlan) => {
-              setSelectedPlan(nextPlan)
-              saveSubscriptionToStorage({
-                friendEmail,
-                selectedPlan: nextPlan,
-                selectedPerks,
-                passCode,
-                activationTime,
-              })
-              showToast(
-                nextPlan === 'bestie-pro'
-                  ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
-                  : 'Chocolate VIP secured! Bestie fed 🍫💖'
-              )
-              void dispatchRenewalEmails(nextPlan, true)
-            }}
-            onReplay={() => {
-              setStage('review')
-              scrollToTop()
-            }}
-            onLetterSent={showToast}
-            onOpenVideo={pauseBackgroundMusic}
-          />
-        ) : stage === 'member' ? (
+        {/* Flow Body inside Sticky Deck */}
+        {stage === 'activated' && (
+          <>
+            <StackCard index={1}>
+              <PhotoGalleryCard />
+            </StackCard>
+            <StackCard index={2} id="write-letter" label="Write a letter back">
+              <WriteLetterCard
+                friendName={config.friendName}
+                friendEmail={friendEmail}
+                senderName={config.senderName}
+                ownerEmail={config.ownerEmail}
+                planName={activePlan.name}
+                passCode={passCode}
+                onLetterSent={showToast}
+              />
+            </StackCard>
+          </>
+        )}
+
+        {stage === 'member' && (
           <>
             <StackCard index={1}>
               <PhotoGalleryCard />
@@ -719,91 +704,96 @@ export function App() {
                 onLetterSent={showToast}
               />
             </StackCard>
-            <StackCard index={7} id="renew" label="Your active pass" disableScale>
-              <ActivatedCertificate
-                config={config}
-                friendEmail={friendEmail}
-                emailState={emailState}
-                passCode={passCode}
-                activationTime={activationTime}
-                selectedPlan={selectedPlan}
-                selectedPerks={selectedPerks}
-                isReturningMember
-                onRetryEmail={() => {
-                  void dispatchRenewalEmails(selectedPlan, false)
-                }}
-                onUpgradePlan={(nextPlan) => {
-                  setSelectedPlan(nextPlan)
-                  saveSubscriptionToStorage({
-                    friendEmail,
-                    selectedPlan: nextPlan,
-                    selectedPerks,
-                    passCode,
-                    activationTime,
-                  })
-                  showToast(
-                    nextPlan === 'bestie-pro'
-                      ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
-                      : 'Chocolate VIP secured! Bestie fed 🍫💖'
-                  )
-                  void dispatchRenewalEmails(nextPlan, true)
-                }}
-                onReplay={handleResetSavedPass}
-                onLetterSent={showToast}
-                onOpenVideo={pauseBackgroundMusic}
-              />
-            </StackCard>
           </>
-        ) : (
-          <>
-            {stage === 'review' && (
-              <>
-                <StackCard index={1} id="letter" label="A letter for you">
-                  <RenewalLetterCard />
-                </StackCard>
-                {SUBSCRIPTION_PLANS.map((plan, idx) => (
-                  <StackCard key={plan.id} index={2 + idx} id={idx === 0 ? 'plans' : undefined} label={`${plan.name} plan`}>
-                    <SubscriptionTierCard
-                      plan={plan}
-                      tierNumber={idx + 1}
-                      totalTiers={SUBSCRIPTION_PLANS.length}
-                      isSelected={selectedPlan === plan.id}
-                      onSelect={setSelectedPlan}
-                    />
-                  </StackCard>
-                ))}
-                <StackCard index={2 + SUBSCRIPTION_PLANS.length} id="perks" label="Your friendship privileges">
-                  <PrivilegesCard />
-                </StackCard>
-                <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
-                  <TermsConditionsCard />
-                </StackCard>
-                <StackCard index={4 + SUBSCRIPTION_PLANS.length}>
-                  <PromiseCard />
-                </StackCard>
-              </>
-            )}
+        )}
 
-            <StackCard
-              index={stage === 'review' ? 5 + SUBSCRIPTION_PLANS.length : 1}
-              id="renew"
-              label="Confirm your renewal"
-              disableScale
-            >
-              <RenewalDecisionPanel
-                stage={stage}
-                selectedPlan={selectedPlan}
-                friendName={config.friendName}
-                senderName={config.senderName}
-                friendEmail={friendEmail}
-                onChangeFriendEmail={setFriendEmail}
-                onHoverMood={setHoverMood}
-                onActivate={handleActivate}
-                onAdvanceCancel={handleAdvanceCancel}
-                onResetToReview={() => setStage('review')}
-              />
+        {stage === 'review' && (
+          <>
+            <StackCard index={1} id="letter" label="A letter for you">
+              <RenewalLetterCard />
+            </StackCard>
+            {SUBSCRIPTION_PLANS.map((plan, idx) => (
+              <StackCard key={plan.id} index={2 + idx} id={idx === 0 ? 'plans' : undefined} label={`${plan.name} plan`}>
+                <SubscriptionTierCard
+                  plan={plan}
+                  tierNumber={idx + 1}
+                  totalTiers={SUBSCRIPTION_PLANS.length}
+                  isSelected={selectedPlan === plan.id}
+                  onSelect={setSelectedPlan}
+                />
+              </StackCard>
+            ))}
+            <StackCard index={2 + SUBSCRIPTION_PLANS.length} id="perks" label="Your friendship privileges">
+              <PrivilegesCard />
+            </StackCard>
+            <StackCard index={3 + SUBSCRIPTION_PLANS.length}>
+              <TermsConditionsCard />
+            </StackCard>
+            <StackCard index={4 + SUBSCRIPTION_PLANS.length}>
+              <PromiseCard />
             </StackCard>
           </>
+        )}
+            </div>
+
+        {/* Final Decision / Active Pass Card cleanly positioned below the sticky deck */}
+        {isActivated ? (
+          <div id="renew" role="region" aria-label="Your active pass" className="mt-6 sm:mt-8">
+            <ActivatedCertificate
+              config={config}
+              friendEmail={friendEmail}
+              emailState={emailState}
+              passCode={passCode}
+              activationTime={activationTime}
+              selectedPlan={selectedPlan}
+              selectedPerks={selectedPerks}
+              isReturningMember={stage === 'member'}
+              onRetryEmail={() => {
+                void dispatchRenewalEmails(selectedPlan, false)
+              }}
+              onUpgradePlan={(nextPlan) => {
+                setSelectedPlan(nextPlan)
+                saveSubscriptionToStorage({
+                  friendEmail,
+                  selectedPlan: nextPlan,
+                  selectedPerks,
+                  passCode,
+                  activationTime,
+                })
+                showToast(
+                  nextPlan === 'bestie-pro'
+                    ? 'Kinder Joy secured! Miser badge cleared 🥚✨'
+                    : 'Chocolate VIP secured! Bestie fed 🍫💖'
+                )
+                void dispatchRenewalEmails(nextPlan, true)
+              }}
+              onReplay={() => {
+                if (stage === 'member') {
+                  handleResetSavedPass()
+                } else {
+                  setStage('review')
+                  scrollToTop()
+                }
+              }}
+              onLetterSent={showToast}
+              onOpenVideo={pauseBackgroundMusic}
+            />
+          </div>
+        ) : (
+          <div id="renew" role="region" aria-label="Confirm your renewal" className="mt-6 sm:mt-8">
+            <RenewalDecisionPanel
+              stage={stage}
+              selectedPlan={selectedPlan}
+              friendName={config.friendName}
+              senderName={config.senderName}
+              friendEmail={friendEmail}
+              onChangeFriendEmail={setFriendEmail}
+              onHoverMood={setHoverMood}
+              onActivate={handleActivate}
+              onAdvanceCancel={handleAdvanceCancel}
+              onResetToReview={() => setStage('review')}
+            />
+          </div>
         )}
           </>
         )}

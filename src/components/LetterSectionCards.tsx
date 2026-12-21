@@ -22,7 +22,7 @@ export function RenewalLetterCard() {
   const [step, setStep] = useState(0)
 
   return (
-    <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+    <section className="w-full min-h-[520px] md:min-h-[400px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div>
         {/* Header + Step Pills */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -180,7 +180,7 @@ export function RenewalLetterCard() {
 
 export function PrivilegesCard() {
   return (
-    <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+    <section className="w-full min-h-[520px] md:min-h-[400px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#D9466A] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6]">
@@ -214,7 +214,7 @@ export function TermsConditionsCard() {
   const [smiled, setSmiled] = useState(true)
 
   return (
-    <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+    <section className="w-full min-h-[520px] md:min-h-[400px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#354B8C] bg-[#EEF1FF] px-3 py-1 rounded-full border border-[#C3CEFF]">
@@ -288,7 +288,7 @@ export function PromiseCard({
   planName,
 }: PromiseCardProps) {
   return (
-    <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-br from-[#FFF8FB] via-[#FFFFFF] to-[#F3FFFC] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
+    <section className="w-full min-h-[520px] md:min-h-[400px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-br from-[#FFF8FB] via-[#FFFFFF] to-[#F3FFFC] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#2B9D8F] bg-[#E3FAF4] px-3 py-1 rounded-full border border-[#A6EBDC]">

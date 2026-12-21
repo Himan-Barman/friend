@@ -329,10 +329,10 @@ function buildWebsiteStyledEmailHtml(
                 <tr>
                   <td style="padding:0 0 14px 0;">
                     <span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background-color:#FFE8F0;border:1px solid #FFC2D4;color:#D9466A;font-size:12px;font-weight:800;">
-                      &#10024; For ${friendName}
+                      &#10024; Activated by ${friendName}
                     </span>
                     <span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background-color:#F2EDFF;border:1px solid #D7CCFF;color:#5B4794;font-size:12px;font-weight:800;">
-                      From ${senderName}
+                      Besties with ${senderName}
                     </span>
                     <span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border-radius:999px;background-color:#FFF3CD;border:1px solid #FFE082;color:#7D5800;font-size:12px;font-weight:800;">
                       ${yearsLabel}
@@ -442,7 +442,7 @@ function buildTextSummary(p: RenewalEmailPayload, forOwner: boolean): string {
       ? `✨ BESTIEPASS™ OWNER UPDATE (${p.friendName} -> ${p.senderName}) ✨`
       : `✨ OFFICIAL BESTIEPASS™ RENEWAL CONFIRMATION ✨`,
     `Member: ${p.friendName} (${p.friendEmail})`,
-    `Issued By: ${p.senderName} (${p.yearsLabel})`,
+    `With Bestie: ${p.senderName} (${p.yearsLabel})`,
     `Tier Selected: ${p.planName} — ${p.planPrice} (${p.paymentMethod})`,
     `Included Tier Features:`,
     ...featureLines,

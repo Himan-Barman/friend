@@ -16,11 +16,8 @@ import type {
   PersonalizationConfig,
   PlanId,
 } from '../types/friendship'
-import { PhotoGalleryCard } from './PhotoGalleryCard'
-import { StackCard } from './StackCard'
 import { CuteSticker } from './Stickers'
 import { VideoSurpriseModal } from './VideoSurpriseModal'
-import { WriteLetterCard } from './WriteLetterCard'
 
 interface ActivatedCertificateProps {
   config: PersonalizationConfig
@@ -432,11 +429,11 @@ export function ActivatedCertificate({
     ctx.textAlign = 'left'
     ctx.fillStyle = '#3F2D42'
     ctx.font = isMiserMode
-      ? `italic 700 25px ${bodyFont}`
-      : `700 25px ${bodyFont}`
-    let clauseY = 1244
+      ? `italic 700 22px ${bodyFont}`
+      : `700 22px ${bodyFont}`
+    let clauseY = 1236
     for (const line of clauseLines) {
-      clauseY = drawWrappedText(ctx, line, 150, clauseY, 760, 34) + 12
+      clauseY = drawWrappedText(ctx, line, 150, clauseY, 780, 30) + 10
     }
 
     // Cute Funny Warning Pill
@@ -735,36 +732,7 @@ export function ActivatedCertificate({
     </div>
   )
 
-  if (isReturningMember) {
-    return lastCardContent
-  }
-
-  return (
-    <div className="w-full">
-      {/* Middle Card (index 1): Interactive Bestie Photo Gallery */}
-      <StackCard index={1}>
-        <PhotoGalleryCard />
-      </StackCard>
-
-      {/* Card before Certificate (index 2): Optional Letter Back to Sender */}
-      <StackCard index={2}>
-        <WriteLetterCard
-          friendName={config.friendName}
-          friendEmail={friendEmail}
-          senderName={config.senderName}
-          ownerEmail={config.ownerEmail}
-          planName={plan.name}
-          passCode={passCode}
-          onLetterSent={onLetterSent}
-        />
-      </StackCard>
-
-      {/* Last Card (index 3): Email Status, Pass Receipt Summary & Actions */}
-      <StackCard index={3} disableScale>
-        {lastCardContent}
-      </StackCard>
-    </div>
-  )
+  return lastCardContent
 }
 
 function drawCoverImage(

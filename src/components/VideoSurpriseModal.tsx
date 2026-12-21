@@ -139,10 +139,9 @@ export function VideoSurpriseModal({
 
   const handleSeek = (nextTime: number) => {
     const vid = videoRef.current
+    if (!vid || duration <= 0) return
     setCurrentTime(nextTime)
-    if (vid) {
-      vid.currentTime = nextTime
-    }
+    vid.currentTime = nextTime
   }
 
   const toggleLargeScreen = () => {
@@ -196,12 +195,13 @@ export function VideoSurpriseModal({
         >
           <motion.div
             ref={frameRef}
+            data-video-frame
             initial={{ scale: 0.94, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 8 }}
             transition={{ type: 'spring', stiffness: 280, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full flex flex-col overflow-hidden transition-all duration-200 ${
+            className={`w-full flex flex-col overflow-hidden transition-colors duration-200 ${
               isLargeScreen
                 ? 'h-dvh max-w-none rounded-none border-0 bg-[#0D0810] shadow-none'
                 : 'max-w-3xl h-[78dvh] sm:h-[86dvh] rounded-[1.5rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[3px] border-[#2D1E2F] shadow-[0_10px_0_#2D1E2F]'
@@ -276,8 +276,9 @@ export function VideoSurpriseModal({
                   type="range"
                   aria-label="Seek video timeline"
                   min={0}
-                  max={duration || 100}
+                  max={duration || 0}
                   step={0.1}
+                  disabled={!duration}
                   value={currentTime}
                   onChange={(e) => handleSeek(Number(e.target.value))}
                   style={{
