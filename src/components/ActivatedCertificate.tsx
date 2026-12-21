@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import confetti from 'canvas-confetti'
 import { motion } from 'framer-motion'
 import {
-  Check,
-  Copy,
   Download,
   Loader2,
   Mail,
@@ -51,8 +49,6 @@ export function ActivatedCertificate({
   onReplay,
   onLetterSent,
 }: ActivatedCertificateProps) {
-  const [copied, setCopied] = useState(false)
-
   const plan =
     SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
   const isMiserMode = selectedPlan === 'starter'
@@ -116,179 +112,400 @@ export function ActivatedCertificate({
     return () => window.clearTimeout(timer)
   }, [isMiserMode, isReturningMember])
 
-  const handleCopyReceipt = async () => {
-    const perksText =
-      activePerks.length > 0
-        ? activePerks.map((p) => `${p.emoji} ${p.label}`).join(', ')
-        : 'All standard Bestie vibes'
-
-    const text = [
-      `✨ OFFICIAL BESTIEPASS™ RENEWAL RECEIPT ✨`,
-      `Status: ${isMiserMode ? 'ACTIVATED (MISER MODE 💸)' : 'ACTIVATED ✅'}`,
-      `Member: ${config.friendName}`,
-      `With Bestie: ${config.senderName}`,
-      `Plan: ${plan.name} (${plan.priceLabel})`,
-      `Payment: ${plan.paymentMethod}`,
-      ...(isMiserMode
-        ? [
-            `Cute Roast Poem: Roses are red, Kinder Joys are sweet / ${config.friendName} picked Free Tier and hid every treat / No chocolate for ${config.senderName}, not even one bite / Certified miser… yet still besties for life! 💖💸`,
-          ]
-        : []),
-      `Perks: ${perksText}`,
-      `Pass ID: ${passCode} • Activated ${activationTime}`,
-      `Note: ${isMiserMode ? 'Zero snacks paid, still my favorite bestie 🥺🍫' : 'Auto-renews with good vibes & snacks 💖'}`,
-    ].join('\n')
-
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2500)
-    } catch {
-      // Fallback ignored if clipboard permissions restricted
-    }
-  }
-
   const handleDownloadCard = async () => {
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      try {
+        await document.fonts.ready
+      } catch {
+        // Proceed with fallback fonts if font readiness check rejects
+      }
+    }
+
     const canvas = document.createElement('canvas')
-    canvas.width = 1200
-    canvas.height = 760
+    canvas.width = 1080
+    canvas.height = 1920
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    ctx.fillStyle = '#FFF7F2'
+    const displayFont = '"Fredoka", "Nunito", sans-serif'
+    const bodyFont = '"Nunito", sans-serif'
+    const monoFont = '"JetBrains Mono", monospace'
+
+    // Dreamy pastel background with soft blobs & confetti dots
+    ctx.fillStyle = '#FFF8F3'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     ctx.fillStyle = 'rgba(255, 107, 139, 0.14)'
     ctx.beginPath()
-    ctx.arc(140, 120, 180, 0, Math.PI * 2)
+    ctx.arc(140, 210, 240, 0, Math.PI * 2)
     ctx.fill()
 
     ctx.fillStyle = 'rgba(78, 205, 196, 0.18)'
     ctx.beginPath()
-    ctx.arc(1060, 640, 210, 0, Math.PI * 2)
+    ctx.arc(960, 1680, 270, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = 'rgba(255, 224, 130, 0.22)'
+    ctx.beginPath()
+    ctx.arc(930, 620, 210, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = 'rgba(255, 107, 139, 0.12)'
+    for (let gx = 32; gx < canvas.width; gx += 44) {
+      for (let gy = 32; gy < canvas.height; gy += 44) {
+        ctx.beginPath()
+        ctx.arc(gx, gy, 2.2, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
+    // Hard comic shadow + Main Poster Card Frame
+    ctx.fillStyle = '#2D1E2F'
+    roundRect(ctx, 68, 82, 968, 1784, 52)
     ctx.fill()
 
     ctx.fillStyle = '#FFFFFF'
     ctx.strokeStyle = '#2D1E2F'
     ctx.lineWidth = 8
-    roundRect(ctx, 70, 70, 1060, 620, 42)
+    roundRect(ctx, 56, 68, 968, 1784, 52)
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = '#4ECDC4'
+    // Dashed pastel inner trim
+    ctx.save()
+    ctx.strokeStyle = '#F7C6D6'
+    ctx.lineWidth = 3
+    ctx.setLineDash([10, 10])
+    roundRect(ctx, 82, 94, 916, 1732, 38)
+    ctx.stroke()
+    ctx.restore()
+
+    // Header Badges
+    ctx.fillStyle = '#2D1E2F'
+    roundRect(ctx, 114, 126, 395, 52, 26)
+    ctx.fill()
+    ctx.fillStyle = '#FFD166'
+    ctx.font = `800 22px ${bodyFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText('🍓 OFFICIAL BESTIEPASS™', 311, 160)
+
+    ctx.fillStyle = isMiserMode ? '#FFF3CD' : '#D9FBF2'
+    ctx.strokeStyle = isMiserMode ? '#EA580C' : '#2B9D8F'
+    ctx.lineWidth = 3.5
+    roundRect(ctx, 694, 126, 272, 52, 26)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = isMiserMode ? '#9A3412' : '#176E63'
+    ctx.font = `800 21px ${monoFont}`
+    ctx.fillText(isMiserMode ? 'MISER MODE 💸' : 'ACTIVATED ✓', 830, 160)
+
+    // Funny Celebratory Title + Subtitle Pill
+    const funnyHeading = isMiserMode
+      ? 'CUTEST MISER AWARD 🏆'
+      : selectedPlan === 'soulmate-vip'
+        ? 'CHOCOLATE ROYALTY PASS 👑'
+        : 'BESTIES FOR LIFE PASS 💖'
+    ctx.fillStyle = '#2D1E2F'
+    ctx.font = `700 54px ${displayFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText(funnyHeading, 540, 252, 850)
+
+    ctx.fillStyle = '#FFF0F6'
+    ctx.strokeStyle = '#FFC2D4'
+    ctx.lineWidth = 2.5
+    roundRect(ctx, 150, 282, 780, 50, 25)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#D9466A'
+    ctx.font = `800 22px ${bodyFont}`
+    ctx.fillText(
+      isMiserMode
+        ? `Zero snacks paid... still stuck with ${config.senderName} forever! 😂`
+        : `Officially tolerating ${config.senderName}'s chaos (no uninstall button!)`,
+      540,
+      315,
+      740
+    )
+
+    // Decorative Sparkle Stars around Polaroids
+    drawStarSparkle(ctx, 162, 415, 22, '#FFD166')
+    drawStarSparkle(ctx, 902, 430, 24, '#FF6B8B')
+    drawStarSparkle(ctx, 560, 835, 18, '#4ECDC4')
+
+    // Big Tilted Real Baddie Polaroid Portrait
+    ctx.save()
+    ctx.translate(362, 620)
+    ctx.rotate(-0.07)
+    ctx.fillStyle = '#2D1E2F'
+    roundRect(ctx, -187, -225, 390, 470, 32)
+    ctx.fill()
+    ctx.fillStyle = '#FFFFFF'
     ctx.strokeStyle = '#2D1E2F'
-    ctx.lineWidth = 4
-    roundRect(ctx, 120, 118, 330, 54, 27)
+    ctx.lineWidth = 6
+    roundRect(ctx, -195, -235, 390, 470, 32)
     ctx.fill()
     ctx.stroke()
-
-    ctx.fillStyle = '#172A2B'
-    ctx.font = 'bold 24px sans-serif'
-    ctx.fillText('OFFICIAL BESTIEPASS™', 150, 153)
-
-    ctx.fillStyle = isMiserMode ? '#FFF3CD' : '#FFE8F0'
-    ctx.strokeStyle = isMiserMode ? '#EA580C' : '#FF6B8B'
-    ctx.lineWidth = 4
-    roundRect(ctx, 810, 115, 260, 60, 18)
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle = isMiserMode ? '#9A3412' : '#D9466A'
-    ctx.font = 'bold 24px sans-serif'
-    ctx.fillText(isMiserMode ? 'MISER MODE 💸' : 'ACTIVATED ✓', 845, 154)
 
     try {
       const baddieImg = await loadImage(brishtiBaddiePhoto)
       ctx.save()
-      roundRect(ctx, 120, 204, 112, 124, 20)
+      roundRect(ctx, -173, -213, 346, 372, 22)
       ctx.clip()
-      drawCoverImage(ctx, baddieImg, 120, 204, 112, 124, 0.25)
+      drawCoverImage(ctx, baddieImg, -173, -213, 346, 372, 0.24)
       ctx.restore()
       ctx.strokeStyle = '#2D1E2F'
-      ctx.lineWidth = 4
-      roundRect(ctx, 120, 204, 112, 124, 20)
+      ctx.lineWidth = 3
+      roundRect(ctx, -173, -213, 346, 372, 22)
       ctx.stroke()
     } catch {
       // Skip portrait if decode fails
     }
 
     ctx.fillStyle = '#2D1E2F'
-    ctx.font = 'bold 50px sans-serif'
-    ctx.fillText(`${config.friendName}'s Friendship Pass`, 254, 255)
+    roundRect(ctx, -155, 174, 310, 44, 22)
+    ctx.fill()
+    ctx.fillStyle = '#FFD166'
+    ctx.font = `800 20px ${bodyFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText('😎 CERTIFIED REAL BADDIE', 0, 203)
+    ctx.restore()
 
-    ctx.fillStyle = '#6E5A6F'
-    ctx.font = '600 26px sans-serif'
-    ctx.fillText(
-      `Real Baddie Edition • Renewed with ${config.senderName}`,
-      254,
-      304
-    )
-
-    ctx.fillStyle = '#FFF5F8'
-    ctx.strokeStyle = '#F1D4DF'
-    ctx.lineWidth = 3
-    roundRect(ctx, 120, 355, 960, 130, 24)
+    // Tilted Companion Plan Gift Card (Kinder Joy / Chocolate / $0 Miser)
+    ctx.save()
+    ctx.translate(760, 665)
+    ctx.rotate(0.08)
+    ctx.fillStyle = '#2D1E2F'
+    roundRect(ctx, -142, -168, 300, 360, 28)
+    ctx.fill()
+    ctx.fillStyle = '#FFFFFF'
+    ctx.strokeStyle = '#2D1E2F'
+    ctx.lineWidth = 5
+    roundRect(ctx, -150, -178, 300, 360, 28)
     ctx.fill()
     ctx.stroke()
 
-    ctx.fillStyle = '#FF6B8B'
-    ctx.font = 'bold 22px sans-serif'
-    ctx.fillText('ACTIVE TIER', 155, 398)
-
-    ctx.fillStyle = '#2D1E2F'
-    ctx.font = 'bold 34px sans-serif'
-    ctx.fillText(`${plan.name} — ${plan.priceLabel}`, 155, 448)
-
-    const hasPhoto = Boolean(plan.photoSrc)
-    ctx.save()
-    ctx.textAlign = 'right'
-    ctx.fillStyle = '#6E5A6F'
-    ctx.font = '600 22px sans-serif'
-    ctx.fillText(plan.paymentMethod, hasPhoto ? 935 : 1045, 448)
-    ctx.restore()
-
     if (plan.photoSrc) {
       try {
-        const img = await loadImage(plan.photoSrc)
+        const treatImg = await loadImage(plan.photoSrc)
         ctx.save()
-        roundRect(ctx, 960, 372, 96, 96, 16)
+        roundRect(ctx, -130, -158, 260, 255, 20)
         ctx.clip()
-        ctx.drawImage(img, 960, 372, 96, 96)
+        drawCoverImage(ctx, treatImg, -130, -158, 260, 255, 0.5)
         ctx.restore()
-        ctx.strokeStyle = '#2D1E2F'
+        ctx.strokeStyle = '#E6CFD9'
         ctx.lineWidth = 2.5
-        roundRect(ctx, 960, 372, 96, 96, 16)
+        roundRect(ctx, -130, -158, 260, 255, 20)
         ctx.stroke()
       } catch {
-        // Skip thumbnail on image decode failure
+        // Skip gift image if decode fails
       }
+    } else {
+      ctx.fillStyle = '#EEF1FF'
+      roundRect(ctx, -130, -158, 260, 255, 20)
+      ctx.fill()
+      ctx.fillStyle = '#4F46E5'
+      ctx.font = `700 84px ${displayFont}`
+      ctx.textAlign = 'center'
+      ctx.fillText('$0', 0, -24)
+      ctx.font = `800 24px ${bodyFont}`
+      ctx.fillText('MISER TAX 🥺', 0, 32)
     }
 
-    ctx.fillStyle = isMiserMode ? '#9A3412' : '#2D1E2F'
-    ctx.font = 'bold 22px sans-serif'
+    ctx.fillStyle = isMiserMode ? '#FFF3CD' : '#FFE8F0'
+    ctx.strokeStyle = '#2D1E2F'
+    ctx.lineWidth = 2.5
+    roundRect(ctx, -125, 114, 250, 44, 22)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#2D1E2F'
+    ctx.font = `800 19px ${bodyFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText(
+      plan.photoSrc ? `🎁 ${plan.priceLabel.toUpperCase()} TAX` : '💸 ZERO SNACKS PAID',
+      0,
+      143,
+      230
+    )
+    ctx.restore()
+
+    // Identity & Membership Details Panel
+    ctx.fillStyle = '#FFF7FA'
+    ctx.strokeStyle = '#F2D2DF'
+    ctx.lineWidth = 3.5
+    roundRect(ctx, 114, 902, 852, 210, 30)
+    ctx.fill()
+    ctx.stroke()
+
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#D9466A'
+    ctx.font = `800 20px ${bodyFont}`
+    ctx.fillText('ACTIVE FRIENDSHIP LICENSE', 150, 948)
+
+    ctx.fillStyle = '#2D1E2F'
+    ctx.font = `700 40px ${displayFont}`
+    ctx.fillText(
+      `${config.friendName} & ${config.senderName}`,
+      150,
+      1000,
+      780
+    )
+
+    ctx.fillStyle = '#5C495E'
+    ctx.font = `700 25px ${bodyFont}`
+    ctx.fillText(
+      `Plan: ${plan.name} (${plan.priceLabel})  •  ${plan.paymentMethod}`,
+      150,
+      1046,
+      780
+    )
+
+    ctx.fillStyle = '#7D687F'
+    ctx.font = `700 21px ${bodyFont}`
     ctx.fillText(
       isMiserMode
-        ? `CUTEST MISER NOTICE: ${config.senderName.toUpperCase()} GOT ZERO SNACKS!`
-        : 'INCLUDED PERKS:',
-      120,
+        ? `Activated by ${config.friendName}  •  Besties with ${config.senderName} 💖`
+        : `Activated by ${config.friendName}  •  Treat for ${config.senderName} 💖`,
+      150,
+      1088,
+      780
+    )
+
+    // Funny Cute Clauses / Roast Poem Box
+    ctx.fillStyle = '#FFFDF7'
+    roundRect(ctx, 114, 1138, 852, 314, 30)
+    ctx.fill()
+    ctx.save()
+    ctx.strokeStyle = isMiserMode ? '#FDBA74' : '#4ECDC4'
+    ctx.lineWidth = 3.5
+    ctx.setLineDash([8, 8])
+    roundRect(ctx, 114, 1138, 852, 314, 30)
+    ctx.stroke()
+    ctx.restore()
+
+    ctx.textAlign = 'left'
+    ctx.fillStyle = isMiserMode ? '#9A3412' : '#176E63'
+    ctx.font = `800 20px ${bodyFont}`
+    ctx.fillText(
+      isMiserMode
+        ? `📜 MISER ROAST FOR ${config.friendName.toUpperCase()}`
+        : '😂 SEALED FRIENDSHIP CLAUSES',
+      150,
+      1186,
       540
     )
 
-    const perkLine = isMiserMode
-      ? `No Kinder Joy or chocolate paid — certified stingy bestie, still loved forever!`
-      : activePerks.length > 0
-        ? activePerks.map((p) => `${p.emoji} ${p.label}`).join('  •  ')
-        : 'All Bestie Pro Privileges Included'
-    ctx.fillStyle = '#534154'
-    ctx.font = '600 22px sans-serif'
-    ctx.fillText(perkLine.slice(0, 78), 120, 580)
+    // Tilted Stamp Badge in top-right of Clauses Box
+    ctx.save()
+    ctx.translate(835, 1178)
+    ctx.rotate(-0.08)
+    ctx.fillStyle = '#FFE8F0'
+    ctx.strokeStyle = '#FF4D6D'
+    ctx.lineWidth = 3.5
+    roundRect(ctx, -104, -24, 208, 48, 12)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#D90429'
+    ctx.font = `800 19px ${monoFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText('NO REFUNDS!', 0, 7)
+    ctx.restore()
 
-    ctx.fillStyle = '#8C768E'
-    ctx.font = 'bold 20px monospace'
-    ctx.fillText(`PASS ID: ${passCode}`, 120, 646)
-    ctx.fillText(`ACTIVATED: ${activationTime}`, 760, 646)
+    const clauseLines = isMiserMode
+      ? [
+          'Roses are red, Kinder Joys are sweet,',
+          `${config.friendName} picked Free Tier and hid every treat!`,
+          `No chocolate for ${config.senderName}, not even one bite —`,
+          'Certified cutest miser, yet besties for life! 💖🍫',
+        ]
+      : [
+          `✓ Tolerate ${config.senderName}'s bakbak & terrible jokes forever`,
+          '✓ Kailash Yatra bucket-list trip officially locked in! 🏔️',
+          '✓ 2AM overthinking hotline + hype-squad 24/7 active',
+          '✓ No Ghosting, No Auto-Unfriend, Zero Expiry Date! 💖',
+        ]
+
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#3F2D42'
+    ctx.font = isMiserMode
+      ? `italic 700 25px ${bodyFont}`
+      : `700 25px ${bodyFont}`
+    let clauseY = 1244
+    for (const line of clauseLines) {
+      clauseY = drawWrappedText(ctx, line, 150, clauseY, 760, 34) + 12
+    }
+
+    // Cute Funny Warning Pill
+    ctx.fillStyle = '#FFF6D6'
+    ctx.strokeStyle = '#FFE082'
+    ctx.lineWidth = 3
+    roundRect(ctx, 114, 1478, 852, 86, 24)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#6B4B00'
+    ctx.font = `800 22px ${bodyFont}`
+    ctx.textAlign = 'center'
+    ctx.fillText(
+      isMiserMode
+        ? `Next time bring snacks pls — ${config.senderName} is waiting 🥺🍫`
+        : `Warning: Accepting ${config.senderName}'s weirdness is now lifetime-binding! ⚖️💗`,
+      540,
+      1529,
+      810
+    )
+
+    // Perforated Ticket Tear-Line & Semicircle Notches
+    ctx.fillStyle = '#FFF8F3'
+    ctx.beginPath()
+    ctx.arc(56, 1608, 28, -Math.PI / 2, Math.PI / 2)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(1024, 1608, 28, Math.PI / 2, -Math.PI / 2)
+    ctx.fill()
+
+    ctx.strokeStyle = '#2D1E2F'
+    ctx.lineWidth = 6
+    ctx.beginPath()
+    ctx.arc(56, 1608, 28, -Math.PI / 2, Math.PI / 2)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(1024, 1608, 28, Math.PI / 2, -Math.PI / 2)
+    ctx.stroke()
+
+    ctx.save()
+    ctx.strokeStyle = '#D8C2CE'
+    ctx.lineWidth = 3.5
+    ctx.setLineDash([12, 12])
+    ctx.beginPath()
+    ctx.moveTo(96, 1608)
+    ctx.lineTo(984, 1608)
+    ctx.stroke()
+    ctx.restore()
+
+    // Bottom Barcode + Pass ID + Lifetime Footer
+    drawBarcode(ctx, 122, 1646, 270, 92, passCode)
+
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#2D1E2F'
+    ctx.font = `800 24px ${monoFont}`
+    ctx.fillText(`PASS ID: ${passCode}`, 956, 1676)
+    ctx.fillStyle = '#6E5A6F'
+    ctx.font = `700 22px ${monoFont}`
+    ctx.fillText(`ACTIVATED: ${activationTime}`, 956, 1714)
+    ctx.fillStyle = '#2B9D8F'
+    ctx.font = `800 22px ${monoFont}`
+    ctx.fillText('VALIDITY: LIFETIME ∞', 956, 1752)
+
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#8B738E'
+    ctx.font = `700 20px ${bodyFont}`
+    ctx.fillText(
+      'BESTIEPASS™ COLLECTIBLE • POWERED BY BAKBAK & MEMES ✨',
+      540,
+      1806
+    )
 
     const link = document.createElement('a')
-    link.download = `bestiepass-${config.friendName.toLowerCase().replace(/\s+/g, '-')}.png`
+    link.download = `bestiepass-${config.friendName.toLowerCase().replace(/\s+/g, '-')}-portrait.png`
     link.href = canvas.toDataURL('image/png')
     link.click()
   }
@@ -466,32 +683,14 @@ export function ActivatedCertificate({
         </div>
       )}
 
-      {/* Share & Save Actions */}
+      {/* Save Action */}
       <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          onClick={handleCopyReceipt}
-          className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
-        >
-          {copied ? (
-            <>
-              <Check className="w-4 h-4 text-[#4ECDC4]" /> Copied Receipt!
-            </>
-          ) : (
-            <>
-              <Copy className="w-4 h-4" /> Copy Friendship Receipt
-            </>
-          )}
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
           onClick={handleDownloadCard}
-          className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
         >
           <Download className="w-4 h-4" /> Download Keepsake Card
         </motion.button>
@@ -582,4 +781,89 @@ function roundRect(
   ctx.arcTo(x, y + h, x, y, r)
   ctx.arcTo(x, y, x + w, y, r)
   ctx.closePath()
+}
+
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number
+): number {
+  const words = text.split(' ')
+  let line = ''
+  let currentY = y
+
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word
+    if (ctx.measureText(candidate).width > maxWidth && line) {
+      ctx.fillText(line, x, currentY)
+      line = word
+      currentY += lineHeight
+    } else {
+      line = candidate
+    }
+  }
+
+  if (line) {
+    ctx.fillText(line, x, currentY)
+    currentY += lineHeight
+  }
+
+  return currentY
+}
+
+function drawStarSparkle(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  fill: string
+) {
+  ctx.save()
+  ctx.fillStyle = fill
+  ctx.strokeStyle = '#2D1E2F'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - radius)
+  ctx.lineTo(cx + radius * 0.28, cy - radius * 0.28)
+  ctx.lineTo(cx + radius, cy)
+  ctx.lineTo(cx + radius * 0.28, cy + radius * 0.28)
+  ctx.lineTo(cx, cy + radius)
+  ctx.lineTo(cx - radius * 0.28, cy + radius * 0.28)
+  ctx.lineTo(cx - radius, cy)
+  ctx.lineTo(cx - radius * 0.28, cy - radius * 0.28)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawBarcode(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  seed: string
+) {
+  ctx.save()
+  ctx.fillStyle = '#2D1E2F'
+  let cursor = x
+  let idx = 0
+  while (cursor < x + w - 6) {
+    const code = seed.charCodeAt(idx % Math.max(seed.length, 1)) || 65
+    const barW = ((code + idx * 3) % 4) * 2 + 2
+    const gapW = ((code + idx) % 3) * 2 + 3
+    if (cursor + barW <= x + w) {
+      ctx.fillRect(cursor, y, barW, h - 18)
+    }
+    cursor += barW + gapW
+    idx += 1
+  }
+  ctx.font = 'bold 16px "JetBrains Mono", monospace'
+  ctx.textAlign = 'left'
+  ctx.fillText(`*${seed}*`, x, y + h)
+  ctx.restore()
 }
