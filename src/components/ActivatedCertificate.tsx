@@ -421,7 +421,7 @@ export function ActivatedCertificate({
           `✓ Tolerate ${config.senderName}'s bakbak & terrible jokes forever`,
           '✓ Kailash Yatra bucket-list trip officially locked in! 🏔️',
           '✓ 2AM overthinking hotline + hype-squad 24/7 active',
-          '✓ No Ghosting, No Auto-Unfriend, Zero Expiry Date! 💖',
+          '✓ No Ghosting, Zero Expiry Date on Memories! 💖',
         ]
 
     ctx.textAlign = 'left'
@@ -511,7 +511,7 @@ export function ActivatedCertificate({
   }
 
   const lastCardContent = (
-    <div className="w-full flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] px-4 py-[26px] sm:px-7 sm:py-[38px] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
+    <div className="w-full min-h-[590px] sm:min-h-0 flex flex-col justify-between sm:justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] px-4 py-7 sm:px-7 sm:py-[38px] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-5 sm:space-y-4">
       {isReturningMember && (
         <div className="rounded-xl bg-[#E3FAF4] border border-[#4ECDC4] px-3.5 py-2 text-xs font-extrabold text-[#176E63] text-center">
           ✨ Already Activated for 2027 — No need to renew or purchase again!
@@ -520,7 +520,7 @@ export function ActivatedCertificate({
 
       {/* Clean VIP Pass Header with Baddie Photo & Plan Gift Photo */}
       <div
-        className={`relative overflow-hidden rounded-2xl border-2 border-[#2D1E2F] p-4 sm:p-5 bg-gradient-to-br ${
+        className={`relative overflow-hidden rounded-2xl border-2 border-[#2D1E2F] p-5 sm:p-5 bg-gradient-to-br ${
           isMiserMode
             ? 'from-[#FFF8EA] via-[#FFFFFF] to-[#FFF2F6]'
             : 'from-[#FFF3F8] via-[#FFFFFF] to-[#EAFCF7]'
@@ -528,8 +528,8 @@ export function ActivatedCertificate({
       >
         <div className="holo-sheen pointer-events-none absolute inset-0 opacity-55" />
 
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-1.5 text-center sm:text-left">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-4">
+          <div className="min-w-0 flex-1 space-y-2 sm:space-y-1.5 text-center sm:text-left">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
               <span
                 className={`px-2.5 py-0.5 rounded-full border font-mono font-extrabold text-[10px] tracking-wider ${
@@ -561,17 +561,17 @@ export function ActivatedCertificate({
           </div>
 
           {/* Baddie Photo + Animated Plan Gift Photo */}
-          <div className="shrink-0 flex items-center justify-center gap-2.5 sm:gap-3">
+          <div className="shrink-0 flex items-center justify-center gap-3.5 sm:gap-3">
             <motion.div
               whileHover={{ rotate: 0, scale: 1.04 }}
-              className="relative -rotate-2 rounded-2xl bg-white p-1 border-2 border-[#2D1E2F] shadow-[0_3px_0_#2D1E2F]"
+              className="relative -rotate-2 rounded-2xl bg-white p-1.5 sm:p-1 border-2 border-[#2D1E2F] shadow-[0_3px_0_#2D1E2F]"
             >
               <img
                 src={brishtiBaddiePhoto}
                 alt={`${config.friendName} real baddie`}
-                className="w-16 h-20 sm:w-[76px] sm:h-[92px] rounded-xl object-cover object-[50%_24%]"
+                className="w-20 h-24 sm:w-[76px] sm:h-[92px] rounded-xl object-cover object-[50%_24%]"
               />
-              <span className="block mt-1 text-center text-[9px] font-extrabold tracking-wider text-[#2D1E2F]">
+              <span className="block mt-1 text-center text-[9.5px] sm:text-[9px] font-extrabold tracking-wider text-[#2D1E2F]">
                 😎 BADDIE
               </span>
             </motion.div>
@@ -580,20 +580,20 @@ export function ActivatedCertificate({
               <motion.div
                 animate={{ y: [0, -4, 0], rotate: [2, -1, 2] }}
                 transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative rounded-2xl bg-white p-1 border-2 border-[#2D1E2F] shadow-[0_3px_0_#2D1E2F]"
+                className="relative rounded-2xl bg-white p-1.5 sm:p-1 border-2 border-[#2D1E2F] shadow-[0_3px_0_#2D1E2F]"
               >
                 <img
                   src={plan.photoSrc}
                   alt={plan.photoAlt ?? plan.priceLabel}
-                  className="w-16 h-20 sm:w-[76px] sm:h-[92px] rounded-xl object-cover"
+                  className="w-20 h-24 sm:w-[76px] sm:h-[92px] rounded-xl object-cover"
                 />
-                <span className="block mt-1 text-center text-[9px] font-extrabold tracking-tight text-[#D9466A] max-w-[76px] truncate">
+                <span className="block mt-1 text-center text-[9.5px] sm:text-[9px] font-extrabold tracking-tight text-[#D9466A] max-w-[82px] sm:max-w-[76px] truncate">
                   {plan.priceLabel}
                 </span>
               </motion.div>
             ) : (
               <div className="flex flex-col items-center justify-center px-2">
-                <CuteSticker kind={plan.stickerType} size={68} />
+                <CuteSticker kind={plan.stickerType} size={76} />
               </div>
             )}
           </div>
