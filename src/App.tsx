@@ -17,6 +17,7 @@ import { SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
 import { CuteSticker, MochiMascotSticker } from './components/Stickers'
+import { WriteLetterCard } from './components/WriteLetterCard'
 import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
 import { sendRenewalEmails } from './services/emailService'
 import { rememberSavedEmail } from './services/googleAuth'
@@ -515,10 +516,11 @@ export function App() {
             <div className="flex flex-col justify-center items-center md:items-start text-center md:text-left space-y-2.5 sm:space-y-3.5 min-w-0">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4] text-[11px] sm:text-xs font-extrabold">
-                  <Sparkles className="w-3.5 h-3.5" /> For {config.friendName}
+                  <Sparkles className="w-3.5 h-3.5" />{' '}
+                  {isActivated ? `Activated by ${config.friendName}` : `For ${config.friendName}`}
                 </span>
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F2EDFF] text-[#5B4794] border border-[#D7CCFF] text-[11px] sm:text-xs font-extrabold">
-                  From {config.senderName}
+                  {isActivated ? `Besties with ${config.senderName}` : `Made by ${config.senderName}`}
                 </span>
                 {isActivated && (
                   <span
@@ -674,6 +676,7 @@ export function App() {
               setStage('review')
               scrollToTop()
             }}
+            onLetterSent={showToast}
           />
         ) : stage === 'member' ? (
           <>
@@ -690,9 +693,20 @@ export function App() {
               <TermsConditionsCard />
             </StackCard>
             <StackCard index={5}>
-              <PromiseCard />
+              <PromiseCard isActivated planName={activePlan.name} />
             </StackCard>
-            <StackCard index={6} id="renew" label="Your active pass" disableScale>
+            <StackCard index={6} id="write-letter" label="Write a letter back">
+              <WriteLetterCard
+                friendName={config.friendName}
+                friendEmail={friendEmail}
+                senderName={config.senderName}
+                ownerEmail={config.ownerEmail}
+                planName={activePlan.name}
+                passCode={passCode}
+                onLetterSent={showToast}
+              />
+            </StackCard>
+            <StackCard index={7} id="renew" label="Your active pass" disableScale>
               <ActivatedCertificate
                 config={config}
                 friendEmail={friendEmail}

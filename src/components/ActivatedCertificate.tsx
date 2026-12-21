@@ -20,6 +20,7 @@ import type {
 import { PhotoGalleryCard } from './PhotoGalleryCard'
 import { StackCard } from './StackCard'
 import { CuteSticker } from './Stickers'
+import { WriteLetterCard } from './WriteLetterCard'
 
 interface ActivatedCertificateProps {
   config: PersonalizationConfig
@@ -33,6 +34,7 @@ interface ActivatedCertificateProps {
   onRetryEmail: () => void
   onUpgradePlan: (nextPlan: PlanId) => void
   onReplay: () => void
+  onLetterSent?: (message: string) => void
 }
 
 export function ActivatedCertificate({
@@ -47,6 +49,7 @@ export function ActivatedCertificate({
   onRetryEmail,
   onUpgradePlan,
   onReplay,
+  onLetterSent,
 }: ActivatedCertificateProps) {
   const [copied, setCopied] = useState(false)
 
@@ -123,7 +126,7 @@ export function ActivatedCertificate({
       `✨ OFFICIAL BESTIEPASS™ RENEWAL RECEIPT ✨`,
       `Status: ${isMiserMode ? 'ACTIVATED (MISER MODE 💸)' : 'ACTIVATED ✅'}`,
       `Member: ${config.friendName}`,
-      `Issued By: ${config.senderName}`,
+      `With Bestie: ${config.senderName}`,
       `Plan: ${plan.name} (${plan.priceLabel})`,
       `Payment: ${plan.paymentMethod}`,
       ...(isMiserMode
@@ -329,7 +332,10 @@ export function ActivatedCertificate({
               {plan.name} · {plan.priceLabel}
             </p>
             <p className="text-xs sm:text-sm font-bold text-[#5C495E]">
-              For {config.friendName} · From {config.senderName}
+              Activated by {config.friendName} ·{' '}
+              {isMiserMode
+                ? `Besties with ${config.senderName}`
+                : `Treat for ${config.senderName} 💖`}
             </p>
             <p className="text-[11px] font-semibold text-[#7D687F] truncate">
               {activationTime}
@@ -514,8 +520,21 @@ export function ActivatedCertificate({
         <PhotoGalleryCard />
       </StackCard>
 
-      {/* Last Card (index 2): Email Status, Pass Receipt Summary & Actions */}
-      <StackCard index={2} disableScale>
+      {/* Card before Certificate (index 2): Optional Letter Back to Sender */}
+      <StackCard index={2}>
+        <WriteLetterCard
+          friendName={config.friendName}
+          friendEmail={friendEmail}
+          senderName={config.senderName}
+          ownerEmail={config.ownerEmail}
+          planName={plan.name}
+          passCode={passCode}
+          onLetterSent={onLetterSent}
+        />
+      </StackCard>
+
+      {/* Last Card (index 3): Email Status, Pass Receipt Summary & Actions */}
+      <StackCard index={3} disableScale>
         {lastCardContent}
       </StackCard>
     </div>

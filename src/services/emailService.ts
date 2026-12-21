@@ -581,3 +581,130 @@ export async function sendRenewalEmails(
     }
   }
 }
+
+export interface PersonalLetterEmailPayload {
+  letter: string
+  wordCount: number
+  friendName: string
+  friendEmail: string
+  senderName: string
+  ownerEmail: string
+  planName: string
+  passId: string
+}
+
+function buildPersonalLetterEmailHtml(p: PersonalLetterEmailPayload): string {
+  const friendName = escapeHtml(p.friendName)
+  const senderName = escapeHtml(p.senderName)
+  const friendEmail = escapeHtml(p.friendEmail || 'not provided')
+  const planName = escapeHtml(p.planName)
+  const passId = escapeHtml(p.passId)
+
+  const paragraphsHtml = p.letter
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) => {
+      const lines = block
+        .split('\n')
+        .map((line) => escapeHtml(line))
+        .join('<br/>')
+      return `<p style="margin:0 0 12px 0;font-size:14px;font-weight:600;color:#2D1E2F;line-height:1.65;">${lines}</p>`
+    })
+    .join('')
+
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /></head>
+<body style="margin:0;padding:0;background-color:#FFF9F5;font-family:'Nunito','Segoe UI',Arial,sans-serif;color:#2D1E2F;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FFF9F5;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#FFFFFF;border:3px solid #2D1E2F;border-radius:24px;padding:24px 20px;">
+        <tr><td style="padding:0 0 12px 0;">
+          <span style="display:inline-block;padding:4px 12px;border-radius:999px;background-color:#FFE8F0;border:1px solid #FFC2D4;color:#D9466A;font-size:11px;font-weight:800;">
+            &#128140; Letter From ${friendName} &rarr; ${senderName}
+          </span>
+        </td></tr>
+        <tr><td style="padding:0 0 10px 0;font-size:22px;font-weight:800;color:#2D1E2F;">
+          ${friendName} wrote you a letter! &#10024;
+        </td></tr>
+        <tr><td style="padding:0 0 14px 0;font-size:12px;font-weight:700;color:#6E5A6F;">
+          Active Tier: ${planName} &bull; Pass: ${passId} &bull; ${p.wordCount} words &bull; Reply to: ${friendEmail}
+        </td></tr>
+        <tr><td style="background-color:#FFFDFB;border:2px dashed #F1CBD9;border-radius:16px;padding:16px;">
+          ${paragraphsHtml}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim()
+}
+
+export function buildPersonalLetterMailtoUrl(
+  p: PersonalLetterEmailPayload
+): string {
+  const subject = `💌 Letter from ${p.friendName} (${p.wordCount} words) — ${p.passId}`
+  const body = [
+    `Dear ${p.senderName},`,
+    '',
+    p.letter.trim(),
+    '',
+    `— Written by ${p.friendName} (${p.planName} • ${p.passId})`,
+  ].join('\n')
+  const params = new URLSearchParams({ subject, body })
+  return `mailto:${encodeURIComponent(p.ownerEmail)}?${params.toString()}`
+}
+
+export async function sendPersonalLetterEmail(
+  payload: PersonalLetterEmailPayload
+): Promise<EmailDeliveryState> {
+  if (!isEmailJsConfigured()) {
+    return {
+      status: 'not_configured',
+      message:
+        'EmailJS keys are not configured in .env yet — use "Open Letter in Email App" below to send it right away!',
+    }
+  }
+
+  const trimmedLetter = payload.letter.trim()
+  const replyAddress = payload.friendEmail.trim() || payload.ownerEmail.trim()
+  const subject = `💌 Letter from ${payload.friendName} (${payload.wordCount} words) — ${payload.passId}`
+  const textBody = [
+    `💌 NEW PERSONAL LETTER FROM ${payload.friendName.toUpperCase()} TO ${payload.senderName.toUpperCase()}`,
+    `Active Tier: ${payload.planName} • Pass ID: ${payload.passId} • Words: ${payload.wordCount}/3000`,
+    ...(payload.friendEmail ? [`From Email: ${payload.friendEmail}`] : []),
+    '',
+    trimmedLetter,
+  ].join('\n')
+
+  const params = {
+    friend_email: payload.friendEmail.trim(),
+    friend_name: payload.friendName,
+    owner_email: payload.ownerEmail.trim(),
+    plan_name: payload.planName,
+    pass_id: payload.passId,
+    to_email: payload.ownerEmail.trim(),
+    to_name: payload.senderName,
+    from_name: payload.friendName,
+    reply_to: replyAddress,
+    subject,
+    message: textBody,
+    html_content: buildPersonalLetterEmailHtml(payload),
+  }
+
+  try {
+    await emailjs.send(SERVICE_ID, OWNER_TEMPLATE_ID, params, {
+      publicKey: PUBLIC_KEY,
+    })
+    return {
+      status: 'sent',
+      message: `Your letter (${payload.wordCount.toLocaleString()} words) was delivered straight to ${payload.senderName}'s inbox! 💌`,
+    }
+  } catch {
+    return {
+      status: 'error',
+      message:
+        'Could not send the letter via EmailJS right now. Try again or click "Open Letter in Email App".',
+    }
+  }
+}

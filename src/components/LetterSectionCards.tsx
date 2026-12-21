@@ -278,7 +278,15 @@ export function TermsConditionsCard() {
   )
 }
 
-export function PromiseCard() {
+interface PromiseCardProps {
+  isActivated?: boolean
+  planName?: string
+}
+
+export function PromiseCard({
+  isActivated = false,
+  planName,
+}: PromiseCardProps) {
   return (
     <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-gradient-to-br from-[#FFF8FB] via-[#FFFFFF] to-[#F3FFFC] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -300,13 +308,24 @@ export function PromiseCard() {
       </div>
 
       <div className="mt-4 space-y-2.5">
-        <div className="rounded-2xl bg-[#FFF6D6] border border-[#FFE082] px-4 py-2.5 text-[11px] sm:text-xs font-bold text-[#6B4B00]">
-          By selecting any plan, you agree to tolerate one exceptionally talkative,
-          occasionally dramatic, poetry-writing human for an indefinite period.
-        </div>
+        {isActivated ? (
+          <div className="rounded-2xl bg-[#EAFCF7] border border-[#4ECDC4] px-4 py-2.5 text-[11px] sm:text-xs font-bold text-[#176E63]">
+            Seal Approved! Since you activated{' '}
+            <span className="font-extrabold">{planName ?? 'your pass'}</span>,
+            you&apos;re officially stuck tolerating one exceptionally talkative,
+            occasionally dramatic, poetry-writing human forever! 😂📜
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-[#FFF6D6] border border-[#FFE082] px-4 py-2.5 text-[11px] sm:text-xs font-bold text-[#6B4B00]">
+            By selecting any plan, you agree to tolerate one exceptionally talkative,
+            occasionally dramatic, poetry-writing human for an indefinite period.
+          </div>
+        )}
 
         <div className="rounded-2xl bg-[#2D1E2F] text-white px-4 py-3 text-center font-display font-bold text-sm sm:text-lg tracking-wide">
-          Happy Friendship Renewal 2027, Kuchupuchu! 🎀
+          {isActivated
+            ? 'BestiePass™ Officially Active for Life, Kuchupuchu! 🎀'
+            : 'Happy Friendship Renewal 2027, Kuchupuchu! 🎀'}
         </div>
       </div>
     </section>
