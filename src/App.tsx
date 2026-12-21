@@ -11,6 +11,7 @@ import {
   RenewalLetterCard,
   TermsConditionsCard,
 } from './components/LetterSectionCards'
+import { NewYearCountdownGate } from './components/NewYearCountdownGate'
 import { OpeningSplash } from './components/OpeningSplash'
 import { PhotoGalleryCard } from './components/PhotoGalleryCard'
 import { SubscriptionTierCard } from './components/PlanSelector'
@@ -21,6 +22,7 @@ import { WriteLetterCard } from './components/WriteLetterCard'
 import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
 import { sendRenewalEmails } from './services/emailService'
 import { rememberSavedEmail } from './services/googleAuth'
+import { fetchServerNowMs, UNLOCK_TARGET_MS } from './services/newYearClock'
 import type {
   EmailDeliveryState,
   FlowStage,
@@ -125,8 +127,93 @@ function getInitialConfig(): PersonalizationConfig {
 }
 
 export function App() {
-  const [initialSub] = useState<SavedSubscription | null>(getSavedSubscription)
   const [config] = useState<PersonalizationConfig>(getInitialConfig)
+  const [devBypassed, setDevBypassed] = useState(false)
+  const [serverSynced, setServerSynced] = useState(false)
+  const [verifyingTime, setVerifyingTime] = useState(
+    () => import.meta.env.PROD && Date.now() >= UNLOCK_TARGET_MS
+  )
+  const [remainingMs, setRemainingMs] = useState(() =>
+    Math.max(0, UNLOCK_TARGET_MS - Date.now())
+  )
+  const clockAnchorRef = useRef<{ baseMs: number; perfMs: number } | null>(null)
+
+  useEffect(() => {
+    clockAnchorRef.current = {
+      baseMs: Date.now(),
+      perfMs: performance.now(),
+    }
+
+    let cancelled = false
+
+    const syncServerTime = async () => {
+      const serverMs = await fetchServerNowMs()
+      if (cancelled) return
+      if (serverMs !== null) {
+        clockAnchorRef.current = {
+          baseMs: serverMs,
+          perfMs: performance.now(),
+        }
+        setServerSynced(true)
+        setRemainingMs(Math.max(0, UNLOCK_TARGET_MS - serverMs))
+      }
+      setVerifyingTime(false)
+    }
+
+    void syncServerTime()
+
+    const tickInterval = window.setInterval(() => {
+      const anchor = clockAnchorRef.current
+      const nowMs = anchor
+        ? anchor.baseMs + (performance.now() - anchor.perfMs)
+        : Date.now()
+      const nextRemaining = Math.max(0, UNLOCK_TARGET_MS - nowMs)
+      setRemainingMs(nextRemaining)
+      if (nextRemaining <= 0) {
+        window.clearInterval(tickInterval)
+      }
+    }, 250)
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void syncServerTime()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(tickInterval)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [])
+
+  const isBypassed = import.meta.env.DEV && devBypassed
+  const isLocked = !isBypassed && (verifyingTime || remainingMs > 0)
+
+  if (isLocked) {
+    return (
+      <NewYearCountdownGate
+        friendName={config.friendName}
+        senderName={config.senderName}
+        remainingMs={remainingMs}
+        serverSynced={serverSynced}
+        verifyingTime={verifyingTime}
+        allowDevBypass={import.meta.env.DEV}
+        onDevBypass={() => {
+          if (import.meta.env.DEV) {
+            setDevBypassed(true)
+          }
+        }}
+      />
+    )
+  }
+
+  return <PortalContent config={config} />
+}
+
+function PortalContent({ config }: { config: PersonalizationConfig }) {
+  const [initialSub] = useState<SavedSubscription | null>(getSavedSubscription)
   const [friendEmail, setFriendEmail] = useState(
     () => initialSub?.friendEmail ?? ''
   )
