@@ -216,7 +216,7 @@ export function WriteLetterCard({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#D9466A] bg-[#FFE8F0] px-3 py-1 rounded-full border border-[#FFC4D6]">
-              <PenLine className="w-3.5 h-3.5" /> Optional Letter For {senderName}
+              <PenLine className="w-3.5 h-3.5" /> Letter For {senderName}
             </span>
           </div>
 
