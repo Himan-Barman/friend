@@ -237,6 +237,35 @@ export function App() {
     }
   }, [stage, selectedPlan, mascotMood, config.friendName, config.senderName])
 
+  const isActivated = stage === 'activated' || stage === 'member'
+  const activePlan =
+    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
+
+  const heroSubtext = useMemo(() => {
+    if (isActivated) {
+      if (selectedPlan === 'starter') {
+        return `Officially locked in for 2027, ${config.friendName}! Even though ${config.senderName} got zero snacks on Free Tier, our friendship pass is active for life — unlimited memes, 2AM rants, and lifelong chaos included (treats owed anytime 😉).`
+      }
+      if (selectedPlan === 'bestie-pro') {
+        return `Woohoo, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🥚) — unlimited 2AM overthinking hotlines, shared braincell access, and lifelong memories with ${config.senderName} are officially locked in forever!`
+      }
+      return `Sweetest VIP unlocked, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🍫) — priority snack drops, nonstop bakbak, and lifetime bestie privileges with ${config.senderName} are officially active with zero expiry date!`
+    }
+    if (stage === 'paused') {
+      return `All your inside jokes, memes, and snack credits with ${config.senderName} are safely waiting whenever you're ready to hit reactivate, ${config.friendName}! 🥺`
+    }
+    return config.customNote
+  }, [
+    isActivated,
+    selectedPlan,
+    stage,
+    config.friendName,
+    config.senderName,
+    config.customNote,
+    activePlan.name,
+    activePlan.priceLabel,
+  ])
+
   const handleAdvanceCancel = () => {
     setHoverMood(null)
     setStage((prev) => {
@@ -471,16 +500,28 @@ export function App() {
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F2EDFF] text-[#5B4794] border border-[#D7CCFF] text-[11px] sm:text-xs font-extrabold">
                   From {config.senderName}
                 </span>
+                {isActivated && (
+                  <span
+                    className={`inline-flex items-center px-3 py-1 rounded-full border text-[11px] sm:text-xs font-extrabold ${
+                      selectedPlan === 'starter'
+                        ? 'bg-[#FFF3CD] text-[#9A3412] border-[#FDBA74]'
+                        : 'bg-[#D9FBF2] text-[#176E63] border-[#4ECDC4]'
+                    }`}
+                  >
+                    {selectedPlan === 'starter'
+                      ? '💸 Miser Mode Active'
+                      : `✓ ${activePlan.name} Active`}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-[1.9rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
-                {(stage === 'activated' || stage === 'member') &&
-                selectedPlan === 'starter' ? (
+                {isActivated && selectedPlan === 'starter' ? (
                   <>
                     Renewed on Free...{' '}
                     <span className="text-[#EA580C]">Okay Cutie Miser!</span> 🥺💸
                   </>
-                ) : stage === 'activated' || stage === 'member' ? (
+                ) : isActivated ? (
                   <>
                     Friendship <span className="text-[#2B9D8F]">Activated</span> for
                     Life!
@@ -499,10 +540,30 @@ export function App() {
               </h1>
 
               <p className="text-xs sm:text-base font-semibold text-[#5C495E] leading-relaxed max-w-xl mx-auto md:mx-0">
-                {config.customNote}
+                {heroSubtext}
               </p>
 
-              <div className="hero-renewal-meta"><span className="renewal-dot" /> 2027 Renewal <span className="meta-divider" /> 3 sweet plans <span className="meta-divider" /> Paid in treats</div>
+              <div className="hero-renewal-meta">
+                {isActivated ? (
+                  <>
+                    <span className="renewal-dot" /> {activePlan.name} Active{' '}
+                    <span className="meta-divider" /> Pass {passCode}{' '}
+                    <span className="meta-divider" /> Lifetime ∞
+                  </>
+                ) : stage === 'paused' ? (
+                  <>
+                    <span className="renewal-dot" /> Status: Paused{' '}
+                    <span className="meta-divider" /> Inside Jokes Saved{' '}
+                    <span className="meta-divider" /> 1-Tap Resume
+                  </>
+                ) : (
+                  <>
+                    <span className="renewal-dot" /> 2027 Renewal{' '}
+                    <span className="meta-divider" /> 3 sweet plans{' '}
+                    <span className="meta-divider" /> Paid in treats
+                  </>
+                )}
+              </div>
               {/* Cute Sticker Strip for mobile/tablet */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
                 <CuteSticker
