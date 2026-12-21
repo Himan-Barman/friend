@@ -13,8 +13,8 @@ import {
   X,
 } from 'lucide-react'
 
-export const SPECIAL_VIDEO_SRC = '/video/InShot_20261222_003507327.mp4'
-export const SPECIAL_VIDEO_FILENAME = 'InShot_20261222_003507327.mp4'
+export const SPECIAL_VIDEO_SRC = '/video/kuchu%20puchu.mp4'
+export const SPECIAL_VIDEO_FILENAME = 'kuchu puchu.mp4'
 
 interface WebKitVideoElement extends HTMLVideoElement {
   webkitEnterFullscreen?: () => void
