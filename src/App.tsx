@@ -20,7 +20,6 @@ import { CuteSticker, MochiMascotSticker } from './components/Stickers'
 import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data/plans'
 import { sendRenewalEmails } from './services/emailService'
 import { rememberSavedEmail } from './services/googleAuth'
-import { DeckNavigator } from './components/DeckNavigator'
 import type {
   EmailDeliveryState,
   FlowStage,
@@ -451,8 +450,6 @@ export function App() {
           <PhotoGalleryCard />
         ) : (
           <>
-            {/* Keep every section in the same stacking context. */}
-            <DeckNavigator stage={stage} selectedPlan={selectedPlan} disabled={showOpening} />
             {/* Card 0: Hero Card */}
             <StackCard index={0} id="welcome" label="Your friendship renewal" className="hero-stack">
           <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden">
