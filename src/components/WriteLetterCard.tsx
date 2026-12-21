@@ -210,7 +210,7 @@ export function WriteLetterCard({
   }
 
   return (
-    <section className="w-full flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
+    <section className="w-full min-h-[500px] md:min-h-[390px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -268,7 +268,7 @@ export function WriteLetterCard({
           {/* Stationery Letter Preview */}
           <div
             data-lenis-prevent
-            className="relative z-10 max-h-40 overflow-y-auto rounded-2xl bg-white/95 border-2 border-dashed border-[#E6C7D6] p-3.5 sm:p-4 space-y-2 shadow-2xs"
+            className="relative z-10 min-h-[12rem] sm:min-h-[9rem] max-h-56 sm:max-h-48 overflow-y-auto rounded-2xl bg-white/95 border-2 border-dashed border-[#E6C7D6] p-3.5 sm:p-4 space-y-2 shadow-2xs flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold text-[#D9466A]">
               <span>Dear {senderName},</span>
@@ -366,7 +366,7 @@ export function WriteLetterCard({
                 value={letter}
                 onChange={(e) => handleChangeLetter(e.target.value)}
                 placeholder={`Dear ${senderName},\n\nWrite whatever makes you smile ✨`}
-                className="w-full h-40 sm:h-48 overflow-y-auto resize-none rounded-2xl border-2 border-[#E6CFD9] focus:border-[#FF6B8B] bg-[#FFFDFB] pt-7 px-3.5 sm:px-4 pb-3.5 text-xs sm:text-sm font-semibold text-[#2D1E2F] leading-relaxed outline-none shadow-inner transition-colors"
+                className="w-full h-56 sm:h-48 overflow-y-auto resize-none rounded-2xl border-2 border-[#E6CFD9] focus:border-[#FF6B8B] bg-[#FFFDFB] pt-7 px-3.5 sm:px-4 pb-3.5 text-xs sm:text-sm font-semibold text-[#2D1E2F] leading-relaxed outline-none shadow-inner transition-colors"
               />
             </div>
             {limitReachedNotice && (
