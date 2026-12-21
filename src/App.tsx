@@ -810,11 +810,7 @@ export function App() {
 
       <footer
         inert={showOpening}
-        className={`portal-footer relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-2 text-center ${
-          !showGalleryOnly && (stage === 'review' || stage === 'activated' || stage === 'member')
-            ? 'pb-[22dvh] md:pb-[30dvh]'
-            : 'pb-8'
-        }`}
+        className="portal-footer relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center"
       >
         <p className="text-xs font-bold text-[#8B738E] leading-relaxed">
           BestiePass™ Portal · Billing Currency: Free Vibes, 1 Kinder Joy &amp; 1
