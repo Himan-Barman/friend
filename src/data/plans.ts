@@ -20,17 +20,17 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: 'starter',
     name: 'Free Tier',
-    tagline: 'Light & low-maintenance chaos',
+    tagline: 'Sad & angry mode: not talking to you! 🥺😠',
     priceLabel: 'Free',
     paymentMethod: 'Cost: $0 (100% Free!)',
     accentColor: '#7B8CDE',
     bgTint: 'from-[#EEF1FF] to-[#F9FAFF]',
-    stickerType: 'cozy-frog',
+    stickerType: 'rain-cloud',
     features: [
-      'Weekly unhinged reels & memes',
-      'Friendly hype whenever you need it',
-      'Birthday wishes right on time',
-      'Zero guilt for replying 4 days late',
+      'I will get super sad & hurt by $0 🥺💔',
+      'Officially angry — not talking to you! 😤',
+      'Zero bakbak — only dry "hmm" & "ok" replies 😠',
+      'Silent treatment until Kinder Joy or Chocolate arrives 🍫',
     ],
   },
   {

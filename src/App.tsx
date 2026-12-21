@@ -250,6 +250,7 @@ export function App() {
     }
     if (stage === 'paused') return 'paused'
     if (stage === 'cancel-1' || stage === 'cancel-2') return 'pleading'
+    if (stage === 'review' && selectedPlan === 'starter') return 'pleading'
     return hoverMood ?? 'hopeful'
   }, [stage, selectedPlan, hoverMood])
 
@@ -259,6 +260,9 @@ export function App() {
       selectedPlan === 'starter'
     ) {
       return `Free tier?! Cute little miser ${config.friendName} kept all the snacks from ${config.senderName} 🥺💸`
+    }
+    if (stage === 'review' && selectedPlan === 'starter') {
+      return `Free Tier?! ${config.senderName} is sad & angry — not talking to you if you pick this! 🥺😠`
     }
     switch (mascotMood) {
       case 'excited':
