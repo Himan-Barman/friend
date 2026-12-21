@@ -513,7 +513,7 @@ export function ActivatedCertificate({
   }
 
   const lastCardContent = (
-    <div className="w-full min-h-[590px] sm:min-h-0 flex flex-col justify-between sm:justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] px-4 py-7 sm:px-7 sm:py-[38px] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-5 sm:space-y-4">
+    <div className="w-full min-h-[590px] sm:min-h-[410px] flex flex-col justify-between sm:justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] px-4 py-7 sm:px-7 sm:py-[38px] shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-5 sm:space-y-4">
       {isReturningMember && (
         <div className="rounded-xl bg-[#E3FAF4] border border-[#4ECDC4] px-3.5 py-2 text-xs font-extrabold text-[#176E63] text-center">
           ✨ Already Activated for 2027 — No need to renew or purchase again!

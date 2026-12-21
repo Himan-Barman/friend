@@ -656,7 +656,6 @@ export function App() {
           </section>
         </StackCard>
 
-        {/* Flow Body inside Sticky Deck */}
         {stage === 'activated' && (
           <>
             <StackCard index={1}>
@@ -734,11 +733,15 @@ export function App() {
             </StackCard>
           </>
         )}
-            </div>
 
-        {/* Final Decision / Active Pass Card cleanly positioned below the sticky deck */}
+        {/* Final Decision / Active Pass Card stacked seamlessly as top deck card */}
         {isActivated ? (
-          <div id="renew" role="region" aria-label="Your active pass" className="mt-6 sm:mt-8">
+          <StackCard
+            index={stage === 'member' ? 7 : 3}
+            id="renew"
+            label="Your active pass"
+            disableScale
+          >
             <ActivatedCertificate
               config={config}
               friendEmail={friendEmail}
@@ -778,9 +781,14 @@ export function App() {
               onLetterSent={showToast}
               onOpenVideo={pauseBackgroundMusic}
             />
-          </div>
+          </StackCard>
         ) : (
-          <div id="renew" role="region" aria-label="Confirm your renewal" className="mt-6 sm:mt-8">
+          <StackCard
+            index={stage === 'review' ? 5 + SUBSCRIPTION_PLANS.length : 1}
+            id="renew"
+            label="Confirm your renewal"
+            disableScale
+          >
             <RenewalDecisionPanel
               stage={stage}
               selectedPlan={selectedPlan}
@@ -793,13 +801,21 @@ export function App() {
               onAdvanceCancel={handleAdvanceCancel}
               onResetToReview={() => setStage('review')}
             />
-          </div>
+          </StackCard>
         )}
+            </div>
           </>
         )}
       </main>
 
-      <footer inert={showOpening} className="portal-footer relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center">
+      <footer
+        inert={showOpening}
+        className={`portal-footer relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-2 text-center ${
+          !showGalleryOnly && (stage === 'review' || stage === 'activated' || stage === 'member')
+            ? 'pb-[22dvh] md:pb-[30dvh]'
+            : 'pb-8'
+        }`}
+      >
         <p className="text-xs font-bold text-[#8B738E] leading-relaxed">
           BestiePass™ Portal · Billing Currency: Free Vibes, 1 Kinder Joy &amp; 1
           Chocolate · Zero Unsubscribe Penalties (mostly) 💖

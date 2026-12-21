@@ -37,7 +37,7 @@ export function StackCard({
   const reducedMotion = useReducedMotion()
   const anchorRef = useRef<HTMLDivElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
-  const stickyTop = 10 + Math.min(index, 7) * 6
+  const stickyTop = 10 + Math.min(index, 8) * 6
   const [startScrollY, setStartScrollY] = useState(0)
 
   const scrollY = useMotionValue(
@@ -86,7 +86,7 @@ export function StackCard({
   const endScale =
     disableScale || reducedMotion
       ? 1
-      : Math.min(0.97, 0.90 + Math.min(index, 7) * 0.011)
+      : Math.min(0.975, 0.90 + Math.min(index, 8) * 0.011)
 
   const scale = useTransform(
     scrollY,
