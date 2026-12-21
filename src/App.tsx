@@ -34,6 +34,34 @@ const SUBSCRIPTION_STORAGE_KEY = 'bestiepass_active_subscription_v1'
 const MUSIC_SRC = '/audio/pascal-friendships.mp3'
 const MUSIC_LOOP_START_SEC = 44
 
+const HERO_STICKERS = [
+  {
+    kind: 'disco-heart' as const,
+    label: 'Sparkle',
+    toast: 'Heart sparkles activated! 💖',
+  },
+  {
+    kind: 'kinder-joy' as const,
+    label: 'Kinder Joy',
+    toast: 'Kinder Joy surprise unlocked! 🥚',
+  },
+  {
+    kind: 'chocolate-bar' as const,
+    label: 'Chocolate',
+    toast: 'Chocolate tax approved! 🍫',
+  },
+  {
+    kind: 'sparkle-cat' as const,
+    label: 'Bestie Cat',
+    toast: 'Purr-fect bestie energy! 🐱',
+  },
+  {
+    kind: 'love-letter' as const,
+    label: 'Bestie Mail',
+    toast: 'You got bestie mail! 💌',
+  },
+]
+
 function getSavedSubscription(): SavedSubscription | null {
   try {
     const raw = window.localStorage.getItem(SUBSCRIPTION_STORAGE_KEY)
@@ -481,18 +509,10 @@ export function App() {
           <>
             {/* Card 0: Hero Card */}
             <StackCard index={0} id="welcome" label="Your friendship renewal" className="hero-stack">
-          <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden">
-          {/* Decorative soft corner stickers inside hero */}
-          <div className="hidden sm:block absolute -top-3 -right-3 rotate-12 opacity-90 pointer-events-auto">
-            <CuteSticker
-              kind="disco-heart"
-              size={68}
-              onClick={() => showToast('Heart sparkles activated! 💖')}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-4 sm:gap-6 items-center">
-            <div className="space-y-2.5 sm:space-y-4 text-center md:text-left min-w-0">
+          <section className="relative min-h-[480px] md:min-h-[360px] flex flex-col justify-center rounded-[1.75rem] sm:rounded-[2.25rem] bg-white border-[2.5px] border-[#2D1E2F] p-4 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] overflow-hidden space-y-4 sm:space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] gap-4 sm:gap-7 items-center my-auto">
+            {/* Vertically Centered Hero Text Block */}
+            <div className="flex flex-col justify-center items-center md:items-start text-center md:text-left space-y-2.5 sm:space-y-3.5 min-w-0">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE8F0] text-[#D9466A] border border-[#FFC2D4] text-[11px] sm:text-xs font-extrabold">
                   <Sparkles className="w-3.5 h-3.5" /> For {config.friendName}
@@ -515,7 +535,7 @@ export function App() {
                 )}
               </div>
 
-              <h1 className="text-[1.9rem] sm:text-5xl font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
+              <h1 className="text-[1.85rem] sm:text-[2.75rem] font-bold text-[#2D1E2F] leading-[1.1] tracking-tight break-words">
                 {isActivated && selectedPlan === 'starter' ? (
                   <>
                     Renewed on Free...{' '}
@@ -539,7 +559,7 @@ export function App() {
                 )}
               </h1>
 
-              <p className="text-xs sm:text-base font-semibold text-[#5C495E] leading-relaxed max-w-xl mx-auto md:mx-0">
+              <p className="text-xs sm:text-[15px] font-semibold text-[#5C495E] leading-relaxed max-w-xl">
                 {heroSubtext}
               </p>
 
@@ -564,56 +584,28 @@ export function App() {
                   </>
                 )}
               </div>
-              {/* Cute Sticker Strip for mobile/tablet */}
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2 pt-0.5">
-                <CuteSticker
-                  kind="real-baddie"
-                  size={40}
-                  onClick={() => showToast('Certified Real Baddie energy! 😎🔥')}
-                />
-                <CuteSticker
-                  kind="kinder-joy"
-                  size={40}
-                  onClick={() => showToast('Kinder Joy surprise unlocked! 🥚')}
-                />
-                <CuteSticker
-                  kind="chocolate-bar"
-                  size={40}
-                  onClick={() => showToast('Chocolate tax approved! 🍫')}
-                />
-                <CuteSticker
-                  kind="sparkle-cat"
-                  size={40}
-                  onClick={() => showToast('Purr-fect bestie energy! 🐱')}
-                />
-                <CuteSticker
-                  kind="love-letter"
-                  size={40}
-                  onClick={() => showToast('You got bestie mail! 💌')}
-                />
-              </div>
             </div>
 
-            {/* Hero Reactive Mascot + Real Baddie Polaroid Stage */}
+            {/* Single Big Real Baddie Photo + Reactive Mochi Stage */}
             <div className="flex flex-col items-center justify-center">
-              <div className="relative flex flex-col items-center w-full max-w-[330px]">
+              <div className="flex flex-col items-center justify-center w-full max-w-[340px]">
                 <motion.div
                   key={mascotQuip}
                   initial={{ opacity: 0, y: 6, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="mb-2 px-3 py-1.5 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-[11px] sm:text-sm font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
+                  className="mb-2.5 px-3 py-1.5 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-[11px] sm:text-xs font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
                 >
                   {mascotQuip}
                 </motion.div>
 
-                <div className="flex items-center justify-center gap-2.5 sm:gap-4 w-full">
-                  {/* Real Baddie Polaroid Card */}
+                <div className="flex items-center justify-center gap-3 sm:gap-4 w-full">
+                  {/* Single Big Real Baddie Polaroid Portrait */}
                   <motion.button
                     type="button"
                     onClick={() => showToast('Real Baddie status: 100/10 😎✨')}
-                    whileHover={{ scale: 1.05, rotate: 0 }}
-                    whileTap={{ scale: 0.96 }}
-                    className="w-[96px] sm:w-[140px] shrink-0 -rotate-3 rounded-2xl bg-white p-1.5 sm:p-2 pb-1.5 sm:pb-2 border-[2.5px] border-[#2D1E2F] shadow-[0_4px_0_#2D1E2F] cursor-pointer text-center"
+                    whileHover={{ scale: 1.04, rotate: 0 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="w-[142px] sm:w-[174px] shrink-0 -rotate-2 rounded-2xl bg-white p-2 border-[2.5px] border-[#2D1E2F] shadow-[0_5px_0_#2D1E2F] cursor-pointer text-center"
                   >
                     <div className="aspect-[4/5] w-full rounded-xl overflow-hidden border border-[#2D1E2F]/15 bg-[#F7E8EE]">
                       <img
@@ -622,17 +614,17 @@ export function App() {
                         className="w-full h-full object-cover object-[50%_24%]"
                       />
                     </div>
-                    <span className="inline-block mt-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[8.5px] sm:text-[10px] font-extrabold tracking-wider">
+                    <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[9px] sm:text-[10px] font-extrabold tracking-wider">
                       😎 REAL BADDIE
                     </span>
                   </motion.button>
 
                   {/* Reactive Mochi Mascot */}
-                  <div className="relative flex items-center justify-center rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-2 sm:p-3 shrink-0">
+                  <div className="relative flex items-center justify-center rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-2 sm:p-2.5 shrink-0">
                     <MochiMascotSticker
                       mood={mascotMood}
-                      size={104}
-                      className="sm:!w-[154px] sm:!h-[154px]"
+                      size={90}
+                      className="sm:!w-[126px] sm:!h-[126px]"
                       onPoke={() =>
                         showToast(
                           mascotMood === 'pleading' || mascotMood === 'paused'
@@ -644,6 +636,28 @@ export function App() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Organized Cute Sticker Dock */}
+          <div className="rounded-2xl bg-[#FFF8FB] border-2 border-dashed border-[#EED5E1] px-2.5 py-2 sm:px-4 sm:py-2.5">
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-3 items-center">
+              {HERO_STICKERS.map((item) => (
+                <motion.button
+                  key={item.kind}
+                  type="button"
+                  aria-label={item.label}
+                  whileHover={{ y: -2, scale: 1.04 }}
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => showToast(item.toast)}
+                  className="flex flex-col items-center justify-center gap-0.5 rounded-xl bg-white hover:bg-[#FFF0F6] border border-[#F0DCE6] hover:border-[#FF6B8B] py-1.5 px-1 sm:py-2 sm:px-2 shadow-2xs cursor-pointer transition-colors"
+                >
+                  <CuteSticker kind={item.kind} size={32} interactive={false} />
+                  <span className="hidden sm:block text-[10px] font-extrabold text-[#6E5A6F] truncate max-w-full">
+                    {item.label}
+                  </span>
+                </motion.button>
+              ))}
             </div>
           </div>
           </section>
