@@ -155,7 +155,7 @@ export function App() {
   const [showGalleryOnly, setShowGalleryOnly] = useState(false)
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(
-    () => initialSub?.selectedPlan ?? 'bestie-pro'
+    () => initialSub?.selectedPlan ?? 'soulmate-vip'
   )
   const [selectedPerks] = useState<string[]>(
     () =>
@@ -280,7 +280,7 @@ export function App() {
 
   const isActivated = stage === 'activated' || stage === 'member'
   const activePlan =
-    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
+    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[2]
 
   const heroSubtext = useMemo(() => {
     if (isActivated) {
@@ -288,9 +288,9 @@ export function App() {
         return `Officially locked in for 2027, ${config.friendName}! Even though ${config.senderName} got zero snacks on Free Tier, our friendship pass is active for life — unlimited memes, 2AM rants, and lifelong chaos included (treats owed anytime 😉).`
       }
       if (selectedPlan === 'bestie-pro') {
-        return `Woohoo, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🥚) — unlimited 2AM overthinking hotlines, shared braincell access, and lifelong memories with ${config.senderName} are officially locked in forever!`
+        return `Woohoo, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🥚) — nonstop 2AM bakbak, overly dramatic poems, terrible jokes, and lifelong memories with ${config.senderName} are officially locked in forever!`
       }
-      return `Sweetest VIP unlocked, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🍫) — priority snack drops, nonstop bakbak, and lifetime bestie privileges with ${config.senderName} are officially active with zero expiry date!`
+      return `Sweetest VIP unlocked, ${config.friendName}! You activated ${activePlan.name} (${activePlan.priceLabel} 🍫) — breaking-news gossip, random surprises, full craziness, Kailash Yatra promises, and lifetime bestie privileges with ${config.senderName} are officially active!`
     }
     if (stage === 'paused') {
       return `All your inside jokes, memes, and snack credits with ${config.senderName} are safely waiting whenever you're ready to hit reactivate, ${config.friendName}! 🥺`
@@ -318,7 +318,7 @@ export function App() {
 
   const dispatchRenewalEmails = async (planId: PlanId, isUpgrade = false) => {
     const plan =
-      SUBSCRIPTION_PLANS.find((p) => p.id === planId) ?? SUBSCRIPTION_PLANS[1]
+      SUBSCRIPTION_PLANS.find((p) => p.id === planId) ?? SUBSCRIPTION_PLANS[2]
     const chosenPerks = PERK_ADDONS.filter((p) => selectedPerks.includes(p.id))
 
     setEmailState({

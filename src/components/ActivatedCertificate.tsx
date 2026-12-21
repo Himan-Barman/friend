@@ -55,7 +55,7 @@ export function ActivatedCertificate({
 }: ActivatedCertificateProps) {
   const [videoOpen, setVideoOpen] = useState(false)
   const plan =
-    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
+    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[2]
   const isMiserMode = selectedPlan === 'starter'
   const activePerks = PERK_ADDONS.filter((p) => selectedPerks.includes(p.id))
 

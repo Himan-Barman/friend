@@ -46,10 +46,10 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     photoSrc: kinderJoyPhoto,
     photoAlt: 'High-quality studio photo of a Kinder Joy chocolate treat egg',
     features: [
-      'Unlimited 2AM overthinking hotlines',
-      'Shared single braincell access 24/7',
-      'Automatic hype-squad defense in all chats',
-      'Zero ghosting penalties (we just pick back up)',
+      'Nonstop 2AM Himan bakbak (zero mute button! 🗣️)',
+      'First-reader VIP pass to my dramatic poems 📜',
+      '24/7 terrible jokes & weird midnight questions 🤔',
+      '30 daily reels + unfiltered voice notes (no skip!) 🎙️',
     ],
   },
   {
@@ -65,10 +65,10 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     photoSrc: chocolatePhoto,
     photoAlt: 'High-quality studio photo of an unwrapped milk chocolate bar',
     features: [
-      'Everything in Bestie Pro + priority snack drops',
-      'Unlimited "be honest, should I text them?" consults',
-      'Full cute sticker pack unlocked',
-      'Lifetime auto-renewal (no exit clauses)',
+      'Everything in Bestie Pro + breaking-news gossip 🗞️',
+      'My full craziness unlocked (zero uninstall button!) 🤪',
+      'Random thoughtful surprises & nonstop funny teasing 🎁',
+      'Official Kailash Yatra partner unlocked! 🏔️',
     ],
   },
 ]

@@ -38,7 +38,7 @@ export function RenewalDecisionPanel({
   const [dodgeOffset, setDodgeOffset] = useState({ x: 0, y: 0 })
 
   const activePlan =
-    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
+    SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[2]
 
   const handleCheekyDodge = () => {
     if (stage !== 'cancel-2' || dodgeCount >= 2) return

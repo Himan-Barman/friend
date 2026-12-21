@@ -172,7 +172,7 @@ export function OpeningSplash({
                 <span className="text-[#FF6B8B]">2027</span>,
                 <br />
                 <span className="text-[#2B9D8F]">
-                  My Dear Champion {friendName}!
+                  My Dear Champion Bro!
                 </span>{' '}
                 🏆💖
               </motion.h1>
