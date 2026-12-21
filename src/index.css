@@ -146,3 +146,23 @@
   letter-spacing: 0.04em;
   box-shadow: 0 2px 6px rgba(45, 30, 47, 0.22);
 }
+
+.video-seek-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background-color: #ff6b8b;
+  border: 2px solid #2d1e2f;
+  cursor: pointer;
+}
+
+.video-seek-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background-color: #ff6b8b;
+  border: 2px solid #2d1e2f;
+  cursor: pointer;
+}

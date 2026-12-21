@@ -188,6 +188,14 @@ export function App() {
     }
   }, [])
 
+  const pauseBackgroundMusic = useCallback(() => {
+    const el = audioRef.current
+    if (el && !el.paused) {
+      el.pause()
+      setIsMusicPlaying(false)
+    }
+  }, [])
+
   const toggleMusic = () => {
     const el = audioRef.current
     if (!el || !audioReady) return
@@ -677,6 +685,7 @@ export function App() {
               scrollToTop()
             }}
             onLetterSent={showToast}
+            onOpenVideo={pauseBackgroundMusic}
           />
         ) : stage === 'member' ? (
           <>
@@ -736,6 +745,8 @@ export function App() {
                   void dispatchRenewalEmails(nextPlan, true)
                 }}
                 onReplay={handleResetSavedPass}
+                onLetterSent={showToast}
+                onOpenVideo={pauseBackgroundMusic}
               />
             </StackCard>
           </>

@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { motion } from 'framer-motion'
 import {
   Download,
   Loader2,
   Mail,
+  PlayCircle,
   RotateCcw,
 } from 'lucide-react'
 import brishtiBaddiePhoto from '../assets/brishti-baddie.jpg'
@@ -18,6 +19,7 @@ import type {
 import { PhotoGalleryCard } from './PhotoGalleryCard'
 import { StackCard } from './StackCard'
 import { CuteSticker } from './Stickers'
+import { VideoSurpriseModal } from './VideoSurpriseModal'
 import { WriteLetterCard } from './WriteLetterCard'
 
 interface ActivatedCertificateProps {
@@ -33,6 +35,7 @@ interface ActivatedCertificateProps {
   onUpgradePlan: (nextPlan: PlanId) => void
   onReplay: () => void
   onLetterSent?: (message: string) => void
+  onOpenVideo?: () => void
 }
 
 export function ActivatedCertificate({
@@ -48,7 +51,9 @@ export function ActivatedCertificate({
   onUpgradePlan,
   onReplay,
   onLetterSent,
+  onOpenVideo,
 }: ActivatedCertificateProps) {
+  const [videoOpen, setVideoOpen] = useState(false)
   const plan =
     SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlan) ?? SUBSCRIPTION_PLANS[1]
   const isMiserMode = selectedPlan === 'starter'
@@ -683,28 +688,50 @@ export function ActivatedCertificate({
         </div>
       )}
 
-      {/* Save Action */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
+      {/* Video & Save Actions */}
+      <div className="flex flex-col items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          onClick={handleDownloadCard}
-          className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
+          onClick={() => {
+            onOpenVideo?.()
+            setVideoOpen(true)
+          }}
+          className="w-full sm:w-auto sm:min-w-[260px] px-6 py-3 rounded-2xl bg-[#FF6B8B] hover:bg-[#FF577B] text-white font-display font-bold text-sm border-2 border-[#2D1E2F] btn-tactile-pink cursor-pointer inline-flex items-center justify-center gap-2"
         >
-          <Download className="w-4 h-4" /> Download Keepsake Card
+          <PlayCircle className="w-4 h-4" /> Watch Special Bestie Video 🎬
         </motion.button>
 
-        {!isReturningMember && (
-          <button
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 w-full">
+          <motion.button
             type="button"
-            onClick={onReplay}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleDownloadCard}
+            className="w-full sm:w-auto sm:min-w-[260px] px-6 py-3 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
           >
-            <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
-          </button>
-        )}
+            <Download className="w-4 h-4" /> Download Keepsake Card
+          </motion.button>
+
+          {!isReturningMember && (
+            <button
+              type="button"
+              onClick={onReplay}
+              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
+            >
+              <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
+            </button>
+          )}
+        </div>
       </div>
+
+      <VideoSurpriseModal
+        open={videoOpen}
+        friendName={config.friendName}
+        onClose={() => setVideoOpen(false)}
+        onDownloadStarted={onLetterSent}
+      />
     </div>
   )
 
