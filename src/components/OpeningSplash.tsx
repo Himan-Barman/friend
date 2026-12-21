@@ -166,11 +166,15 @@ export function OpeningSplash({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.24, duration: 0.45 }}
-                className="text-[2rem] sm:text-5xl font-bold font-display text-[#2D1E2F] tracking-tight leading-tight"
+                className="text-[1.85rem] sm:text-5xl font-bold font-display text-[#2D1E2F] tracking-tight leading-tight"
               >
                 Happy New Year{' '}
-                <span className="text-[#FF6B8B]">2027</span>,{' '}
-                <span className="text-[#2B9D8F]">{friendName}!</span> 🎆💖
+                <span className="text-[#FF6B8B]">2027</span>,
+                <br />
+                <span className="text-[#2B9D8F]">
+                  My Dear Champion {friendName}!
+                </span>{' '}
+                🏆💖
               </motion.h1>
 
               <motion.p
