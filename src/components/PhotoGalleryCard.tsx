@@ -5,8 +5,10 @@ import { ArrowLeft, ArrowRight, Camera, Expand, X } from 'lucide-react'
 import booksPhoto from '../assets/gallery-books.jpg'
 import dramaPhoto from '../assets/gallery-drama.jpg'
 import fuchkaPhoto from '../assets/gallery-fuchka.jpg'
+import hairStachePhoto from '../assets/gallery-hair-stache.jpg'
 import kailashPhoto from '../assets/gallery-kailash.jpg'
 import masterchefPhoto from '../assets/gallery-masterchef.jpg'
+import penStachePhoto from '../assets/gallery-pen-stache.jpg'
 
 interface GalleryPhoto {
   id: string
@@ -56,6 +58,22 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
     title: 'LLB • MasterChef • Travel Plans',
     caption:
       'Law books, cooking dreams, travel plans, pink mugs, and cookie breaks all in one frame!',
+  },
+  {
+    id: 'hair-stache',
+    src: hairStachePhoto,
+    tag: '🥄 HAIR STACHE',
+    title: 'The Hair-Moustache Incident',
+    caption:
+      'Turning her hair into an instant moustache while Chef Advocate stands ready with the wooden spoon!',
+  },
+  {
+    id: 'pen-stache',
+    src: penStachePhoto,
+    tag: '⚖️ FUTURE ADVOCATE',
+    title: 'LLB Notes vs. Pen Moustache',
+    caption:
+      'Serious law student energy in yellow vs. zero seriousness balancing a pen with full peace-sign vibes!',
   },
 ]
 
@@ -136,8 +154,8 @@ export function PhotoGalleryCard() {
               </motion.div>
             </AnimatePresence>
 
-            {/* 5 Clickable Thumbnail Pickers */}
-            <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+            {/* Clickable Thumbnail Pickers */}
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {GALLERY_PHOTOS.map((photo, idx) => {
                 const isActive = idx === activeIndex
                 return (
@@ -146,7 +164,7 @@ export function PhotoGalleryCard() {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`View ${photo.title}`}
-                    className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                    className={`relative aspect-square rounded-lg sm:rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                       isActive
                         ? 'border-[#2D1E2F] ring-2 ring-[#FF6B8B] scale-105'
                         : 'border-[#E6CFD9] opacity-70 hover:opacity-100'
