@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useLenis } from 'lenis/react'
 import {
   Download,
-  Film,
   Maximize2,
+  Minimize2,
   Pause,
   Play,
   Volume2,
@@ -16,8 +16,13 @@ import {
 export const SPECIAL_VIDEO_SRC = '/video/kuchu%20puchu.mp4'
 export const SPECIAL_VIDEO_FILENAME = 'kuchu puchu.mp4'
 
-interface WebKitVideoElement extends HTMLVideoElement {
-  webkitEnterFullscreen?: () => void
+interface FullscreenDocument extends Document {
+  webkitFullscreenElement?: Element | null
+  webkitExitFullscreen?: () => Promise<void> | void
+}
+
+interface FullscreenElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void
 }
 
 interface VideoSurpriseModalProps {
@@ -42,24 +47,37 @@ export function VideoSurpriseModal({
   onDownloadStarted,
 }: VideoSurpriseModalProps) {
   const lenis = useLenis()
-  const videoRef = useRef<WebKitVideoElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
 
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
+  const [isLargeScreen, setIsLargeScreen] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [downloadNote, setDownloadNote] = useState<string | null>(null)
+
+  const exitNativeFullscreen = useCallback(() => {
+    if (typeof document === 'undefined') return
+    const fsDoc = document as FullscreenDocument
+    const activeFs = fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement
+    if (!activeFs) return
+    if (fsDoc.exitFullscreen) {
+      void fsDoc.exitFullscreen().catch(() => {})
+    } else if (fsDoc.webkitExitFullscreen) {
+      void fsDoc.webkitExitFullscreen()
+    }
+  }, [])
 
   const handleClose = useCallback(() => {
     const vid = videoRef.current
     if (vid && !vid.paused) {
       vid.pause()
     }
+    exitNativeFullscreen()
     setIsPlaying(false)
-    setDownloadNote(null)
+    setIsLargeScreen(false)
     onClose()
-  }, [onClose])
+  }, [exitNativeFullscreen, onClose])
 
   useEffect(() => {
     if (!open) return
@@ -67,13 +85,33 @@ export function VideoSurpriseModal({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        const fsDoc = document as FullscreenDocument
+        if (fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement) {
+          return
+        }
         handleClose()
       }
     }
+
+    const handleFullscreenChange = () => {
+      const fsDoc = document as FullscreenDocument
+      const active = Boolean(
+        fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement
+      )
+      setIsLargeScreen(active)
+    }
+
     window.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      document.removeEventListener(
+        'webkitfullscreenchange',
+        handleFullscreenChange
+      )
       lenis?.start()
     }
   }, [open, lenis, handleClose])
@@ -107,23 +145,32 @@ export function VideoSurpriseModal({
     }
   }
 
-  const handleFullscreen = () => {
-    const frame = frameRef.current
-    const vid = videoRef.current
-    if (frame?.requestFullscreen) {
-      void frame.requestFullscreen().catch(() => {
-        vid?.webkitEnterFullscreen?.()
-      })
+  const toggleLargeScreen = () => {
+    const fsDoc = document as FullscreenDocument
+    const nativeFsActive = Boolean(
+      fsDoc.fullscreenElement || fsDoc.webkitFullscreenElement
+    )
+
+    if (nativeFsActive || isLargeScreen) {
+      setIsLargeScreen(false)
+      exitNativeFullscreen()
       return
     }
-    vid?.webkitEnterFullscreen?.()
+
+    setIsLargeScreen(true)
+    const frame = frameRef.current as FullscreenElement | null
+    if (!frame) return
+    if (frame.requestFullscreen) {
+      void frame.requestFullscreen().catch(() => {})
+    } else if (frame.webkitRequestFullscreen) {
+      void frame.webkitRequestFullscreen()
+    }
   }
 
   const handleDownloadClick = () => {
-    const msg =
+    onDownloadStarted?.(
       'Saving exact original MP4 — check Downloads / Phone Gallery once finished! 🎬'
-    setDownloadNote(msg)
-    onDownloadStarted?.(msg)
+    )
   }
 
   if (typeof document === 'undefined') return null
@@ -143,7 +190,9 @@ export function VideoSurpriseModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleClose}
-          className="fixed inset-0 z-[130] flex items-center justify-center p-2 sm:p-5 bg-[#1D1220]/90 backdrop-blur-md"
+          className={`fixed inset-0 z-[130] flex items-center justify-center bg-[#1D1220]/90 backdrop-blur-md ${
+            isLargeScreen ? 'p-0' : 'p-2.5 sm:p-5'
+          }`}
         >
           <motion.div
             ref={frameRef}
@@ -152,31 +201,20 @@ export function VideoSurpriseModal({
             exit={{ scale: 0.95, opacity: 0, y: 8 }}
             transition={{ type: 'spring', stiffness: 280, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl h-[calc(100dvh-1rem)] sm:h-[calc(100dvh-2.5rem)] flex flex-col rounded-[1.5rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[3px] border-[#2D1E2F] shadow-[0_10px_0_#2D1E2F] overflow-hidden"
+            className={`w-full flex flex-col overflow-hidden transition-all duration-200 ${
+              isLargeScreen
+                ? 'h-dvh max-w-none rounded-none border-0 bg-[#0D0810] shadow-none'
+                : 'max-w-3xl h-[78dvh] sm:h-[86dvh] rounded-[1.5rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[3px] border-[#2D1E2F] shadow-[0_10px_0_#2D1E2F]'
+            }`}
           >
-            {/* Fullscreen Card Header */}
-            <div className="shrink-0 flex items-center justify-between gap-2 px-3.5 sm:px-6 py-3 border-b border-[#EFE0E8]">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#D9466A] bg-[#FFE8F0] px-2.5 sm:px-3 py-1 rounded-full border border-[#FFC4D6] shrink-0">
-                  <Film className="w-3.5 h-3.5" /> Special Video
-                </span>
-                <p className="text-sm sm:text-base font-bold font-display text-[#2D1E2F] truncate">
-                  For {friendName} 💖
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleClose}
-                aria-label="Close video player"
-                className="w-9 h-9 rounded-full bg-[#2D1E2F] hover:bg-[#432F46] text-white flex items-center justify-center cursor-pointer shrink-0 shadow-xs"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
             {/* Video Stage */}
-            <div className="relative flex-1 min-h-0 mx-2.5 sm:mx-5 mt-2.5 sm:mt-3.5 rounded-2xl border-2 border-[#2D1E2F] bg-[#120B14] overflow-hidden flex items-center justify-center">
+            <div
+              className={`relative flex-1 min-h-0 overflow-hidden flex items-center justify-center bg-[#120B14] ${
+                isLargeScreen
+                  ? 'm-0 rounded-none border-0'
+                  : 'mx-2.5 sm:mx-4 mt-2.5 sm:mt-4 rounded-2xl border-2 border-[#2D1E2F]'
+              }`}
+            >
               <video
                 ref={videoRef}
                 src={SPECIAL_VIDEO_SRC}
@@ -198,6 +236,16 @@ export function VideoSurpriseModal({
                 className="w-full h-full object-contain cursor-pointer"
               />
 
+              {/* Close button cleanly floated at top-right */}
+              <button
+                type="button"
+                onClick={handleClose}
+                aria-label="Close video player"
+                className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-[#2D1E2F]/85 hover:bg-[#2D1E2F] text-white border border-white/25 flex items-center justify-center cursor-pointer shadow-md backdrop-blur-xs"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
               {!isPlaying && (
                 <motion.button
                   type="button"
@@ -214,8 +262,14 @@ export function VideoSurpriseModal({
               )}
             </div>
 
-            {/* Dedicated Video Control Bar + Exact Original Download Icon */}
-            <div className="shrink-0 mx-2.5 sm:mx-5 my-2.5 sm:my-3.5 rounded-2xl bg-[#FFF6FA] border-2 border-[#2D1E2F] px-3 sm:px-4 py-2.5 sm:py-3 space-y-2 shadow-[0_3px_0_#2D1E2F]">
+            {/* Dedicated Video Control Bar */}
+            <div
+              className={`shrink-0 px-3 sm:px-4 py-2.5 sm:py-3 space-y-2 ${
+                isLargeScreen
+                  ? 'm-0 bg-[#1B121E]/95 border-t border-white/10 text-white'
+                  : 'mx-2.5 sm:mx-4 my-2.5 sm:my-3.5 rounded-2xl bg-[#FFF6FA] border-2 border-[#2D1E2F] shadow-[0_3px_0_#2D1E2F]'
+              }`}
+            >
               {/* Interactive Seek Progress Slider */}
               <div className="flex items-center gap-2.5">
                 <input
@@ -227,7 +281,11 @@ export function VideoSurpriseModal({
                   value={currentTime}
                   onChange={(e) => handleSeek(Number(e.target.value))}
                   style={{
-                    background: `linear-gradient(to right, #FF6B8B 0%, #FF6B8B ${progressPct}%, #E6CFD9 ${progressPct}%, #E6CFD9 100%)`,
+                    background: `linear-gradient(to right, #FF6B8B 0%, #FF6B8B ${progressPct}%, ${
+                      isLargeScreen ? 'rgba(255,255,255,0.22)' : '#E6CFD9'
+                    } ${progressPct}%, ${
+                      isLargeScreen ? 'rgba(255,255,255,0.22)' : '#E6CFD9'
+                    } 100%)`,
                   }}
                   className="video-seek-range w-full h-2 rounded-full appearance-none cursor-pointer accent-[#FF6B8B]"
                 />
@@ -259,16 +317,24 @@ export function VideoSurpriseModal({
                     type="button"
                     onClick={toggleMute}
                     aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                    className="w-8 h-8 rounded-xl bg-white hover:bg-[#FFE8F0] text-[#2D1E2F] border-2 border-[#E6CFD9] flex items-center justify-center cursor-pointer"
+                    className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center cursor-pointer ${
+                      isLargeScreen
+                        ? 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                        : 'bg-white hover:bg-[#FFE8F0] text-[#2D1E2F] border-[#E6CFD9]'
+                    }`}
                   >
                     {isMuted ? (
-                      <VolumeX className="w-4 h-4 text-[#D9466A]" />
+                      <VolumeX className="w-4 h-4 text-[#FF6B8B]" />
                     ) : (
                       <Volume2 className="w-4 h-4" />
                     )}
                   </button>
 
-                  <span className="font-mono text-[11px] sm:text-xs font-bold text-[#5C495E] tabular-nums">
+                  <span
+                    className={`font-mono text-[11px] sm:text-xs font-bold tabular-nums ${
+                      isLargeScreen ? 'text-white/85' : 'text-[#5C495E]'
+                    }`}
+                  >
                     {formatDuration(currentTime)} / {formatDuration(duration)}
                   </span>
                 </div>
@@ -282,25 +348,29 @@ export function VideoSurpriseModal({
                     className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] text-xs font-extrabold border-2 border-[#2D1E2F] cursor-pointer shadow-2xs"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download Video</span>
+                    <span>Download</span>
                   </a>
 
                   <button
                     type="button"
-                    onClick={handleFullscreen}
-                    aria-label="Fullscreen video"
-                    className="w-8 h-8 rounded-xl bg-white hover:bg-[#FFE8F0] text-[#2D1E2F] border-2 border-[#E6CFD9] flex items-center justify-center cursor-pointer"
+                    onClick={toggleLargeScreen}
+                    aria-label={
+                      isLargeScreen ? 'Small screen view' : 'Large screen view'
+                    }
+                    className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center cursor-pointer ${
+                      isLargeScreen
+                        ? 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                        : 'bg-white hover:bg-[#FFE8F0] text-[#2D1E2F] border-[#E6CFD9]'
+                    }`}
                   >
-                    <Maximize2 className="w-4 h-4" />
+                    {isLargeScreen ? (
+                      <Minimize2 className="w-4 h-4" />
+                    ) : (
+                      <Maximize2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
-
-              {downloadNote && (
-                <p className="text-[11px] font-bold text-[#176E63] text-center sm:text-left">
-                  {downloadNote}
-                </p>
-              )}
             </div>
           </motion.div>
         </motion.div>
