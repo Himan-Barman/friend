@@ -562,28 +562,6 @@ export function App() {
               <p className="text-xs sm:text-[15px] font-semibold text-[#5C495E] leading-relaxed max-w-xl">
                 {heroSubtext}
               </p>
-
-              <div className="hero-renewal-meta">
-                {isActivated ? (
-                  <>
-                    <span className="renewal-dot" /> {activePlan.name} Active{' '}
-                    <span className="meta-divider" /> Pass {passCode}{' '}
-                    <span className="meta-divider" /> Lifetime ∞
-                  </>
-                ) : stage === 'paused' ? (
-                  <>
-                    <span className="renewal-dot" /> Status: Paused{' '}
-                    <span className="meta-divider" /> Inside Jokes Saved{' '}
-                    <span className="meta-divider" /> 1-Tap Resume
-                  </>
-                ) : (
-                  <>
-                    <span className="renewal-dot" /> 2027 Renewal{' '}
-                    <span className="meta-divider" /> 3 sweet plans{' '}
-                    <span className="meta-divider" /> Paid in treats
-                  </>
-                )}
-              </div>
             </div>
 
             {/* Single Big Real Baddie Photo + Reactive Mochi Stage */}
