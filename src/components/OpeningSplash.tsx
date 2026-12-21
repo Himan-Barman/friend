@@ -33,7 +33,7 @@ export function OpeningSplash({
       () => {
         setStep((prev) => (prev === 'welcome' ? 'card' : prev))
       },
-      prefersReducedMotion ? 700 : 1650
+      prefersReducedMotion ? 900 : 2100
     )
     timersRef.current.push(t)
 
@@ -145,9 +145,9 @@ export function OpeningSplash({
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 280, damping: 18, delay: 0.08 }}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border-2 border-[#2D1E2F] shadow-[0_4px_0_#2D1E2F] text-xs font-extrabold uppercase tracking-wider text-[#D9466A]"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFF3CD] border-2 border-[#2D1E2F] shadow-[0_4px_0_#2D1E2F] text-xs font-extrabold uppercase tracking-wider text-[#9A3412]"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Official VIP Delivery
+              <Sparkles className="w-3.5 h-3.5 text-[#D9466A]" /> 🎉 Happy New Year 2027!
             </motion.div>
 
             <motion.div
@@ -166,10 +166,11 @@ export function OpeningSplash({
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.24, duration: 0.45 }}
-                className="text-4xl sm:text-5xl font-bold font-display text-[#2D1E2F] tracking-tight leading-tight"
+                className="text-[2rem] sm:text-5xl font-bold font-display text-[#2D1E2F] tracking-tight leading-tight"
               >
-                {alreadyActive ? 'Welcome Back, ' : 'Welcome, '}
-                <span className="text-[#FF6B8B]">{friendName}!</span> 💖
+                Happy New Year{' '}
+                <span className="text-[#FF6B8B]">2027</span>,{' '}
+                <span className="text-[#2B9D8F]">{friendName}!</span> 🎆💖
               </motion.h1>
 
               <motion.p
@@ -179,8 +180,8 @@ export function OpeningSplash({
                 className="text-sm sm:text-base font-bold text-[#6E5A6F]"
               >
                 {alreadyActive
-                  ? `From ${senderName} · Your 2027 BestiePass™ is already active!`
-                  : `From ${senderName} · Opening your invitation card...`}
+                  ? `From ${senderName} · Wishing you the sweetest 2027 ahead! ✨`
+                  : `From ${senderName} · Opening your 2027 invitation card... 🎀`}
               </motion.p>
             </div>
           </motion.div>
@@ -217,7 +218,7 @@ export function OpeningSplash({
 
             {/* Top Badge */}
             <div className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE8F0] border border-[#FFC2D4] text-[#D9466A] text-[11px] font-extrabold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> For {friendName} · From {senderName}
+              <Sparkles className="w-3.5 h-3.5" /> New Year 2027 · From {senderName}
             </div>
 
             {/* Popping Sticker Arc + Mochi */}
@@ -258,17 +259,17 @@ export function OpeningSplash({
             <div className="relative z-10 mt-3 space-y-1.5">
               <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2D1E2F] leading-tight">
                 {step === 'popping'
-                  ? 'Party Time!! 🎉💖'
+                  ? 'Happy New Year 2027!! 🎉💖'
                   : alreadyActive
-                    ? 'Your Pass Is Already Active!'
-                    : 'Your BestiePass™ Awaits!'}
+                    ? `Happy New Year 2027, ${friendName}!`
+                    : 'Happy New Year 2027! 🎆'}
               </h2>
               <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F]">
                 {step === 'popping'
-                  ? `Opening your friendship portal, ${friendName}...`
+                  ? `Opening your 2027 friendship portal, ${friendName}...`
                   : alreadyActive
-                    ? 'No need to renew again — tap card to view memories & pass!'
-                    : 'Tap this card to pop the confetti & enter your portal!'}
+                    ? 'Your pass is active — tap card to view memories & surprises!'
+                    : 'Tap this card to pop the confetti & enter your BestiePass™!'}
               </p>
             </div>
 
