@@ -291,47 +291,72 @@ export function ActivatedCertificate({
   }
 
   const lastCardContent = (
-    <div className="w-full min-h-[480px] md:min-h-[380px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-5 sm:p-8 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-4">
+    <div className="w-full min-h-[480px] md:min-h-[380px] flex flex-col justify-between rounded-[1.75rem] sm:rounded-[2.25rem] bg-[#FFFDFB] border-[2.5px] border-[#2D1E2F] p-4 sm:p-7 shadow-[0_6px_0_#2D1E2F] sm:shadow-[0_8px_0_#2D1E2F] space-y-3.5 sm:space-y-4">
       {isReturningMember && (
         <div className="rounded-xl bg-[#E3FAF4] border border-[#4ECDC4] px-3.5 py-2 text-xs font-extrabold text-[#176E63] text-center">
           ✨ Already Activated for 2027 — No need to renew or purchase again!
         </div>
       )}
 
-      {/* Compact Active Pass Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#EDE0E7]">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src={brishtiBaddiePhoto}
-            alt={`${config.friendName} VIP`}
-            className="w-11 h-11 rounded-xl object-cover object-[50%_24%] border-2 border-[#2D1E2F] shrink-0"
-          />
-          <div className="min-w-0">
-            <p className="text-sm sm:text-base font-bold text-[#2D1E2F] truncate">
-              {plan.name} · {plan.priceLabel}
-            </p>
-            <p className="text-[11px] font-mono font-bold text-[#7D687F]">
-              {passCode} • {activationTime}
-            </p>
+      {/* Holographic Official Pass Ticket */}
+      <div
+        className={`relative overflow-hidden rounded-2xl border-2 border-[#2D1E2F] p-3.5 sm:p-5 bg-gradient-to-br ${
+          isMiserMode
+            ? 'from-[#FFF8EA] via-[#FFFFFF] to-[#FFF2F6]'
+            : 'from-[#FFF3F8] via-[#FFFFFF] to-[#EAFCF7]'
+        }`}
+      >
+        <div className="holo-sheen pointer-events-none absolute inset-0 opacity-65" />
+
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2D1E2F] text-[#FFD166] text-[10px] font-extrabold tracking-wider">
+                OFFICIAL BESTIEPASS™
+              </span>
+              <span
+                className={`px-2.5 py-0.5 rounded-full border font-mono font-extrabold text-[10px] tracking-wider ${
+                  isMiserMode
+                    ? 'bg-[#FFF3CD] border-[#EA580C] text-[#9A3412]'
+                    : 'bg-[#D9FBF2] border-[#2B9D8F] text-[#176E63]'
+                }`}
+              >
+                {isMiserMode ? '✓ MISER MODE ($0)' : '✓ ACTIVATED'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={brishtiBaddiePhoto}
+                alt={`${config.friendName} VIP`}
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover object-[50%_24%] border-2 border-[#2D1E2F] shrink-0 shadow-xs"
+              />
+              <div className="min-w-0">
+                <p className="text-base sm:text-xl font-bold font-display text-[#2D1E2F] truncate">
+                  {plan.name} · {plan.priceLabel}
+                </p>
+                <p className="text-xs font-bold text-[#5C495E] truncate">
+                  For {config.friendName} · Issued by {config.senderName}
+                </p>
+                <p className="text-[11px] font-mono font-bold text-[#7D687F]">
+                  {passCode} • {activationTime}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Animated Tier Treat Sticker */}
+          <div className="shrink-0 flex flex-col items-center">
+            <CuteSticker kind={plan.stickerType} size={64} className="sm:!w-[74px] sm:!h-[74px]" />
           </div>
         </div>
-
-        <span
-          className={`px-3 py-1 rounded-xl border-2 font-mono font-extrabold text-xs tracking-wider ${
-            isMiserMode
-              ? 'bg-[#FFF3CD] border-[#EA580C] text-[#9A3412]'
-              : 'bg-[#D9FBF2] border-[#2B9D8F] text-[#176E63]'
-          }`}
-        >
-          {isMiserMode ? '✓ MISER MODE ($0)' : '✓ ACTIVATED'}
-        </span>
       </div>
 
-      {/* Cute Bestie Miser Poem & Quick Upgrade (only when renewed on Free) */}
-      {isMiserMode && (
+      {/* Tier Achievement / Miser Poem Middle Panel */}
+      {isMiserMode ? (
         <div className="rounded-2xl bg-gradient-to-br from-[#FFF7E8] to-[#FFF0F6] border-2 border-[#FDBA74] p-4 flex flex-col sm:flex-row items-center gap-3.5">
           <div className="shrink-0">
-            <CuteSticker kind="rain-cloud" size={56} interactive={false} />
+            <CuteSticker kind="rain-cloud" size={60} />
           </div>
           <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
             <p className="text-xs sm:text-sm font-extrabold text-[#9A3412]">
@@ -360,9 +385,53 @@ export function ActivatedCertificate({
             </div>
           </div>
         </div>
+      ) : (
+        <div className="rounded-2xl bg-[#FFF9FB] border-2 border-[#EFE0E8] p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-3.5">
+          {/* Meaningful Animated VIP Trophy Sticker */}
+          <div className="shrink-0 flex flex-col items-center justify-center rounded-2xl bg-white border border-[#F0DCE6] px-3 py-2">
+            <CuteSticker kind="star-trophy" size={58} />
+            <span className="mt-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-[#9A6800]">
+              VIP Unlocked
+            </span>
+          </div>
+
+          <div className="flex-1 min-w-0 w-full space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <p className="text-xs sm:text-sm font-extrabold text-[#2D1E2F]">
+                Included {plan.name} Keepsake Perks ✨
+              </p>
+              <span className="px-2 py-0.5 rounded-full bg-white border border-[#E6CFD9] text-[10px] font-extrabold text-[#6E5A6F]">
+                {plan.paymentMethod}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {plan.features.map((feature) => (
+                <div
+                  key={feature}
+                  className="flex items-start gap-1.5 rounded-xl bg-white border border-[#F1E2EA] px-2.5 py-1.5 text-[11px] font-bold text-[#3F2D42]"
+                >
+                  <span
+                    className="w-4 h-4 rounded-full text-white flex items-center justify-center shrink-0 mt-0.5"
+                    style={{ backgroundColor: plan.accentColor }}
+                  >
+                    <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                  </span>
+                  <span className="leading-snug">{feature}</span>
+                </div>
+              ))}
+            </div>
+
+            {friendEmail && (
+              <p className="text-[11px] font-bold text-[#7D687F] truncate">
+                Registered Email: <span className="text-[#2D1E2F]">{friendEmail}</span>
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
-      {/* Email Delivery Status Banner */}
+      {/* Email Delivery Status Banner with Animated Flying Letter Sticker */}
       {emailState.status !== 'idle' && (
         <div
           className={`rounded-2xl border-2 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
@@ -373,15 +442,27 @@ export function ActivatedCertificate({
                 : 'bg-[#FFF6E5] border-[#FDBA74] text-[#9A3412]'
           }`}
         >
-          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            {emailState.status === 'sending' ? (
-              <Loader2 className="w-4 h-4 shrink-0 animate-spin mt-0.5 sm:mt-0" />
-            ) : (
-              <Mail className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" />
-            )}
-            <p className="min-w-0 text-xs sm:text-sm font-bold break-words">
-              {emailState.message}
-            </p>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative shrink-0">
+              <CuteSticker kind="love-letter" size={48} />
+              {emailState.status === 'sending' && (
+                <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#A5B4FC] flex items-center justify-center shadow-xs">
+                  <Loader2 className="w-3 h-3 animate-spin text-[#354B8C]" />
+                </span>
+              )}
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider opacity-80">
+                {emailState.status === 'sent'
+                  ? 'Pass Delivered via Email'
+                  : emailState.status === 'sending'
+                    ? 'Sending Pass Confirmation...'
+                    : 'Pass Ready via Email App'}
+              </p>
+              <p className="min-w-0 text-xs sm:text-sm font-bold break-words">
+                {emailState.message}
+              </p>
+            </div>
           </div>
 
           {(emailState.status === 'error' ||
@@ -398,7 +479,7 @@ export function ActivatedCertificate({
               )}
               <a
                 href={mailtoUrl}
-                className="px-3 py-1.5 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42]"
+                className="px-3.5 py-2 rounded-xl bg-[#2D1E2F] text-white text-xs font-extrabold inline-flex items-center gap-1.5 hover:bg-[#3F2C42] shadow-xs"
               >
                 <Mail className="w-3.5 h-3.5" /> Open Draft in Email App
               </a>
@@ -408,13 +489,13 @@ export function ActivatedCertificate({
       )}
 
       {/* Share & Save Actions */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-0.5">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={handleCopyReceipt}
-          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
+          className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#2D1E2F] hover:bg-[#3F2C42] text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 shadow-md"
         >
           {copied ? (
             <>
@@ -432,7 +513,7 @@ export function ActivatedCertificate({
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           onClick={handleDownloadCard}
-          className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#4ECDC4] hover:bg-[#3FC1B8] text-[#172A2B] font-extrabold text-sm border-2 border-[#2D1E2F] btn-tactile-mint cursor-pointer inline-flex items-center justify-center gap-2"
         >
           <Download className="w-4 h-4" /> Download Keepsake Card
         </motion.button>
@@ -441,7 +522,7 @@ export function ActivatedCertificate({
           <button
             type="button"
             onClick={onReplay}
-            className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-[#FFF5F8] text-[#6E5A6F] font-bold text-sm border-2 border-[#E3CFD8] cursor-pointer inline-flex items-center justify-center gap-1.5"
           >
             <RotateCcw className="w-4 h-4" /> Replay / Switch Plan
           </button>
