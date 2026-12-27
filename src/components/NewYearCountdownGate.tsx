@@ -138,7 +138,7 @@ export function NewYearCountdownGate({
           </div>
         )}
 
-        {/* Sync Info & Optional Dev-Only Preview Button */}
+        {/* Clock status and local preview controls */}
         <div className="relative z-10 pt-0.5 flex flex-col items-center gap-2">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8B738E]">
             <Clock className="w-3.5 h-3.5 text-[#FF6B8B] shrink-0" />
@@ -149,15 +149,17 @@ export function NewYearCountdownGate({
             </span>
           </div>
 
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setBouquetOpen(true)}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#2D1E2F] bg-[#FFE8F0] px-4 py-2 text-xs font-extrabold text-[#8B294F] shadow-[0_3px_0_#2D1E2F] hover:bg-[#FFD9EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B23363] cursor-pointer transition-colors"
-          >
-            <Flower2 className="w-4 h-4" aria-hidden="true" />
-            Open your moonlit bouquet
-          </button>
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setBouquetOpen(true)}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#2D1E2F] bg-[#FFE8F0] px-4 py-2 text-xs font-extrabold text-[#8B294F] shadow-[0_3px_0_#2D1E2F] hover:bg-[#FFD9EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B23363] cursor-pointer transition-colors"
+            >
+              <Flower2 className="w-4 h-4" aria-hidden="true" />
+              Open your moonlit bouquet
+            </button>
+          )}
 
           {allowDevBypass && onDevBypass && (
             <button
@@ -171,7 +173,7 @@ export function NewYearCountdownGate({
           )}
         </div>
       </motion.section>
-      {bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} senderName={senderName} onClose={() => setBouquetOpen(false)} />}
+      {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} senderName={senderName} onClose={() => setBouquetOpen(false)} />}
     </div>
   )
 }
