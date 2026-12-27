@@ -23,7 +23,7 @@ function ease(start: number, end: number, time: number) {
 const random = seededRandom(2827)
 const tie = { x: 351, y: 548 }
 const bouquetTilt = -.26
-const moonPosition = { x: 468, y: 112, size: 116 }
+const moonPosition = { x: 468, y: 76, size: 116 }
 const wrapper = new Path2D('M 155,360 Q 197,395 229,362 Q 296,392 381,356 Q 427,382 473,338 Q 456,447 351,548 Q 365,597 403,641 Q 352,666 319,640 Q 320,590 351,548 Q 247,494 155,360 Z')
 const wrapperCreases = new Path2D('M 164,369 Q 249,511 351,548 Q 335,593 332,650 M 466,350 Q 435,471 351,548 Q 376,599 391,647 M 229,362 Q 290,491 351,548 Q 358,609 368,653 M 324,628 Q 356,645 394,628')
 const ribbonLoops = new Path2D('M -9,-5 C -32,-10 -73,-49 -78,-13 C -89,44 -47,20 -8,6 M 8,-4 C 33,-12 69,-51 77,-15 C 91,42 49,19 8,6')

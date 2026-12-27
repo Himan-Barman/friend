@@ -363,7 +363,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
       case 'celebrating':
         return 'BESTIE STATUS SECURED!! 🎉🍫✨'
       default:
-        return 'Tap me! Mochi is waiting on your verdict~ 🍓'
+        return null
     }
   }, [stage, selectedPlan, mascotMood, config.friendName, config.senderName])
 
@@ -671,14 +671,16 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
             {/* Single Big Real Baddie Photo + Reactive Mochi Stage */}
             <div className="flex flex-col items-center justify-center">
               <div className="flex flex-col items-center justify-center w-full max-w-[340px]">
-                <motion.div
-                  key={mascotQuip}
-                  initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  className="mb-2.5 px-3 py-1.5 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-[11px] sm:text-xs font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
-                >
-                  {mascotQuip}
-                </motion.div>
+                {mascotQuip && (
+                  <motion.div
+                    key={mascotQuip}
+                    initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    className="mb-2.5 px-3 py-1.5 rounded-2xl bg-[#FFF6D6] border-2 border-[#2D1E2F] text-[11px] sm:text-xs font-extrabold text-[#2D1E2F] shadow-xs text-center w-full"
+                  >
+                    {mascotQuip}
+                  </motion.div>
+                )}
 
                 <div className="flex items-center justify-center gap-3 sm:gap-4 w-full">
                   {/* Single Big Real Baddie Polaroid Portrait */}

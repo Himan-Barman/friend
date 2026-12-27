@@ -173,7 +173,7 @@ export function NewYearCountdownGate({
           )}
         </div>
       </motion.section>
-      {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} senderName={senderName} onClose={() => setBouquetOpen(false)} />}
+      {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} onClose={() => setBouquetOpen(false)} />}
     </div>
   )
 }

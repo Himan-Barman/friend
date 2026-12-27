@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PartyPopper, Sparkles } from 'lucide-react'
@@ -23,7 +23,6 @@ export function OpeningSplash({
   onComplete,
 }: OpeningSplashProps) {
   const [step, setStep] = useState<OpeningStep>('welcome')
-  const bouquetTitle = useId()
   const timersRef = useRef<number[]>([])
 
   useEffect(() => {
@@ -97,8 +96,7 @@ export function OpeningSplash({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={step === 'welcome' ? 'BestiePass welcome animation' : undefined}
-      aria-labelledby={step !== 'welcome' ? bouquetTitle : undefined}
+      aria-label={step === 'welcome' ? 'BestiePass welcome animation' : 'Moonlit bouquet'}
       initial={{ opacity: 1 }}
       exit={{
         opacity: 0,
@@ -204,15 +202,13 @@ export function OpeningSplash({
           >
             <BouquetCard
               timeRef={bouquetTimeRef}
-              senderName={senderName}
-              titleId={bouquetTitle}
-              footer={
+              primaryAction={
                 <button
                   type="button"
                   autoFocus
                   aria-disabled={step === 'popping'}
                   onClick={handleCardTap}
-                  className="btn-tactile-mint flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#2D1E2F] bg-[#4ECDC4] px-4 py-2.5 font-display text-base font-bold text-[#172A2B]"
+                  className="bouquet-enter flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#2D1E2F] px-4 py-2.5 font-display text-base font-bold"
                 >
                   <PartyPopper size={20} aria-hidden="true" />
                   {step === 'popping' ? 'Opening your BestiePass?' : 'Enter BestiePass'}

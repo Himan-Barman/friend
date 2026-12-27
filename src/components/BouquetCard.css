@@ -14,7 +14,7 @@
 
 .bouquet-card {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: .75rem;
   width: min(37rem, calc(100vw - 2rem), max(16rem, calc((100dvh - 11rem) * .9)));
   max-height: calc(100dvh - 1.75rem);
@@ -27,26 +27,6 @@
   box-shadow: 0 9px 0 #2d1e2f, 0 21px 36px -16px #2d1e2f75;
   color: #2d1e2f;
 }
-
-.bouquet-header { display: flex; align-items: center; gap: .4rem; }
-.bouquet-heading { min-width: 0; margin-right: auto; }
-.bouquet-heading h2 { margin: .22rem 0 0; font-size: clamp(1.15rem, 4vw, 1.5rem); line-height: 1.1; font-weight: 700; }
-.bouquet-sender {
-  display: inline-flex;
-  align-items: center;
-  gap: .3rem;
-  padding: .2rem .58rem;
-  border: 1px solid #ffc2d4;
-  border-radius: 999px;
-  background: #ffe8f0;
-  color: #a42c52;
-  font-size: .625rem;
-  font-weight: 800;
-  line-height: 1.3;
-  letter-spacing: .035em;
-  text-transform: uppercase;
-}
-.bouquet-sender svg { flex: none; }
 
 .bouquet-scene {
   position: relative;
@@ -63,7 +43,7 @@
 
 .bouquet-caption {
   position: absolute;
-  inset: 8.5% .75rem auto;
+  inset: 4% .75rem auto;
   margin: 0;
   font: 500 clamp(.7rem, 2.4vw, .9rem)/1.25 var(--font-mono);
   color: #ffe4ee;
@@ -87,13 +67,27 @@
   cursor: pointer;
 }
 .bouquet-icon:hover { background: #ffe1ed; }
+.bouquet-footer { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; }
+.bouquet-primary { flex: 1; min-width: 0; }
+.bouquet-enter {
+  color: #3c1633;
+  background: linear-gradient(130deg, #fac5da 0%, #f390b4 52%, #e77ba8 100%);
+  box-shadow: 0 5px 0 #ad3876, 0 10px 20px -10px #ad387680;
+  cursor: pointer;
+  transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.bouquet-enter:hover { filter: brightness(1.04); }
+.bouquet-enter:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #ad3876, 0 5px 12px -6px #ad387680;
+}
 .bouquet-icon:focus-visible, .bouquet-footer button:focus-visible { outline: 2px solid #a42c52; outline-offset: 2px; }
 
 @media (max-width: 639px) {
-  .bouquet-dialog { width: 100%; height: 100dvh; }
+  .bouquet-dialog { width: 100%; }
   .bouquet-card {
     width: 100%;
-    height: 100dvh;
+    height: calc(100dvh - 2.5rem);
     max-height: none;
     padding: max(.75rem, env(safe-area-inset-top)) max(.65rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.65rem, env(safe-area-inset-left));
     border-bottom-width: 9px;
@@ -104,5 +98,5 @@
 }
 
 @media (max-height: 480px) and (min-width: 640px) {
-  .bouquet-card { grid-template-rows: auto auto auto; }
+  .bouquet-card { grid-template-rows: auto auto; }
 }

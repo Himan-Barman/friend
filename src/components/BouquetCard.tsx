@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Pause, Play, Sparkles } from 'lucide-react'
 import { CAPTION_START, HEIGHT, REVEAL_END, WIDTH, loadBouquet } from './bouquetScene'
 import './BouquetCard.css'
 
@@ -7,19 +6,16 @@ type Status = 'loading' | 'ready' | 'error'
 
 interface BouquetCardProps {
   timeRef: RefObject<number>
-  senderName: string
-  titleId: string
-  headerAction?: ReactNode
-  footer?: ReactNode
+  closeAction?: ReactNode
+  primaryAction?: ReactNode
 }
 
-export function BouquetCard({ timeRef, senderName, titleId, headerAction, footer }: BouquetCardProps) {
+export function BouquetCard({ timeRef, closeAction, primaryAction }: BouquetCardProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const caption = useRef<HTMLParagraphElement>(null)
   const draw = useRef<CanvasRenderingContext2D>(null)
   const renderScene = useRef<Awaited<ReturnType<typeof loadBouquet>>>(null)
   const [status, setStatus] = useState<Status>('loading')
-  const [paused, setPaused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
@@ -93,7 +89,7 @@ export function BouquetCard({ timeRef, senderName, titleId, headerAction, footer
     function updateVisibility() {
       cancelAnimationFrame(frame)
       previous = undefined
-      if (!paused && !reducedMotion && !document.hidden) frame = requestAnimationFrame(advance)
+      if (!reducedMotion && !document.hidden) frame = requestAnimationFrame(advance)
     }
     fitCanvas()
     const resize = new ResizeObserver(fitCanvas)
@@ -105,22 +101,10 @@ export function BouquetCard({ timeRef, senderName, titleId, headerAction, footer
       resize.disconnect()
       document.removeEventListener('visibilitychange', updateVisibility)
     }
-  }, [status, paused, reducedMotion, timeRef])
+  }, [status, reducedMotion, timeRef])
 
   return (
     <div className="bouquet-card">
-      <header className="bouquet-header">
-        <div className="bouquet-heading">
-          <span className="bouquet-sender"><Sparkles size={13} aria-hidden="true" /> New Year 2027 · From {senderName}</span>
-          <h2 id={titleId}>Moonlit Bouquet</h2>
-        </div>
-        {status === 'ready' && !reducedMotion && (
-          <button type="button" className="bouquet-icon" aria-label={paused ? 'Resume animation' : 'Pause animation'} onClick={() => setPaused(value => !value)}>
-            {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-          </button>
-        )}
-        {headerAction}
-      </header>
       <div className="bouquet-scene">
         <div className="bouquet-artwork">
           <canvas
@@ -130,12 +114,17 @@ export function BouquetCard({ timeRef, senderName, titleId, headerAction, footer
             role="img"
             aria-label="Moonlit cherry blossoms tied with a pink ribbon, with hearts, falling petals, and soft pink lights."
           />
-          <p ref={caption} className="bouquet-caption">These are for you.</p>
+          <p ref={caption} className="bouquet-caption">these are for you bro</p>
           {status === 'loading' && <p className="bouquet-status" role="status">Opening your bouquet…</p>}
           {status === 'error' && <p className="bouquet-status" role="status">The bouquet couldn’t load.</p>}
         </div>
       </div>
-      {footer && <div className="bouquet-footer">{footer}</div>}
+      {(primaryAction || closeAction) && (
+        <div className="bouquet-footer">
+          {primaryAction && <div className="bouquet-primary">{primaryAction}</div>}
+          {closeAction}
+        </div>
+      )}
     </div>
   )
 }
