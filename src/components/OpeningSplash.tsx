@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PartyPopper, Sparkles } from 'lucide-react'
-import { CuteSticker, MochiMascotSticker } from './Stickers'
+import { BouquetCard } from './BouquetCard'
+import { CuteSticker } from './Stickers'
 
 interface OpeningSplashProps {
-  friendName: string
+  bouquetTimeRef: RefObject<number>
   senderName: string
   alreadyActive?: boolean
   onUserInteract?: () => void
@@ -15,13 +16,14 @@ interface OpeningSplashProps {
 type OpeningStep = 'welcome' | 'card' | 'popping'
 
 export function OpeningSplash({
-  friendName,
+  bouquetTimeRef,
   senderName,
   alreadyActive = false,
   onUserInteract,
   onComplete,
 }: OpeningSplashProps) {
   const [step, setStep] = useState<OpeningStep>('welcome')
+  const bouquetTitle = useId()
   const timersRef = useRef<number[]>([])
 
   useEffect(() => {
@@ -80,8 +82,8 @@ export function OpeningSplash({
   }
 
   const handleCardTap = () => {
-    onUserInteract?.()
     if (step !== 'card') return
+    onUserInteract?.()
     setStep('popping')
     firePartyPoppers()
 
@@ -94,14 +96,15 @@ export function OpeningSplash({
   return (
     <motion.div
       role="dialog"
-      aria-label="BestiePass welcome animation"
+      aria-modal="true"
+      aria-label={step === 'welcome' ? 'BestiePass welcome animation' : undefined}
+      aria-labelledby={step !== 'welcome' ? bouquetTitle : undefined}
       initial={{ opacity: 1 }}
       exit={{
         opacity: 0,
-        scale: 1.06,
         transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
       }}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#FFF9F5] select-none overflow-hidden"
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[#FFF9F5] select-none overflow-hidden ${step === 'welcome' ? 'p-4' : 'sm:p-4'}`}
       style={{
         backgroundImage:
           'radial-gradient(circle at 18% 20%, rgba(255, 182, 193, 0.38) 0%, transparent 42%), radial-gradient(circle at 82% 78%, rgba(168, 230, 207, 0.35) 0%, transparent 42%), radial-gradient(rgba(255, 107, 139, 0.14) 1.25px, transparent 1.25px)',
@@ -185,120 +188,38 @@ export function OpeningSplash({
               >
                 {alreadyActive
                   ? `From ${senderName} · Wishing you the sweetest 2027 ahead! ✨`
-                  : `From ${senderName} · Opening your 2027 invitation card... 🎀`}
+                  : `From ${senderName} · Opening your moonlit bouquet... 🎀`}
               </motion.p>
             </div>
           </motion.div>
         )}
 
-        {/* STEP 2 & 3: Interactive Card -> Tap to Party Popper & Enter */}
-        {(step === 'card' || step === 'popping') && (
-          <motion.button
-            key="card-step"
-            type="button"
-            onClick={handleCardTap}
-            initial={{ opacity: 0, scale: 0.82, y: 34, rotate: -3 }}
-            animate={
-              step === 'popping'
-                ? {
-                    opacity: 1,
-                    scale: [1, 1.05, 0.98],
-                    y: [0, -8, 0],
-                    rotate: [0, -2, 2, 0],
-                  }
-                : { opacity: 1, scale: 1, y: 0, rotate: 0 }
-            }
-            transition={
-              step === 'popping'
-                ? { duration: 0.45 }
-                : { type: 'spring', stiffness: 250, damping: 20 }
-            }
-            whileHover={step === 'card' ? { y: -4, scale: 1.015 } : undefined}
-            whileTap={step === 'card' ? { scale: 0.97 } : undefined}
-            className="relative w-full max-w-sm rounded-[2.1rem] bg-white border-[3px] border-[#2D1E2F] p-6 sm:p-7 shadow-[0_10px_0_#2D1E2F] text-center cursor-pointer overflow-hidden"
+        {step !== 'welcome' && (
+          <motion.div
+            key="bouquet-step"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.32 }}
+            className="relative z-10 w-full sm:w-auto"
           >
-            {/* Premium Holographic Sweep */}
-            <div className="pointer-events-none absolute inset-0 holo-sheen opacity-65" />
-
-            {/* Top Badge */}
-            <div className="relative z-10 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFE8F0] border border-[#FFC2D4] text-[#D9466A] text-[11px] font-extrabold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> New Year 2027 · From {senderName}
-            </div>
-
-            {/* Popping Sticker Arc + Mochi */}
-            <div className="relative z-10 flex flex-col items-center justify-center pt-2 pb-1">
-              <div className="flex items-end justify-center gap-3 -mb-3 z-10">
-                <motion.div
-                  initial={{ scale: 0, y: 18, rotate: -16 }}
-                  animate={{ scale: 1, y: 0, rotate: -10 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.14 }}
+            <BouquetCard
+              timeRef={bouquetTimeRef}
+              senderName={senderName}
+              titleId={bouquetTitle}
+              footer={
+                <button
+                  type="button"
+                  autoFocus
+                  aria-disabled={step === 'popping'}
+                  onClick={handleCardTap}
+                  className="btn-tactile-mint flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#2D1E2F] bg-[#4ECDC4] px-4 py-2.5 font-display text-base font-bold text-[#172A2B]"
                 >
-                  <CuteSticker kind="kinder-joy" size={50} interactive={false} />
-                </motion.div>
-                <motion.div
-                  initial={{ scale: 0, y: 22 }}
-                  animate={{ scale: 1, y: -6 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.24 }}
-                >
-                  <CuteSticker kind="real-baddie" size={60} interactive={false} />
-                </motion.div>
-                <motion.div
-                  initial={{ scale: 0, y: 18, rotate: 16 }}
-                  animate={{ scale: 1, y: 0, rotate: 10 }}
-                  transition={{ type: 'spring', stiffness: 320, damping: 16, delay: 0.34 }}
-                >
-                  <CuteSticker kind="chocolate-bar" size={50} interactive={false} />
-                </motion.div>
-              </div>
-
-              <div className="rounded-full bg-gradient-to-b from-[#FFF1F6] to-[#E6FAF5] border-2 border-dashed border-[#E6C5D3] p-2.5">
-                <MochiMascotSticker
-                  mood={step === 'popping' ? 'celebrating' : 'excited'}
-                  size={128}
-                />
-              </div>
-            </div>
-
-            {/* Card Copy */}
-            <div className="relative z-10 mt-3 space-y-1.5">
-              <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#2D1E2F] leading-tight">
-                {step === 'popping'
-                  ? 'Happy New Year 2027!! 🎉💖'
-                  : alreadyActive
-                    ? `Happy New Year 2027, ${friendName}!`
-                    : 'Happy New Year 2027! 🎆'}
-              </h2>
-              <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F]">
-                {step === 'popping'
-                  ? `Opening your 2027 friendship portal, ${friendName}...`
-                  : alreadyActive
-                    ? 'Your pass is active — tap card to view memories & surprises!'
-                    : 'Tap this card to pop the confetti & enter your BestiePass™!'}
-              </p>
-            </div>
-
-            {/* Tactile Tap CTA */}
-            <div className="relative z-10 mt-5">
-              <motion.span
-                animate={
-                  step === 'card'
-                    ? { scale: [1, 1.03, 1] }
-                    : { scale: 1 }
-                }
-                transition={{ duration: 1.5, repeat: Infinity }}
-                className={`w-full py-3.5 px-5 rounded-2xl border-2 border-[#2D1E2F] font-display font-bold text-base inline-flex items-center justify-center gap-2 ${
-                  step === 'popping'
-                    ? 'bg-[#4ECDC4] text-[#172A2B] btn-tactile-mint'
-                    : 'bg-[#FF6B8B] text-white btn-tactile-pink'
-                }`}
-              >
-                <PartyPopper className="w-5 h-5" />
-                {step === 'popping'
-                  ? 'Yay!! Entering Now ✨'
-                  : 'Tap Card to Open! 🎉'}
-              </motion.span>
-            </div>
-          </motion.button>
+                  <PartyPopper size={20} aria-hidden="true" />
+                  {step === 'popping' ? 'Opening your BestiePass?' : 'Enter BestiePass'}
+                </button>
+              }
+            />
+          </motion.div>
         )}
       </AnimatePresence>
     </motion.div>

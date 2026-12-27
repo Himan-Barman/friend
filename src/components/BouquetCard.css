@@ -1,0 +1,108 @@
+.bouquet-dialog {
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: fit-content;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.bouquet-dialog::backdrop { background: #140b19cc; backdrop-filter: blur(8px); }
+
+.bouquet-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .75rem;
+  width: min(37rem, calc(100vw - 2rem), max(16rem, calc((100dvh - 11rem) * .9)));
+  max-height: calc(100dvh - 1.75rem);
+  padding: .9rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 3px solid #2d1e2f;
+  border-radius: 2.1rem;
+  background: linear-gradient(145deg, #fff 50%, #fff5f9 76%, #e8faf5);
+  box-shadow: 0 9px 0 #2d1e2f, 0 21px 36px -16px #2d1e2f75;
+  color: #2d1e2f;
+}
+
+.bouquet-header { display: flex; align-items: center; gap: .4rem; }
+.bouquet-heading { min-width: 0; margin-right: auto; }
+.bouquet-heading h2 { margin: .22rem 0 0; font-size: clamp(1.15rem, 4vw, 1.5rem); line-height: 1.1; font-weight: 700; }
+.bouquet-sender {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .2rem .58rem;
+  border: 1px solid #ffc2d4;
+  border-radius: 999px;
+  background: #ffe8f0;
+  color: #a42c52;
+  font-size: .625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.bouquet-sender svg { flex: none; }
+
+.bouquet-scene {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 640 / 710;
+  border: 2px solid #2d1e2f;
+  border-radius: 1.35rem;
+  overflow: hidden;
+  background: #050307;
+}
+.bouquet-artwork { position: absolute; inset: 0; }
+.bouquet-artwork canvas { display: block; width: 100%; height: 100%; }
+
+.bouquet-caption {
+  position: absolute;
+  inset: 8.5% .75rem auto;
+  margin: 0;
+  font: 500 clamp(.7rem, 2.4vw, .9rem)/1.25 var(--font-mono);
+  color: #ffe4ee;
+  letter-spacing: .09em;
+  text-align: center;
+  text-shadow: 0 0 15px #ffabc1;
+  opacity: 0;
+}
+
+.bouquet-status { position: absolute; top: 43%; inset-inline: 1rem; color: #fff0f6; text-align: center; }
+.bouquet-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1.5px solid #2d1e2f;
+  border-radius: 50%;
+  background: #fff2f7;
+  color: #2d1e2f;
+  cursor: pointer;
+}
+.bouquet-icon:hover { background: #ffe1ed; }
+.bouquet-icon:focus-visible, .bouquet-footer button:focus-visible { outline: 2px solid #a42c52; outline-offset: 2px; }
+
+@media (max-width: 639px) {
+  .bouquet-dialog { width: 100%; height: 100dvh; }
+  .bouquet-card {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    padding: max(.75rem, env(safe-area-inset-top)) max(.65rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.65rem, env(safe-area-inset-left));
+    border-bottom-width: 9px;
+    border-radius: 1.55rem;
+    box-shadow: none;
+  }
+  .bouquet-scene { aspect-ratio: auto; }
+}
+
+@media (max-height: 480px) and (min-width: 640px) {
+  .bouquet-card { grid-template-rows: auto auto auto; }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLenis } from 'lenis/react'
 import { ArrowLeft, Camera, Sparkles, Volume2, VolumeX } from 'lucide-react'
@@ -137,6 +137,7 @@ export function App() {
     Math.max(0, UNLOCK_TARGET_MS - Date.now())
   )
   const clockAnchorRef = useRef<{ baseMs: number; perfMs: number } | null>(null)
+  const bouquetTimeRef = useRef(0)
 
   useEffect(() => {
     clockAnchorRef.current = {
@@ -196,6 +197,7 @@ export function App() {
       <NewYearCountdownGate
         friendName={config.friendName}
         senderName={config.senderName}
+        bouquetTimeRef={bouquetTimeRef}
         remainingMs={remainingMs}
         serverSynced={serverSynced}
         verifyingTime={verifyingTime}
@@ -209,10 +211,10 @@ export function App() {
     )
   }
 
-  return <PortalContent config={config} />
+  return <PortalContent config={config} bouquetTimeRef={bouquetTimeRef} />
 }
 
-function PortalContent({ config }: { config: PersonalizationConfig }) {
+function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConfig; bouquetTimeRef: RefObject<number> }) {
   const [initialSub] = useState<SavedSubscription | null>(getSavedSubscription)
   const [friendEmail, setFriendEmail] = useState(
     () => initialSub?.friendEmail ?? ''
@@ -508,8 +510,8 @@ function PortalContent({ config }: { config: PersonalizationConfig }) {
       <AnimatePresence>
         {showOpening && (
           <OpeningSplash
-            friendName={config.friendName}
             senderName={config.senderName}
+            bouquetTimeRef={bouquetTimeRef}
             alreadyActive={stage === 'member'}
             onUserInteract={startMusicFromLoopPoint}
             onComplete={handleCloseOpening}
