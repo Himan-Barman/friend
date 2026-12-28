@@ -1,0 +1,49 @@
+/* On phones, 100vh can include the space occupied by the browser bars. */
+body:has(.new-year-gate) { min-height: 100dvh; }
+
+.new-year-mochi { width: 100px !important; height: 100px !important; }
+.new-year-letter { width: 34px !important; height: 34px !important; }
+.new-year-letter svg { width: 100%; height: 100%; }
+.new-year-previews { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+
+@media (max-width: 639px), (max-height: 600px) {
+  .new-year-gate {
+    padding: max(.65rem, env(safe-area-inset-top)) max(.65rem, env(safe-area-inset-right)) max(1.2rem, calc(env(safe-area-inset-bottom) + .6rem)) max(.65rem, env(safe-area-inset-left));
+  }
+
+  .new-year-card { padding: clamp(.75rem, 2.6dvh, 1.25rem); gap: clamp(.55rem, 2dvh, .95rem); }
+  .new-year-mascot { padding-top: 0; }
+  .new-year-emblem { padding: clamp(.3rem, 1.3dvh, .6rem); }
+  .new-year-mochi { width: clamp(46px, 12dvh, 84px) !important; height: clamp(46px, 12dvh, 84px) !important; }
+  .new-year-letter { width: clamp(19px, 4dvh, 28px) !important; height: clamp(19px, 4dvh, 28px) !important; }
+  .new-year-message h1 { font-size: clamp(1.15rem, 5vw, 1.65rem); line-height: 1.15; text-wrap: balance; }
+  .new-year-message p { font-size: .75rem; line-height: 1.4; }
+  .new-year-timer { padding: clamp(.5rem, 1.7dvh, .75rem) .5rem; }
+  .new-year-unit { padding: clamp(.32rem, 1.15dvh, .65rem) .2rem; }
+  .new-year-unit > span:first-child { font-size: clamp(1.1rem, 4.8vw, 1.45rem); }
+  .new-year-status { padding-top: 0; }
+  .new-year-previews { flex-direction: row; align-items: stretch; justify-content: center; }
+  .new-year-previews button { min-height: 44px; padding: .35rem .65rem; font-size: .675rem; line-height: 1.2; }
+}
+
+@media (max-width: 579px) and (max-height: 480px) {
+  .new-year-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: .65rem;
+    gap: .5rem;
+  }
+  .new-year-badges, .new-year-timer, .new-year-status { grid-column: 1 / -1; }
+  .new-year-message { padding-inline: 0; }
+  .new-year-message h1 { font-size: clamp(1.1rem, 4vw, 1.3rem); }
+  .new-year-emblem { padding: .25rem; }
+}
+
+@media (orientation: landscape) and (min-width: 580px) and (max-height: 440px) {
+  .new-year-card { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .new-year-badges { grid-column: 1 / -1; }
+  .new-year-mascot { grid-column: 1; grid-row: 2; }
+  .new-year-message { grid-column: 1; grid-row: 3; }
+  .new-year-timer { grid-column: 2; grid-row: 2; }
+  .new-year-status { grid-column: 2; grid-row: 3; }
+}
