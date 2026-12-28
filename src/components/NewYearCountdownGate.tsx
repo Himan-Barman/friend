@@ -1,6 +1,6 @@
 import { Fragment, useState, type RefObject } from 'react'
 import { motion } from 'framer-motion'
-import { Clock, Eye, Flower2, Lock, Sparkles } from 'lucide-react'
+import { ArrowRight, Clock, Eye, Flower2, Lock, Sparkles } from 'lucide-react'
 import { getCountdownParts } from '../services/newYearClock'
 import { CuteSticker, MochiMascotSticker } from './Stickers'
 import { BouquetDialog } from './BouquetDialog'
@@ -17,8 +17,7 @@ interface NewYearCountdownGateProps {
   remainingMs: number
   serverSynced: boolean
   verifyingTime?: boolean
-  allowDevBypass?: boolean
-  onDevBypass?: () => void
+  onEnter: () => void
 }
 
 export function NewYearCountdownGate({
@@ -28,8 +27,7 @@ export function NewYearCountdownGate({
   remainingMs,
   serverSynced,
   verifyingTime = false,
-  allowDevBypass = false,
-  onDevBypass,
+  onEnter,
 }: NewYearCountdownGateProps) {
   const [bouquetOpen, setBouquetOpen] = useState(false)
   const { days, hours, minutes, seconds } = getCountdownParts(remainingMs)
@@ -88,14 +86,16 @@ export function NewYearCountdownGate({
           <h1 className="text-[22px] sm:text-4xl font-bold font-display text-[#2D1E2F] leading-snug tracking-tight">
             {verifyingTime
               ? 'Checking New Year Clock... ✨'
-              : `Hold On, ${friendName}! Unlocks at Midnight ✨`}
+              : import.meta.env.PROD
+                ? `Happy New Year, ${friendName}! ✨`
+                : `Hold On, ${friendName}! Unlocks at Midnight ✨`}
           </h1>
           <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F] max-w-md mx-auto leading-relaxed">
-            Your BestiePass™ 2027 surprise is sealed until{' '}
+            {import.meta.env.PROD ? 'Counting down to ' : 'Your BestiePass™ 2027 surprise is sealed until '}
             <span className="text-[#2D1E2F] font-extrabold">
               Jan 1, 2027 at 00:00
             </span>
-            . Come back when the countdown hits zero! 💖
+            {import.meta.env.PROD ? '. You can enter anytime. 💖' : '. Come back when the countdown hits zero! 💖'}
           </p>
         </div>
 
@@ -162,20 +162,28 @@ export function NewYearCountdownGate({
                 Open your moonlit bouquet
               </button>
 
-              {allowDevBypass && onDevBypass && (
-                <button
-                  type="button"
-                  onClick={onDevBypass}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F2FF] hover:bg-[#EAE1FF] text-[#5B4794] border border-[#D7CCFF] text-[11px] font-extrabold cursor-pointer transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Preview Website (Local Dev Only)
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={onEnter}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F2FF] hover:bg-[#EAE1FF] text-[#5B4794] border border-[#D7CCFF] text-[11px] font-extrabold cursor-pointer transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Preview Website (Local Dev Only)
+              </button>
             </div>
           )}
         </div>
       </motion.section>
+      {import.meta.env.PROD && (
+        <button
+          type="button"
+          onClick={onEnter}
+          className="btn-tactile-pink mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#2D1E2F] bg-[#FFE8F0] px-5 py-2 text-sm font-extrabold text-[#8B294F] hover:bg-[#FFD9EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B23363] cursor-pointer"
+        >
+          Enter BestiePass
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </button>
+      )}
       {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} onClose={() => setBouquetOpen(false)} />}
     </div>
   )
