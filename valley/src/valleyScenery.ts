@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { DEFAULT_PERSONALIZATION } from './data/plans'
 import { BUILDINGS } from './valleyMap'
 import { createBathymetry } from './valleyAquaticMap'
 import { buildCliffs } from './valleyCliffs'
@@ -12,11 +13,12 @@ import { buildRoad } from './valleyRoad'
 import { buildTraffic } from './valleyTraffic'
 import { buildLake, WATER_PROFILES, type WaterQuality } from './valleyWater'
 import { buildPassWall } from './valleyPassWall'
+import { buildStoryWall } from './valleyStoryWalls'
 import { createVoxelMaterials } from './voxelMaterials'
 
 export type { Obstacle } from './valleyEstate'
 
-export function buildValley(scene: THREE.Scene) {
+export function buildValley(scene: THREE.Scene, names: { friendName: string; senderName: string } = DEFAULT_PERSONALIZATION) {
   const obstacles: Obstacle[] = []
   const { materials, time: waterTime, weather } = createVoxelMaterials()
   const basin = createBathymetry()
@@ -28,6 +30,7 @@ export function buildValley(scene: THREE.Scene) {
   const estate = buildEstate(scene, materials, obstacles, cliffs.treeLedges, waterTime, weather)
   const rooms = BUILDINGS.map((room) => createRoom(scene, room, materials, obstacles, estate.lantern))
   const passFrames = buildPassWall(scene, materials)
+  const storyFrames = { letter: buildStoryWall(scene, materials, 'letter', names), terms: buildStoryWall(scene, materials, 'terms', names) }
   const road = buildRoad(scene, materials, weather, obstacles)
   const traffic = buildTraffic(scene)
   const estateDetails = estate.finish()
@@ -48,5 +51,5 @@ export function buildValley(scene: THREE.Scene) {
     updateFish(elapsed: number, eye: THREE.Vector3) { return fish.update(elapsed, profile.fish, eye) },
     dispose() { lake.dispose(); fish.dispose() },
   }
-  return { obstacles, rooms, passFrames, aquatic, road, traffic, surfaceWeather: weather, ...estateDetails }
+  return { obstacles, rooms, passFrames, storyFrames, aquatic, road, traffic, surfaceWeather: weather, ...estateDetails }
 }

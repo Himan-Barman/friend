@@ -1,11 +1,10 @@
 import * as THREE from 'three'
 import { SUBSCRIPTION_PLANS } from './data/plans'
 import type { PlanId, SubscriptionPlan } from './types/friendship'
-import { FRIENDSHIP_HALL, HOME, roomElevation, type GroundPoint } from './valleyMap'
+import { FRIENDSHIP_HALL, FRIENDSHIP_WALL_CENTER, HOME, roomElevation, type GroundPoint } from './valleyMap'
 import type { VoxelMaterials } from './voxelMaterials'
 import { Blocks, makeSignBoard } from './voxelModels'
 
-const WALL_Z = HOME.z - HOME.depth / 2
 const FRAME_WIDTH = 2.18
 const FRAME_HEIGHT = 2.82
 const FRAME_SPACING = 2.58
@@ -16,7 +15,7 @@ const THEMES = {
 } satisfies Record<PlanId, { background: string; light: string; crest: string[] }>
 
 export function atFriendshipWall({ x, z }: GroundPoint) {
-  return Math.abs(x - FRIENDSHIP_HALL.x) <= 4.35 && z > WALL_Z && z <= FRIENDSHIP_HALL.z + 1.45
+  return Math.abs(x - FRIENDSHIP_WALL_CENTER.x) <= 4.35 && z > FRIENDSHIP_WALL_CENTER.z && z <= FRIENDSHIP_HALL.z + 1.45
 }
 
 function planTexture(plan: SubscriptionPlan, shortcut: number) {
@@ -92,7 +91,7 @@ function planTexture(plan: SubscriptionPlan, shortcut: number) {
 export function buildPassWall(scene: THREE.Scene, materials: VoxelMaterials) {
   const group = new THREE.Group()
   group.name = 'Friendship Hall plan wall'
-  group.position.set(FRIENDSHIP_HALL.x, roomElevation(HOME), WALL_Z + .26)
+  group.position.set(FRIENDSHIP_WALL_CENTER.x, roomElevation(HOME), FRIENDSHIP_WALL_CENTER.z + .26)
   const molding = new Blocks('wood')
   const inlay = new Blocks()
   const metal = new THREE.MeshStandardMaterial({ roughness: .38, metalness: .32, emissive: '#63452c', emissiveIntensity: .22 })

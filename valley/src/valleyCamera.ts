@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BUILDINGS, groundHeight, roomCeilingHeight, roomElevation, ROOM_ENTRY_BUFFER, SCENIC_VIEWS, type RoomId, type ScenicView } from './valleyMap'
+import { BUILDINGS, FRIENDSHIP_WALL_CENTER, groundHeight, roomCeilingHeight, roomElevation, ROOM_ENTRY_BUFFER, SCENIC_VIEWS, STORY_WALLS, type RoomId, type ScenicView, type StoryRoom } from './valleyMap'
 import type { Obstacle } from './valleyEstate'
 
 const START_PITCH = -.29
@@ -89,6 +89,11 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
     return length
   }
 
+  function easeHeading(x: number, z: number, blend: number) {
+    const offset = Math.atan2(-x, -z) - targetYaw
+    targetYaw += Math.atan2(Math.sin(offset), Math.cos(offset)) * blend
+  }
+
   return {
     get yaw() { return yaw },
     get pitch() { return visualPitch },
@@ -102,6 +107,9 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
       targetYaw -= horizontal
       targetPitch = THREE.MathUtils.clamp(targetPitch - vertical, -MAX_PITCH, MAX_PITCH)
     },
+    followHeading(x: number, z: number, elapsed: number) {
+      easeHeading(x, z, 1 - Math.exp(-elapsed * 3.4))
+    },
     zoomBy(amount: number) { zoom = THREE.MathUtils.clamp(zoom + amount, 8, 26) },
     toggleView() {
       mode = CAMERA_MODES[(CAMERA_MODES.indexOf(mode) + 1) % CAMERA_MODES.length]
@@ -113,18 +121,18 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
       targetPitch = START_PITCH
       zoom = DEFAULT_ZOOM
     },
-    update(position: THREE.Vector3, indoors: RoomId | null, elapsed: number, viewingPassWall = false) {
+    update(position: THREE.Vector3, indoors: RoomId | null, elapsed: number, gallery: 'pass' | StoryRoom | null = null, focusGallery = false) {
       const lookEase = started ? 1 - Math.exp(-elapsed * 20) : 1
       let lens = scenic ? (camera.aspect < 1 ? scenic.fov + 13 : scenic.fov) : camera.aspect < .82 ? 58 : 52
-      const frameWall = viewingPassWall && mode === 'third person' && camera.aspect < .82
-      wallFraming += (Number(frameWall) - wallFraming) * lookEase
+      const frameWall = gallery && mode === 'third person' && camera.aspect < .82
+      const halfAngle = gallery === 'pass' ? 18 : 33.5
+      const galleryLens = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(halfAngle)) / camera.aspect)
+      const extraLens = frameWall ? Math.max(0, THREE.MathUtils.radToDeg(galleryLens) - lens) : 0
+      wallFraming += (extraLens - wallFraming) * lookEase
       if (scenic?.id === 'portraits') {
         const minHorizontalFov = THREE.MathUtils.degToRad(33)
         lens = Math.max(lens, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(minHorizontalFov / 2) / camera.aspect)))
-      } else if (!scenic && wallFraming > .001) {
-        const hallFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(18)) / camera.aspect))
-        lens += Math.max(0, hallFov - lens) * wallFraming
-      }
+      } else if (!scenic) lens += wallFraming
       if (lens !== camera.fov) {
         camera.fov = lens
         camera.updateProjectionMatrix()
@@ -139,6 +147,14 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
         camera.quaternion.slerp(rotation, blend)
         started = true
         return
+      }
+      if (focusGallery && gallery && mode === 'third person') {
+        const room = gallery === 'pass' ? null : STORY_WALLS[gallery]
+        const x = room ? room.x : FRIENDSHIP_WALL_CENTER.x
+        const z = room ? room.z - room.depth / 2 : FRIENDSHIP_WALL_CENTER.z
+        const blend = 1 - Math.exp(-elapsed * 5)
+        easeHeading(x - position.x, z - position.z, blend)
+        targetPitch = THREE.MathUtils.lerp(targetPitch, START_PITCH, blend)
       }
       yaw += (targetYaw - yaw) * lookEase
       pitch += (targetPitch - pitch) * lookEase

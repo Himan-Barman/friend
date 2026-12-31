@@ -112,10 +112,11 @@ export function createRoom(scene: THREE.Scene, room: RoomSite, materials: VoxelM
     solid.add(x, 1.095, altarZ, .14, .05, .73, '#ab5672', -.10, 'plain')
   }
   if (id === 'letter' || id === 'home') {
-    solid.add(x - 2.65, .81, z - fz + .76, 1.83, 1.58, .81, '#9a777b')
-    solid.add(x - 2.65, .56, z - fz + 1.18, 1.14, .79, .08, '#56394a')
-    solid.add(x - 2.65, 1.65, z - fz + .85, 2.03, .21, 1.01, '#bb978f')
-    glow.add(x - 2.65, .51, z - fz + 1.24, .55, .19, .083, '#f9a06e')
+    const hearth = x - (id === 'letter' ? 4.15 : 2.65)
+    solid.add(hearth, .81, z - fz + .76, 1.83, 1.58, .81, '#9a777b')
+    solid.add(hearth, .56, z - fz + 1.18, 1.14, .79, .08, '#56394a')
+    solid.add(hearth, 1.65, z - fz + .85, 2.03, .21, 1.01, '#bb978f')
+    glow.add(hearth, .51, z - fz + 1.24, .55, .19, .083, '#f9a06e')
     solid.add(x + .91, 1.02, altarZ + .1, .69, .06, .47, '#edd2bc', .17)
     solid.add(x + .91, 1.06, altarZ + .1, .11, .03, .105, '#ae5068', .17)
   }
@@ -123,20 +124,40 @@ export function createRoom(scene: THREE.Scene, room: RoomSite, materials: VoxelM
   if (id === 'terms') {
     const books = ['#b6768b', '#98a38c', '#d6aa87', '#9b82ae']
     for (const side of [-1, 1]) {
-      const shelf = x + side * 3.45
-      const back = z - fz + .51
-      solid.add(shelf, 1.42, back, 2.2, 2.8, .79, '#7e5b5c')
+      const shelf = x + side * (fx - .49)
+      const center = z - 1.6
+      const face = shelf - side * .39
+      solid.add(shelf, 1.42, center, .63, 2.8, 2.2, '#7e5b5c')
+      obstacles.push({ x: face, z: center, width: .72, depth: 2.2 })
       for (const level of [.64, 1.36, 2.08]) {
-        solid.add(shelf, level, back + .51, 2.10, .106, .74, '#b78975')
+        solid.add(face, level, center, .72, .106, 2.10, '#b78975')
         for (let book = 0; book < 7; book += 1) {
           const h = .26 + (book % 4) * .088
-          solid.add(shelf - .85 + book * .27, level + h / 2, back + .54, .20, h, .34, books[(book + side + 1) % books.length])
+          solid.add(face, level + h / 2, center - .85 + book * .27, .34, h, .20, books[(book + side + 1) % books.length])
         }
       }
     }
   }
 
   const memory = id === 'memory' ? buildMemoryInterior(scene, room, base, materials, obstacles, covering) : null
+  let lighting = memory?.lighting
+  if (!lighting) {
+    const lightX = x + (id === 'home' ? 5.1 : id === 'terms' ? 4.7 : id === 'letter' ? 4.2 : 0)
+    const lightZ = id === 'home' ? z - 2.25 : z + .18
+    const lightY = id === 'home' ? 4.05 : 3.30
+    const chainHeight = ceiling - lightY - .18
+    solid.add(lightX, lightY + .18 + chainHeight / 2, lightZ, .075, chainHeight, .075, '#634337', 0, 'plain')
+    solid.add(lightX, lightY + .18, lightZ, .58, .12, .58, trim)
+    glow.add(lightX, lightY, lightZ, .38, .27, .38, '#ffc584')
+    lighting = new THREE.PointLight('#ffcf9c', id === 'home' ? 17.5 : 10.5, id === 'home' ? 11 : 8, 2)
+    lighting.position.set(lightX, base + lightY - .18, lightZ)
+    lighting.visible = false
+    scene.add(lighting)
+  }
+  lighting.shadow.mapSize.setScalar(256)
+  lighting.shadow.camera.near = .16
+  lighting.shadow.bias = -.001
+  lighting.shadow.normalBias = .025
 
   solid.build(scene, materials).position.y = base
   const light = new THREE.MeshBasicMaterial({ toneMapped: false })
@@ -151,5 +172,5 @@ export function createRoom(scene: THREE.Scene, room: RoomSite, materials: VoxelM
   const sign = makeSignBoard(room.title, room.glow, id === 'home' ? 5.53 : 4.55)
   sign.position.set(x, id === 'home' ? 3.26 : height * .86, frontZ + (id === 'home' ? 4.23 : .322))
   frontGroup.add(sign)
-  return { room, roof: roofGroup, front: frontGroup, leaves, lighting: memory?.lighting }
+  return { room, roof: roofGroup, front: frontGroup, leaves, lighting }
 }

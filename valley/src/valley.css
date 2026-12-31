@@ -42,6 +42,7 @@
 .quest-panel > p:not(.eyebrow) { margin-top: 6px; color: #e4d2e5; font-size: 13px; line-height: 1.48; overflow-wrap: anywhere; }
 .quest-action { display: inline-flex; align-items: center; gap: 7px; margin-top: 9px; border: none; padding: 3px 0; background: none; color: #ffbfdc; font-size: 13px; font-weight: 700; text-align: left; }
 .quest-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tour-continue { min-height: 44px; margin-top: 8px; }
 
 .minimap-button { position: absolute; top: clamp(14px, 2.5vw, 29px); right: clamp(12px, 2.25vw, 37px); width: 144px; padding: 8px; text-align: left; border: 1px solid #94768d; border-radius: 3px; background: #302638ee; box-shadow: 0 5px 17px #34244175; }
 .minimap-button:hover { border-color: #f2b7d7; background: #412c47; }
@@ -70,7 +71,7 @@
 .world-desktop-controls { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; width: max-content; display: flex; gap: 13px; align-items: center; padding: 7px 9px; border: 1px solid #9b7c987a; border-radius: 4px; background: #2b2038d9; color: #f0dcea; box-shadow: 0 4px 14px #322a4170; font-size: 11px; font-weight: 650; pointer-events: none; }
 .world-desktop-controls > span { display: flex; align-items: center; gap: 4px; }
 kbd { display: inline-grid; min-width: 19px; min-height: 19px; place-items: center; color: #f6d9ed; padding-inline: 3px; background: #412e4c; border: 1px solid #a17b9c; border-radius: 2px; font: 700 11px/1 var(--mono); }
-.interaction-panel { position: absolute; left: 50%; bottom: 64px; translate: -50% 0; display: grid; justify-items: center; width: max-content; max-width: calc(100% - 26px); }
+.interaction-panel { position: absolute; left: 50%; bottom: 64px; translate: -50% 0; display: grid; justify-items: center; gap: 6px; width: max-content; max-width: calc(100% - 26px); }
 .interaction-panel .button { padding-inline: 13px; min-height: 44px; box-shadow: inset 0 -4px #c270a0, 0 5px 18px #39223d91; }
 .interaction-panel kbd { color: #fef1f7; background: #784367; border-color: #965b81; }
 .interaction-panel--ride { z-index: 2; touch-action: manipulation; }

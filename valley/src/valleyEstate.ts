@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { acrossBridge, BRIDGES, bridgeHeight, bridgePosition, BUILDINGS, FOUNTAIN, GATE, groundHeight, HEART, LAKE_OUTLINE, nearestTrail, OBSERVATORY, onHeartIsland, onLake, PERGOLA, terrainHeight, TRAILS } from './valleyMap'
+import { acrossBridge, BRIDGES, bridgeHeight, BUILDINGS, CONSERVATORY, FOUNTAIN, GATE, groundHeight, HEART, LAKE_OUTLINE, MANSION_STAIR, nearestTrail, nearTravelSurface, OBSERVATORY, onHeartIsland, onLake, PERGOLA, terrainHeight, TRAILS } from './valleyMap'
 import { makeDeck } from './valleyDeck'
 import { roadDistance, TRAFFIC_ROAD } from './valleyRoadLoop'
 import { buildTrees } from './valleyTrees'
@@ -16,6 +16,7 @@ const STONE = ['#95858b', '#a39290', '#ae9d91', '#d0b7a1', '#817681']
 const ROSES = ['#b84d66', '#d66583', '#ed8aa3', '#ffc4c0', '#e9a77d', '#f9d6ae']
 const WOOD = ['#785244', '#8c6250', '#a47858', '#674837']
 const MEMORY_HOUSE = BUILDINGS.find(({ id }) => id === 'memory')!
+const STRUCTURES = [...BUILDINGS, CONSERVATORY, { x: MANSION_STAIR.x, z: MANSION_STAIR.front + MANSION_STAIR.depth / 2, width: MANSION_STAIR.width, depth: MANSION_STAIR.depth }]
 
 export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obstacles: Obstacle[], treeLedges: { x: number; y: number; z: number; size: number }[], time: { value: number }, weather: SurfaceWeather) {
   const trees = buildTrees(scene, materials, time, weather)
@@ -42,7 +43,35 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
     bulbs.push(new THREE.Vector3(x, y, z))
   }
 
-  function lantern(x: number, z: number, height = 1.48, base = groundHeight(x, z)) {
+  function findFixture(x: number, z: number, width: number, depth: number, yaw = 0, maxShift = 4) {
+    const sin = Math.sin(yaw), cos = Math.cos(yaw)
+    const columns = Math.ceil(width / .36), rows = Math.ceil(depth / .36)
+    const halfWidth = (Math.abs(cos) * width + Math.abs(sin) * depth) / 2
+    const halfDepth = (Math.abs(sin) * width + Math.abs(cos) * depth) / 2
+    const island = onHeartIsland(x, z)
+    function fits(cx: number, cz: number) {
+      if (STRUCTURES.some((site) => Math.abs(site.x - cx) <= site.width / 2 + halfWidth + .20 && Math.abs(site.z - cz) <= site.depth / 2 + halfDepth + .20)) return false
+      if (obstacles.some((site) => Math.abs(site.x - cx) <= site.width / 2 + halfWidth + .16 && Math.abs(site.z - cz) <= site.depth / 2 + halfDepth + .16)) return false
+      for (let col = 0; col <= columns; col += 1) for (let row = 0; row <= rows; row += 1) {
+        const dx = (col / columns - .5) * width, dz = (row / rows - .5) * depth
+        const px = cx + cos * dx + sin * dz, pz = cz - sin * dx + cos * dz
+        if (nearTravelSurface(px, pz, .31) || onLake(px, pz) || onHeartIsland(px, pz) !== island) return false
+      }
+      return true
+    }
+    if (fits(x, z)) return { x, z, width: halfWidth * 2, depth: halfDepth * 2 }
+    for (let reach = .45; reach <= maxShift; reach += .45) {
+      const steps = Math.ceil(2 * Math.PI * reach / .44)
+      for (let step = 0; step < steps; step += 1) {
+        const angle = step * 2 * Math.PI / steps
+        const cx = x + Math.cos(angle) * reach, cz = z + Math.sin(angle) * reach
+        if (fits(cx, cz)) return { x: cx, z: cz, width: halfWidth * 2, depth: halfDepth * 2 }
+      }
+    }
+    return null
+  }
+
+  function mountedLantern(x: number, z: number, height: number, base: number) {
     const post = .35 + height * .08
     stone.add(x, base + .1, z, post * 2, .2, post * 2, '#b6a193')
     stone.add(x, base + height * .44, z, post, height * .86, post, '#ab9385')
@@ -50,12 +79,24 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
     light(x, base + height + .24, z, .49)
   }
 
+  function lantern(x: number, z: number, height = 1.48, maxShift = 4.5) {
+    const base = 2 * (.35 + height * .08)
+    const site = findFixture(x, z, base, base, 0, maxShift)
+    if (!site) return
+    mountedLantern(site.x, site.z, height, groundHeight(site.x, site.z))
+    obstacles.push(site)
+  }
+
   function trailSign(text: string, x: number, z: number, yaw: number) {
+    const site = findFixture(x, z, 3.4, .22, yaw)
+    if (!site) return
+    x = site.x; z = site.z
     const y = terrainHeight(x, z)
     const board = makeSignBoard(text, '#efc9a8', 3.4)
     board.position.set(x, y + 1.62, z)
     board.rotation.y = yaw
     wood.add(x, y + .65, z, .19, 1.30, .19, '#6d4a3f')
+    obstacles.push({ x, z, width: .20, depth: .20 })
     scene.add(board)
   }
 
@@ -79,12 +120,16 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
       const r = Math.sqrt((i + .5) / count) * radius
       const px = x + Math.cos(angle) * r
       const pz = z + Math.sin(angle) * r * .72
-      if (onLake(px, pz) || nearestTrail(px, pz, .16)) continue
+      if (onLake(px, pz) || nearTravelSurface(px, pz, .40)) continue
       flower(px, terrainHeight(px, pz) + .025, pz, .23 + random() * (rose ? .34 : .21), pick(rose ? ROSES : PINK), rose)
     }
   }
 
-  function bench(x: number, z: number, azimuth = 0, y = groundHeight(x, z)) {
+  function bench(x: number, z: number, azimuth = 0) {
+    const site = findFixture(x, z, 1.9, .91, azimuth)
+    if (!site) return
+    x = site.x; z = site.z
+    const y = groundHeight(x, z)
     const place = (dx: number, py: number, dz: number, w: number, h: number, d: number, color: string) => wood.add(x + Math.cos(azimuth) * dx + Math.sin(azimuth) * dz, y + py, z - Math.sin(azimuth) * dx + Math.cos(azimuth) * dz, w, h, d, color, azimuth)
     for (const side of [-1, 1]) {
       place(side * .71, .25, -.16, .16, .5, .16, '#5c4135')
@@ -93,6 +138,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
     }
     for (let i = 0; i < 4; i += 1) place(0, .43, -.36 + .16 * i, 1.84, .11, .15, '#a17250')
     for (let i = 0; i < 3; i += 1) place(0, .62 + i * .13, .28, 1.84, .105, .105, '#986a4d')
+    obstacles.push(site)
   }
 
   function cherry(x: number, z: number, size: number, ivory = false, ancient = false, rockY?: number, perch = false) {
@@ -108,7 +154,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
   }
 
   function treeFits(x: number, z: number, roots: number, size: number) {
-    return !nearestTrail(x, z, roots) && !BRIDGES.some((bridge) => bridgePosition(bridge, x, z, roots) !== null)
+    return !nearTravelSurface(x, z, roots)
       && roadDistance(x, z) > TRAFFIC_ROAD.halfWidth + Math.max(roots, size * 3)
   }
 
@@ -129,11 +175,11 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
         for (const side of [-1, 1]) {
           const x = cx + nx * side * (trail.width / 2 + .52)
           const z = cz + nz * side * (trail.width / 2 + .52)
-          if (onLake(x, z) || onHeartIsland(x, z) || nearestTrail(x, z, .1) || BUILDINGS.some((room) => Math.abs(room.x - x) < room.width / 2 && Math.abs(room.z - z) < room.depth / 2)) continue
+          if (onLake(x, z) || onHeartIsland(x, z) || nearTravelSurface(x, z, .28) || STRUCTURES.some((room) => Math.abs(room.x - x) < room.width / 2 && Math.abs(room.z - z) < room.depth / 2)) continue
           flower(x, terrainHeight(x, z), z, .24 + random() * .18, pick(ROSES))
           if ((i % 15 === 5 && side === -1) || (i % 20 === 10 && side === 1)) {
             const px = x + nx * side * .21, pz = z + nz * side * .21
-            if (!nearestTrail(px, pz, .32)) lantern(px, pz, 1.22)
+            lantern(px, pz, 1.22, .90)
           }
         }
       }
@@ -154,9 +200,17 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
       for (let i = 0; i <= 12; i += 1) {
         const t = i / 12
         const [x, y, z] = point(t, edge, 0)
-        if (i === 0 || i === 12) lantern(x, z, 1.12, y)
+        if (i === 0 || i === 12) {
+          const [lx, , lz] = point(t, edge + side * .65, 0)
+          const ground = groundHeight(lx, lz)
+          const footing = Math.max(ground, y)
+          if (footing > ground + .14) stone.add(lx, (footing + ground) / 2, lz, .88, footing - ground, .88, '#9e8984', angle)
+          mountedLantern(lx, lz, 1.12, footing)
+        }
         else wood.add(x, y + .58, z, .20, 1.16, .21, '#70483a', angle)
         if (i < 12) {
+          const [endX, , endZ] = point((i + 1) / 12, edge, 0)
+          obstacles.push({ x: (x + endX) / 2, z: (z + endZ) / 2, width: Math.abs(endX - x) + .20, depth: Math.abs(endZ - z) + .20 })
           wood.beam(point(t, edge, .77), point((i + 1) / 12, edge, .77), .13, .14, '#88604a')
           wood.beam(point(t, edge, 1.13), point((i + 1) / 12, edge, 1.13), .19, .20, '#a37555')
           wood.beam(point(t, edge, -.21), point((i + 1) / 12, edge, -.21), .32, .34, '#694635')
@@ -171,25 +225,30 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
 
   for (let i = 0; i < LAKE_OUTLINE.length; i += 1) {
     const point = LAKE_OUTLINE[i]
-    if (acrossBridge(point.x, point.z) || nearestTrail(point.x, point.z, .35)) continue
     const w = 1.14 + random() * 1.18
-    stone.add(point.x, .12, point.z, w, .67 + random() * .53, .92 + random() * .94, pick(STONE), random() * .68)
+    const height = .67 + random() * .53, depth = .92 + random() * .94
+    const color = pick(STONE), yaw = random() * .68
+    if (nearTravelSurface(point.x, point.z, Math.hypot(w, depth) / 2 + .14)) continue
+    stone.add(point.x, .12, point.z, w, height, depth, color, yaw)
     if (i % 3 === 0) bed(point.x + .74, point.z + .5, .7, 3)
   }
 
   // Forecourt fountain and matching flower borders.
-  const f = FOUNTAIN
-  const fy = terrainHeight(f.x, f.z)
-  const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.18, 2.37, .43, 12), materials.stone)
-  basin.position.set(f.x, fy + .16, f.z)
-  basin.receiveShadow = true
-  scene.add(basin)
-  trim.add(f.x, fy + .40, f.z, 3.17, .025, 3.17, '#6eadb3', Math.PI / 4, 'water')
-  stone.add(f.x, fy + .87, f.z, .56, 1.08, .58, '#d4baad')
-  stone.add(f.x, fy + 1.40, f.z, 1.46, .22, 1.46, '#ead1bb', Math.PI / 4)
-  trim.add(f.x, fy + 1.57, f.z, 1.13, .026, 1.13, '#7fbfca', Math.PI / 4, 'water')
-  trim.add(f.x, fy + 1.96, f.z, .15, .75, .15, '#bce2e3', 0, 'water')
-  obstacles.push({ x: f.x, z: f.z, width: 3.6, depth: 3.6 })
+  const f = findFixture(FOUNTAIN.x, FOUNTAIN.z, 4.74, 4.74)
+  if (f) {
+    const fy = terrainHeight(f.x, f.z)
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.18, 2.37, .43, 12), materials.stone)
+    basin.name = 'Forecourt fountain'
+    basin.position.set(f.x, fy + .16, f.z)
+    basin.receiveShadow = true
+    scene.add(basin)
+    trim.add(f.x, fy + .40, f.z, 3.17, .025, 3.17, '#6eadb3', Math.PI / 4, 'water')
+    stone.add(f.x, fy + .87, f.z, .56, 1.08, .58, '#d4baad')
+    stone.add(f.x, fy + 1.40, f.z, 1.46, .22, 1.46, '#ead1bb', Math.PI / 4)
+    trim.add(f.x, fy + 1.57, f.z, 1.13, .026, 1.13, '#7fbfca', Math.PI / 4, 'water')
+    trim.add(f.x, fy + 1.96, f.z, .15, .75, .15, '#bce2e3', 0, 'water')
+    obstacles.push(f)
+  }
   bench(-15.2, 6, -.45)
   bench(1.8, 6, .55)
 
@@ -202,6 +261,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
       stone.add(px, y + .25, z, .84, .50, .86, '#b69b8d')
       blocks.add(px, y + archHeight * .26, z, .43, archHeight * .53, .47, '#70503d')
       light(px - side * .40, y + archHeight * .49, z + .15, .38)
+      obstacles.push({ x: px, z, width: .84, depth: .86 })
     }
     const curve = (angle: number): THREE.Vector3Tuple => [x + Math.cos(angle) * width / 2, y + archHeight * .53 + Math.sin(angle) * archHeight * .47, z]
     for (let section = 0; section < 18; section += 1) {
@@ -212,7 +272,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
       flower(a[0], a[1] + .25, z + .21, .24 + random() * .16, pick(ROSES), true)
     }
   }
-  floralArch(GATE.x, GATE.z, 6.05, 4.70, gate)
+  floralArch(GATE.x, GATE.z, 6.8, 4.70, gate)
   const gateHeight = terrainHeight(GATE.x, GATE.z)
   const gateSign = makeSignBoard('Cherry Blossom Valley', '#efc9a8', 3.75)
   gateSign.position.set(GATE.x, gateHeight + 3.88, GATE.z + .14)
@@ -234,22 +294,27 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
   const disc = makeCelestialInlay()
   disc.position.set(o.x, oy + .077, o.z)
   scene.add(disc)
-  const tx = o.x + 1.35
-  const tz = o.z - 1.95
-  for (const a of [0, 2.094, 4.188]) wood.beam([tx + Math.sin(a) * .57, oy + .07, tz + Math.cos(a) * .57], [tx, oy + 1.05, tz], .097, .10, '#7b5c3c')
-  wood.beam([tx - .49, oy + 1.12, tz + .29], [tx + .95, oy + 1.94, tz - .59], .29, .32, '#c89c56')
-  wood.beam([tx + .67, oy + 1.78, tz - .43], [tx + 1.03, oy + 1.99, tz - .64], .39, .39, '#ddbb78')
-  trim.add(tx + 1.02, oy + 1.97, tz - .64, .21, .21, .24, '#66a0a6', .3, 'crystal')
+  const telescope = findFixture(o.x + 1.65, o.z - 2.05, 1.96, 1.49)
+  if (telescope) {
+    const tx = telescope.x - .24, tz = telescope.z + .10, ty = groundHeight(tx, tz)
+    for (const a of [0, 2.094, 4.188]) wood.beam([tx + Math.sin(a) * .57, ty + .07, tz + Math.cos(a) * .57], [tx, ty + 1.05, tz], .097, .10, '#7b5c3c')
+    wood.beam([tx - .49, ty + 1.12, tz + .29], [tx + .95, ty + 1.94, tz - .59], .29, .32, '#c89c56')
+    wood.beam([tx + .67, ty + 1.78, tz - .43], [tx + 1.03, ty + 1.99, tz - .64], .39, .39, '#ddbb78')
+    trim.add(tx + 1.02, ty + 1.97, tz - .64, .21, .21, .24, '#66a0a6', .3, 'crystal')
+    obstacles.push(telescope)
+  }
   bench(o.x - 2.38, o.z + 1.9, .42)
   lantern(o.x + 1.76, o.z + 3.55, 1.18)
   lantern(o.x - 1.4, o.z - 2.6, 1.02)
   cherry(o.x - 5.7, o.z + 5, 1.96, false, true)
 
-  const p = PERGOLA
-  floralArch(p.x + .5, p.z - .76, 4.14, 3.68)
-  floralArch(p.x + .5, p.z + 2.48, 4.14, 3.68)
-  for (let i = 0; i < 5; i += 1) wood.add(p.x - 1.32 + i * .90, terrainHeight(p.x, p.z) + 3.62, p.z + .8, .15, .17, 3.78, '#815644')
-  bench(p.x - .6, p.z + .3, .5)
+  const p = findFixture(PERGOLA.x + 3, PERGOLA.z + .8, 5.06, 4.46, 0, 6)
+  if (p) {
+    floralArch(p.x, p.z - 1.62, 4.14, 3.68)
+    floralArch(p.x, p.z + 1.62, 4.14, 3.68)
+    for (let i = 0; i < 5; i += 1) wood.add(p.x - 1.82 + i * .90, terrainHeight(p.x, p.z) + 3.62, p.z, .15, .17, 3.78, '#815644')
+    bench(p.x - .72, p.z + .22, .5)
+  }
   for (let i = 0; i < 14; i += 1) {
     const angle = i * Math.PI * 2 / 14
     bed(-40 + Math.cos(angle) * 6.2, 9.4 + Math.sin(angle) * 5.0, 1.6, 17, true)
@@ -264,13 +329,13 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
   // A lake dock sits beside the eastern trail, with room to reach the rail.
   for (let i = 0; i < 21; i += 1) wood.add(59.2 - i * .25, .64, 28.2, .24, .20, 2.48, pick(WOOD))
   for (const x of [54.3, 56.8, 59.2]) for (const z of [27.0, 29.4]) wood.add(x, .56, z, .19, 1.75, .19, '#78513f')
-  lantern(54.6, 27.45, .84, .69)
+  mountedLantern(54.6, 27.45, .84, .69)
 
   const overlook = WATERFALL_LOOKOUT
   for (let i = 0; i < 9; i += 1) {
     const angle = -.91 + i * .235
     const x = overlook.x + Math.cos(angle) * 2.1, z = overlook.z + Math.sin(angle) * 3.0
-    if (!onLake(x, z)) stone.add(x, terrainHeight(x, z) + .25, z, .91, .57, .81, pick(STONE), -angle)
+    if (!onLake(x, z) && !nearTravelSurface(x, z, .73)) stone.add(x, terrainHeight(x, z) + .25, z, .91, .57, .81, pick(STONE), -angle)
   }
   bench(overlook.x - 1.53, overlook.z + .22, -Math.PI * .50)
   lantern(overlook.x + 1.1, overlook.z + 2.55, 1.36)
@@ -287,7 +352,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
     if (z > 52.5) continue
     if (onLake(x, z) || nearestTrail(x, z, 1.0) || acrossBridge(x, z)) continue
     if (Math.hypot(x - 62.4, z - 31.9) < 4.6) continue
-    if (Math.hypot(x - HEART.x, z - HEART.z) < 14.4 || Math.hypot(x - o.x, z - o.z) < 9 || Math.hypot(x - p.x, z - p.z) < 6.5 || Math.hypot(x + 40, z - 9) < 7.4) continue
+    if (Math.hypot(x - HEART.x, z - HEART.z) < 14.4 || Math.hypot(x - o.x, z - o.z) < 9 || Math.hypot(x - (p ?? PERGOLA).x, z - (p ?? PERGOLA).z) < 6.5 || Math.hypot(x + 40, z - 9) < 7.4) continue
     if (z > -9 && z < 34 && Math.abs(x + 8) < 10.2) continue
     if (BUILDINGS.some((room) => Math.abs(x - room.x) < room.width / 2 + 3.6 && Math.abs(z - room.z) < room.depth / 2 + 4.9)) continue
     if (obstacles.some((trunk) => Math.hypot(x - trunk.x, z - trunk.z) < 3.9)) continue
@@ -306,7 +371,7 @@ export function buildEstate(scene: THREE.Scene, materials: VoxelMaterials, obsta
   }
   treeLedges.forEach(({ x, y, z, size }, index) => cherry(x, z, size, index % 3 === 2, false, y))
 
-  for (const [text, x, z, yaw] of [['Rose Terrace', -24, 11.4, .44], ['Memory Road', 8.6, 1.1, -.50], ['Heart Garden', 12.6, -8.4, -.78], ['Stargazing', -23, 30.2, .75]] as const) {
+  for (const [text, x, z, yaw] of [['Rose Terrace', -24, 11.4, .44], ['Memory Road', 3, -.6, -.50], ['Heart Garden', 12.6, -8.4, -.78], ['Stargazing', -23, 30.2, .75]] as const) {
     trailSign(text, x, z, yaw)
   }
 

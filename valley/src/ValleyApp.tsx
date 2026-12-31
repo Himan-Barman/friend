@@ -8,12 +8,13 @@ import { fetchServerNowMs, UNLOCK_TARGET_MS } from './services/newYearClock'
 import type { PlanId } from './types/friendship'
 import { WATERFALL_LOOKOUT } from './valleyAquaticMap'
 import { VALLEY_TIMES, WEATHER_MODES } from './valleyEnvironment'
-import { DESTINATIONS, groundHeight, GUIDE, HEART_OUTLINE, isRoadside, LAKE_OUTLINE, MAP_BOUNDS, mapPosition, nearestTrail, roomInteractionPoint, ROOMS, SCENIC_VIEWS, SPAWN, TRAFFIC_ROAD, TRAFFIC_STOP, TRAILS, type ScenicView, type WorldSpot } from './valleyMap'
+import { DESTINATIONS, groundHeight, GUIDE, HEART_OUTLINE, isRoadside, LAKE_OUTLINE, MAP_BOUNDS, mapPosition, nearestTrail, roomAction, roomInteractionPoint, ROOMS, SCENIC_VIEWS, SPAWN, TRAFFIC_ROAD, TRAFFIC_STOP, TRAILS, type ScenicView, type WorldSpot } from './valleyMap'
 import type { ValleyClient, ValleyState } from './valleyEngine'
 import type { CameraMode } from './valleyCamera'
 import type { MovePace } from './valleyPlayer'
 import { ROAD_LENGTH, roadPose } from './valleyRoadLoop'
 import type { RideControl } from './valleyRide'
+import { GUIDED_STOPS, type TourState } from './valleyTour'
 import { QUALITY, readValleySave, writeValleySave, type Quality, type ValleySave } from './valleySave'
 import { WorldController } from './WorldController'
 import { WorldDialog } from './WorldDialog'
@@ -31,6 +32,7 @@ const WALKING_SPOTS = {
 } as const
 
 const ROOM_ICONS = { home: House, letter: BookOpen, memory: Camera, terms: ScrollText, garden: Heart, pass: Gem }
+const ROOM_ACTION_LABELS = { terms: 'Read rulebook', letter: 'Read letter', pass: 'Open subscription' }
 const WEATHER_OPTIONS = { normal: [CloudSun, 'Normal'], rainy: [CloudRain, 'Rainy'], winter: [Snowflake, 'Winter'] } as const
 const TIME_OPTIONS = { day: [Sun, 'Day'], night: [Moon, 'Night'] } as const
 const INITIAL: ValleyState = { ...SPAWN, nearby: null, indoor: null, walking: false, y: groundHeight(SPAWN.x, SPAWN.z), grounded: true, speed: 0, yaw: Math.PI, look: '0,-0.29', nearBike: false, bike: null }
@@ -136,7 +138,10 @@ export function ValleyApp() {
   const music = useValleyMusic(musicVolume, musicMuted)
   const WeatherIcon = weather === 'normal' && timeOfDay === 'night' ? Moon : WEATHER_OPTIONS[weather][0]
   const [waypoint, setWaypoint] = useState<Waypoint | null>(null)
+  const [mapNotice, setMapNotice] = useState('')
+  const [tour, setTour] = useState<TourState | null>(null)
   const [initialPlan, setInitialPlan] = useState<PlanId>()
+  const [initialStoryPage, setInitialStoryPage] = useState<number>()
   const [preview, setPreview] = useState(false)
   const [cameraMode, setCameraMode] = useState<CameraMode>('third person')
   const [scenic, setScenic] = useState<ScenicView | null>(null)
@@ -156,8 +161,17 @@ export function ValleyApp() {
     if (state.bike) setWaypoint(null)
   }, [])
 
-  const interact = useCallback((spot: WorldSpot, plan?: PlanId) => {
+  const updateTour = useCallback((state: TourState) => {
+    setTour(state)
+    if (state.phase !== 'arrived') return
+    const stop = GUIDED_STOPS[state.index]
+    const room = DESTINATIONS.find(({ id }) => id === stop.id)
+    if (room) setSave((current) => current.visited.includes(room.id) ? current : { ...current, visited: [...current.visited, room.id] })
+  }, [])
+
+  const interact = useCallback((spot: WorldSpot, plan?: PlanId, storyPage?: number) => {
     if (spot === 'pass') setInitialPlan(plan)
+    if (spot === 'terms' || spot === 'letter') setInitialStoryPage(storyPage)
     setOverlay(spot)
     setWaypoint(null)
     setSave((current) => spot === 'himan' ? { ...current, metGuide: true } : spot === 'home' || current.visited.includes(spot) ? current : { ...current, visited: [...current.visited, spot] })
@@ -173,7 +187,7 @@ export function ValleyApp() {
       try {
         const [engine] = await Promise.all([import('./valleyEngine'), document.fonts.load('700 52px "Pixelify Sans Variable"'), waitForEditionReveal()])
         if (disposed) return
-        client.current = engine.createValley(mount, config, { onState: updatePlayer, onInteract: interact, onFailure: () => { setPlayer(INITIAL); setScenic(null); setStatus('fallback') }, onView: setCameraMode, onMenu: setOverlay, onMovement: setActivePace, onScenic: setScenic })
+        client.current = engine.createValley(mount, config, { onState: updatePlayer, onTour: updateTour, onInteract: interact, onFailure: () => { setPlayer(INITIAL); setTour(null); setScenic(null); setStatus('fallback') }, onView: setCameraMode, onMenu: setOverlay, onMovement: setActivePace, onScenic: setScenic })
         setStatus('ready')
       } catch {
         if (!disposed) {
@@ -188,7 +202,7 @@ export function ValleyApp() {
       client.current?.destroy()
       client.current = null
     }
-  }, [config, interact, retry, updatePlayer])
+  }, [config, interact, retry, updatePlayer, updateTour])
 
   useEffect(() => { writeValleySave(save) }, [save])
   useEffect(() => { client.current?.setWaterVolume(waterMuted ? 0 : waterVolume) }, [status, waterMuted, waterVolume])
@@ -217,7 +231,8 @@ export function ValleyApp() {
     const site = ROOMS.find(({ id }) => id === spot)
     const target = spot === 'himan' ? { x: GUIDE.x, z: GUIDE.z + 2 } : site ? roomInteractionPoint(site) : null
     if (!target) return
-    client.current?.goTo(target)
+    if (!client.current?.goToDestination(target)) { setMapNotice('No connected path to this stop from here.'); return }
+    setMapNotice('')
     setWaypoint(spot)
     setOverlay(null)
   }
@@ -229,7 +244,7 @@ export function ValleyApp() {
       return
     }
     client.current?.followHiman()
-    setWaypoint('memory')
+    setWaypoint(null)
     setOverlay(null)
   }
 
@@ -239,7 +254,8 @@ export function ValleyApp() {
   }
 
   function walkToPoint(spot: keyof typeof WALKING_SPOTS) {
-    client.current?.goTo(WALKING_SPOTS[spot].point)
+    if (!client.current?.goToDestination(WALKING_SPOTS[spot].point)) { setMapNotice('No connected path to this stop from here.'); return }
+    setMapNotice('')
     setWaypoint(spot)
     setOverlay(null)
   }
@@ -247,13 +263,15 @@ export function ValleyApp() {
   const room = ROOMS.find(({ id }) => overlay === id)
   const currentRoom = ROOMS.find(({ id }) => player.indoor === id)
   const nearbyRoom = ROOMS.find(({ id }) => player.nearby === id)
-  const interaction = player.nearBike ? `Ride with ${config.senderName}` : player.nearby === 'himan' ? `Talk to ${config.senderName}` : nearbyRoom ? `Open ${nearbyRoom.title}` : null
+  const action = roomAction(player.indoor)
+  const interaction = action ? ROOM_ACTION_LABELS[action] : player.nearBike ? `Ride with ${config.senderName}` : player.nearby === 'himan' ? `Talk to ${config.senderName}` : nearbyRoom ? `Open ${nearbyRoom.title}` : null
   const bike = player.bike
   const waypointRoom = ROOMS.find(({ id }) => waypoint === id)
   const location = (nearbyRoom?.id === 'pass' ? nearbyRoom.title : currentRoom?.title) || (isRoadside(player.x, player.z) ? TRAFFIC_ROAD.name : nearestTrail(player.x, player.z, 1.5)?.name) || 'The valley'
   const walkingSpot = waypoint === 'waterfall' || waypoint === 'blossom-road' ? WALKING_SPOTS[waypoint] : null
   const targetLabel = waypoint === 'himan' ? config.senderName : walkingSpot?.label || waypointRoom?.title
-  const overlayTitle = room?.title ?? (overlay === 'himan' ? `Welcome, ${config.friendName}!` : overlay && MENU_TITLES[overlay]) ?? ''
+  const tourStop = tour && GUIDED_STOPS[tour.index]
+  const overlayTitle = room?.title ?? (overlay === 'himan' ? tourStop?.title ?? `Welcome, ${config.friendName}!` : overlay && MENU_TITLES[overlay]) ?? ''
   const scenicIndex = SCENIC_VIEWS.findIndex(({ id }) => id === scenic)
   const musicPanel = { music, volume: musicVolume, muted: musicMuted,
     onVolume: (value: number) => setSave((current) => ({ ...current, musicVolume: value })),
@@ -283,7 +301,7 @@ export function ValleyApp() {
         </div>
       </header>
 
-      <main className="valley-stage" aria-label="Cherry Blossom Valley" data-camera={bike ? 'bike chase' : cameraMode} data-scenic={scenic ?? undefined} data-weather={weather} data-time={timeOfDay} data-position={`${player.x.toFixed(3)},${player.y.toFixed(3)},${player.z.toFixed(3)}`} data-look={player.look} data-grounded={player.grounded} data-speed={player.speed.toFixed(2)}>
+      <main className="valley-stage" aria-label="Cherry Blossom Valley" data-camera={bike ? 'bike chase' : cameraMode} data-scenic={scenic ?? undefined} data-weather={weather} data-time={timeOfDay} data-position={`${player.x.toFixed(3)},${player.y.toFixed(3)},${player.z.toFixed(3)}`} data-look={player.look} data-grounded={player.grounded} data-speed={player.speed.toFixed(2)} data-tour={tour?.phase} data-tour-stop={tourStop?.id}>
         <div className={`valley-canvas${status === 'ready' ? ' is-ready' : ''}`} ref={viewport} />
         <div className="valley-vignette" aria-hidden="true" />
         {celebrating && !overlay && !bike && <p className="celebration-message" role="status"><Heart size={17} aria-hidden="true" /> Here’s to another year, {config.friendName}!</p>}
@@ -302,10 +320,17 @@ export function ValleyApp() {
         {bike && <BikeController ride={bike} onControl={controlBike} onTilt={tiltBike} onExit={leaveBike} />}
         {status === 'ready' && !scenic && !bike && <>
           {overlay !== 'himan' && <aside className="quest-panel" aria-label="Current objective">
-            <p className="eyebrow">{visited.length} / {DESTINATIONS.length} DESTINATIONS</p>
-            <h1>{player.nearBike ? 'Bus stop' : targetLabel ? `To ${targetLabel}` : metGuide ? 'Explore the valley' : `Find ${config.senderName}`}</h1>
-            {!player.nearBike && !metGuide && !targetLabel && <p>Meet him by Blossom Gate.</p>}
-            {!player.nearBike && !metGuide && !waypoint && <button type="button" className="quest-action" onClick={() => walkTo('himan')}><Navigation size={14} /> Walk to {config.senderName}</button>}
+            {tour && tourStop ? <>
+              <p className="eyebrow">{tour.phase === 'complete' ? 'TOUR COMPLETE' : `GUIDED TOUR · ${tour.index + 1} / ${GUIDED_STOPS.length}`}</p>
+              <h1>{tour.phase === 'walking' ? `To ${tourStop.title}` : tourStop.title}</h1>
+              <p role="status">{tour.returnToPath ? `Step back onto a valley path to continue with ${config.senderName}.` : tour.phase === 'walking' ? `Following ${config.senderName} along the trail.` : tour.phase === 'paused' ? 'The tour is paused.' : tourStop.description}</p>
+              {(tour.phase === 'arrived' || tour.phase === 'paused') && <button type="button" className="valley-button tour-continue" onClick={followGuide}>Continue <ArrowRight size={16} aria-hidden="true" /></button>}
+            </> : <>
+              <p className="eyebrow">{visited.length} / {DESTINATIONS.length} DESTINATIONS</p>
+              <h1>{player.nearBike ? 'Bus stop' : targetLabel ? `To ${targetLabel}` : metGuide ? 'Explore the valley' : `Find ${config.senderName}`}</h1>
+              {!player.nearBike && !metGuide && !targetLabel && <p>Meet him by Blossom Gate.</p>}
+              {!player.nearBike && !metGuide && !waypoint && <button type="button" className="quest-action" onClick={() => walkTo('himan')}><Navigation size={14} /> Walk to {config.senderName}</button>}
+            </>}
           </aside>}
 
           <button className="minimap-button" type="button" aria-label="Open valley map" onClick={() => setOverlay('map')}>
@@ -317,7 +342,10 @@ export function ValleyApp() {
           {cameraMode === 'first person' && <div className="world-reticle" aria-hidden="true" />}
           {cameraMode !== 'third person' && <span className="camera-label">{cameraMode}</span>}
 
-          {interaction && overlay !== 'himan' && <div className={`interaction-panel${player.nearBike ? ' interaction-panel--ride' : ''}`} role="status"><button className="button button--primary" type="button" onClick={() => client.current?.interact()}><kbd aria-hidden={player.nearBike}>E</kbd> {interaction}</button></div>}
+          {interaction && overlay !== 'himan' && <div className={`interaction-panel${player.nearBike ? ' interaction-panel--ride' : ''}`} role="status">
+            <button className="button button--primary" type="button" onClick={() => client.current?.interact()}><kbd aria-hidden={player.nearBike}>E</kbd> {interaction}</button>
+            {player.nearby === 'home' && <button className="button button--glass" type="button" onClick={() => client.current?.openHome()}>Open Our Little Home</button>}
+          </div>}
           <WorldController paused={Boolean(overlay)} interaction={interaction} boarding={player.nearBike} cameraMode={cameraMode} activePace={activePace} thumbstick={thumbstick} onSteer={steer} onMove={move} onJump={() => client.current?.jump()}
             onInteract={() => client.current?.interact()} onToggleView={() => client.current?.toggleView()} onResetView={() => client.current?.orient()} />
         </>}
@@ -326,10 +354,15 @@ export function ValleyApp() {
       {overlay && (overlay !== 'himan' || status !== 'loading') && <WorldDialog title={overlayTitle} wide={overlay === 'memory' || overlay === 'pass' || overlay === 'map'} onClose={closeDialog}>
         {overlay === 'music' && <ValleyMusicPanel {...musicPanel} onDance={() => setOverlay('dance')} />}
         {overlay === 'dance' && <ValleyDancePanel {...musicPanel} onBack={() => setOverlay('music')} />}
-        {overlay === 'himan' && <WorldWelcome senderName={config.senderName} note={config.customNote} onFollow={followGuide} onExplore={closeDialog} />}
+        {overlay === 'himan' && (tourStop && tour ? <div className="guide-dialog">
+          <p>{tour.phase === 'arrived' ? tourStop.description : `I’m ready when you are, ${config.friendName}.`}</p>
+          <button className="button button--primary" type="button" onClick={followGuide}>{tour.phase === 'complete' ? 'Start the tour again' : 'Continue the tour'} <ArrowRight size={16} /></button>
+          <button className="text-button" type="button" onClick={closeDialog}>Keep exploring</button>
+        </div> : <WorldWelcome senderName={config.senderName} note={config.customNote} onFollow={followGuide} onExplore={closeDialog} />)}
         {overlay === 'map' && <div className="atlas-dialog">
           <ValleyMinimap player={player} visited={visited} selected={waypoint} large />
           <div className="atlas-stops">
+            {mapNotice && <p role="status">{mapNotice}</p>}
             {!metGuide && <button type="button" onClick={() => walkTo('himan')}><Navigation size={19} /><span><strong>{config.senderName}</strong><small>Waiting by Blossom Gate</small></span><ArrowRight size={16} /></button>}
             {ROOMS.map(({ id, title, description }) => {
               const Icon = ROOM_ICONS[id]
@@ -373,9 +406,9 @@ export function ValleyApp() {
           {cameraMode === 'first person' && <button className="button button--glass" type="button" onClick={() => { setOverlay(null); client.current?.enterPointerLock() }}>Capture mouse for first-person look</button>}
         </div>}
         {overlay === 'home' && <div className="guide-dialog"><h3>By the fireplace</h3><p>Take a seat, or pick a trail from the map.</p><button className="button button--glass" type="button" onClick={() => { client.current?.sit(); setOverlay(null) }}>Sit by the fireplace <House size={17} /></button><button className="text-button" type="button" onClick={() => setOverlay('map')}>Open the valley map</button></div>}
-        {overlay === 'letter' && <WorldLetter friendName={config.friendName} senderName={config.senderName} />}
+        {overlay === 'letter' && <WorldLetter friendName={config.friendName} senderName={config.senderName} initialPage={initialStoryPage} />}
         {overlay === 'memory' && <MemoryWall />}
-        {overlay === 'terms' && <Rulebook signed={save.signedRulebook} onSign={() => setSave({ ...save, signedRulebook: true })} />}
+        {overlay === 'terms' && <Rulebook initialPage={initialStoryPage} signed={save.signedRulebook} onSign={() => setSave({ ...save, signedRulebook: true })} />}
         {overlay === 'garden' && <PromiseNote senderName={config.senderName} />}
         {overlay === 'pass' && <div className="room-pass"><WorldPass config={config} initialPlan={initialPlan} remainingMs={remainingMs} checkingTime={false} locked={remainingMs > 0 && !preview} preview={preview} onPreview={import.meta.env.DEV ? () => setPreview(true) : undefined}
           onCelebrate={() => { setCelebrating(true); client.current?.celebrate() }} /></div>}

@@ -222,6 +222,7 @@ function makeAvatar(name: 'brishti' | 'himan', materials: CharacterMaterials, be
       mesh.setMatrixAt(index, part.transform)
       mesh.setColorAt(index, part.color)
     }
+    mesh.castShadow = surface !== 'stitch'
     mesh.receiveShadow = true
     mesh.computeBoundingSphere()
     mount.add(mesh)

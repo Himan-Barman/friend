@@ -42,7 +42,7 @@ export function WorldWelcome({ senderName, note, onFollow, onExplore }: {
       <p className="welcome-location"><MapPin size={14} aria-hidden="true" /> Blossom Gate</p>
       <blockquote className="welcome-letter">
         <p>Welcome to Cherry Blossom Valley. I’ve been waiting for you.</p>
-        <p>Come on, let’s follow the lanterns to Memory House. I’ve got something to show you.</p>
+        <p>We’ll start at Memory House and follow the valley trails to each stop. Explore as long as you like, then tap Continue when you’re ready.</p>
         {note && <p>{note}</p>}
         <cite>{senderName}</cite>
       </blockquote>

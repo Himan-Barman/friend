@@ -191,6 +191,7 @@ export function buildPlayerBike(scene: THREE.Scene) {
     const mesh = new THREE.Mesh(part.rolling ? tire : box, material)
     mesh.matrixAutoUpdate = false
     mesh.matrix.copy(part.offset)
+    mesh.castShadow = part.finish === 'body' || part.finish === 'rubber'
     mesh.receiveShadow = true
     group.add(mesh)
     if (part.rolling) wheels.push({ mesh, part })
@@ -242,6 +243,8 @@ export function buildTraffic(scene: THREE.Scene) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     mesh.frustumCulled = true
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3((ROAD.west + ROAD.east) / 2, ROAD.y + 1.7, (ROAD.north + ROAD.south) / 2), Math.hypot(ROAD.east - ROAD.west, ROAD.south - ROAD.north) / 2 + 12)
+    mesh.castShadow = finish === 'body' || finish === 'rubber'
+    mesh.receiveShadow = mesh.castShadow
     mesh.renderOrder = order
     group.add(mesh)
     return mesh

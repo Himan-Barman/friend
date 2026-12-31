@@ -25,6 +25,13 @@ export interface TermClause {
   text: string
 }
 
+export const LETTER_PAGES = [
+  { title: 'A year with you', paragraphs: RENEWAL_LETTER_PARAGRAPHS.slice(0, 2) },
+  { title: 'The little things', paragraphs: RENEWAL_LETTER_PARAGRAPHS.slice(2, 4) },
+  { title: 'Your 2027 invitation', paragraphs: RENEWAL_LETTER_PARAGRAPHS.slice(4) },
+  { title: 'One last thing', paragraphs: [LETTER_RULE, LETTER_PS] },
+]
+
 export const TERMS_AND_CONDITIONS: TermClause[] = [
   { number: 1, text: 'Laugh at my terrible jokes (fake laughs accepted).' },
   { number: 2, text: 'Answer random midnight philosophy & weird questions.' },

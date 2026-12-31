@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, ArrowRight, Maximize2, Minimize2 } from 'lucide-react'
-import { LETTER_PS, LETTER_ROLES, LETTER_RULE, PROMISE_PARAGRAPHS, RENEWAL_LETTER_PARAGRAPHS, SPECIAL_PRIVILEGES, TERMS_AND_CONDITIONS } from './data/letter'
+import { LETTER_PAGES, LETTER_PS, LETTER_ROLES, LETTER_RULE, PROMISE_PARAGRAPHS, RENEWAL_LETTER_PARAGRAPHS, SPECIAL_PRIVILEGES, TERMS_AND_CONDITIONS } from './data/letter'
 import { MEMORY_PHOTOS } from './data/memoryPhotos'
 
 export function MemoryWall() {
@@ -44,7 +44,28 @@ export function MemoryWall() {
   )
 }
 
-export function WorldLetter({ friendName, senderName }: { friendName: string; senderName: string }) {
+export function WorldLetter({ friendName, senderName, initialPage }: { friendName: string; senderName: string; initialPage?: number }) {
+  const [page, setPage] = useState(initialPage)
+  if (page !== undefined) {
+    const entry = LETTER_PAGES[page]
+    const last = page === LETTER_PAGES.length - 1
+    return (
+      <section aria-label="Framed letter pages">
+        <article key={page} className="letter-paper room-paper unfold-paper" aria-live="polite">
+          <p className="book-page">Page {page + 1} of {LETTER_PAGES.length}</p>
+          <h3>{entry.title}</h3>
+          {page === 0 && <p>Dear {friendName},</p>}
+          {entry.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          {last && <p className="letter-signature">Always,<br />{senderName}</p>}
+        </article>
+        <div className="gallery-controls">
+          <button className="icon-button" type="button" aria-label="Previous letter page" disabled={page === 0} onClick={() => setPage(page - 1)}><ArrowLeft size={19} /></button>
+          <button className="text-button" type="button" onClick={() => setPage(undefined)}>Read full letter</button>
+          <button className="icon-button" type="button" aria-label="Next letter page" disabled={last} onClick={() => setPage(page + 1)}><ArrowRight size={19} /></button>
+        </div>
+      </section>
+    )
+  }
   return (
     <>
       <article className="letter-paper unfold-paper">
@@ -60,8 +81,8 @@ export function WorldLetter({ friendName, senderName }: { friendName: string; se
   )
 }
 
-export function Rulebook({ signed, onSign }: { signed: boolean; onSign: () => void }) {
-  const [page, setPage] = useState(0)
+export function Rulebook({ initialPage = 0, signed, onSign }: { initialPage?: number; signed: boolean; onSign: () => void }) {
+  const [page, setPage] = useState(initialPage)
   const clause = TERMS_AND_CONDITIONS[page]
   const last = page === TERMS_AND_CONDITIONS.length - 1
   return (

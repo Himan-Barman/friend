@@ -15,7 +15,7 @@ const ROSES = ['#ef9eb4', '#f8bccb', '#cf718e', '#ffdfd3', '#d05d7b', '#f9b6ac']
 
 interface GardenFixtures {
   lantern: (x: number, z: number, height?: number) => void
-  bench: (x: number, z: number, angle?: number, y?: number) => void
+  bench: (x: number, z: number, angle?: number) => void
   flower: (x: number, y: number, z: number, size: number, color: string, rose?: boolean) => void
 }
 
@@ -122,12 +122,9 @@ export function buildPromiseGarden(scene: THREE.Scene, materials: VoxelMaterials
     }
     // The low kerb is walkable at its edge. Keep the raised planting mass solid.
     obstacles.push({ x, z, width: 3.35, depth: 4.05 })
-    fixtures.bench(HEART.x + side * 10.45, -12.63, side * .55 + Math.PI, ground + .068)
-    obstacles.push({ x: HEART.x + side * 10.45, z: -12.63, width: 1.52, depth: .67 })
+    fixtures.bench(HEART.x + side * 10.45, -12.63, side * .55 + Math.PI)
     fixtures.lantern(HEART.x + side * 11.95, -11.56, 1.19)
     fixtures.lantern(HEART.x + side * 2.91, -10.22, .93)
-    obstacles.push({ x: HEART.x + side * 11.95, z: -11.56, width: .45, depth: .45 })
-    obstacles.push({ x: HEART.x + side * 2.91, z: -10.22, width: .45, depth: .45 })
     for (let i = 0; i < 8; i += 1) {
       const px = HEART.x + side * (4.65 + .27 * i), pz = -3.77 - .07 * i
       if (!onHeartIsland(px, pz) || Math.abs(pz - promenadeZ(px)) < 2.55) continue

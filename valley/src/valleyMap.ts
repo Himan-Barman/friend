@@ -34,17 +34,22 @@ export const promenadeZ = (x: number) => {
   const progress = Math.max(0, Math.min(1, (x - PROMENADE.west.x) / (PROMENADE.east.x - PROMENADE.west.x)))
   return PROMENADE.west.z + (PROMENADE.east.z - PROMENADE.west.z) * progress + .19 * Math.sin(Math.PI * progress)
 }
-export const FOUNTAIN = { x: -8.8, z: 2.7 }
+export const FOUNTAIN = { x: -13.8, z: .2 }
 export const FRIENDSHIP_HALL: RoomSite = { id: 'pass', title: 'Friendship Hall', district: 'Our Little Home', description: 'Choose a friendship plan at the mansion reception.', x: .6, z: -16, width: 3.6, depth: 3.6, wall: '#e0c6a0', roof: '#668d74', glow: '#ffe1a5' }
+export const LETTER_ROOM: RoomSite = { id: 'letter', title: 'Letter Cottage', district: 'Lantern Lane', description: 'A letter from Himan, waiting by the fireplace.', x: -33, z: -5, width: 11, depth: 9, wall: '#ebc8a6', roof: '#8d4152', glow: '#ffd4a2' }
+export const RULEBOOK_ROOM: RoomSite = { id: 'terms', title: 'The Rulebook', district: 'Oakleaf Lane', description: 'The very unofficial rules of this friendship.', x: -36, z: -28, width: 12, depth: 10, wall: '#dac097', roof: '#72524d', glow: '#ffd5a0' }
+export const STORY_WALLS = { letter: LETTER_ROOM, terms: RULEBOOK_ROOM }
+export type StoryRoom = keyof typeof STORY_WALLS
 
 export const DESTINATIONS: RoomSite[] = [
-  { id: 'letter', title: 'Letter Cottage', district: 'Lantern Lane', description: 'A letter from Himan, waiting by the fireplace.', x: -33, z: -5, width: 11, depth: 9, wall: '#ebc8a6', roof: '#8d4152', glow: '#ffd4a2' },
+  LETTER_ROOM,
   { id: 'memory', title: 'Memory House', district: 'Memory Road', description: 'A gallery of Brishti and Himan’s favourite memories.', x: -2, z: -43, width: 13, depth: 11, wall: '#efcfb5', roof: '#86596d', glow: '#ffe1ab' },
-  { id: 'terms', title: 'The Rulebook', district: 'Oakleaf Lane', description: 'The very unofficial rules of this friendship.', x: -36, z: -28, width: 12, depth: 10, wall: '#dac097', roof: '#72524d', glow: '#ffd5a0' },
+  RULEBOOK_ROOM,
   { id: 'garden', title: 'Promise Pavilion', district: 'Petal Garden', description: 'A rose garden and lantern-lit pavilion on the heart island.', ...PAVILION, wall: '#f0d6b8', roof: '#aa5969', glow: '#ffdb9e' },
   FRIENDSHIP_HALL,
 ]
 export const HOME: RoomSite = { id: 'home', title: 'Our Little Home', district: 'Blossom Court', description: 'The lakeside mansion and its furnished great room.', x: -7, z: -14, width: 25, depth: 18, wall: '#eed1ad', roof: '#9f5362', glow: '#ffd99a' }
+export const FRIENDSHIP_WALL_CENTER = { x: FRIENDSHIP_HALL.x, z: HOME.z - HOME.depth / 2 }
 export const MANSION_STAIR = { x: HOME.x, front: HOME.z + HOME.depth / 2, width: 6.1, depth: 3.5, foot: .96 }
 export const CONSERVATORY = { x: HOME.x - 15.4, z: HOME.z + 1.2, width: 8.4, depth: 11.1 }
 export const ROOMS = [HOME, ...DESTINATIONS]
@@ -60,10 +65,11 @@ export function roomInteractionPoint(room: RoomSite): GroundPoint {
   return { x: room.x, z: room.z - (room.id === 'garden' ? .02 : 1.15) }
 }
 
-export const MEMORY_ROUTE: GroundPoint[] = [
-  { x: -8, z: 35 }, { x: -8, z: 22 }, { x: -8, z: 10.6 }, { x: 5, z: 3.8 },
-  { x: 10, z: -4 }, { x: 10, z: -17 }, { x: 8, z: -28 }, { x: 3, z: -35 }, { x: -2, z: -35.5 },
-]
+export function roomAction(room: RoomId | null) {
+  if (room === 'home') return 'pass'
+  if (room === 'terms' || room === 'letter') return room
+  return null
+}
 
 const TRAIL_LAYOUT = [
   ['Blossom Court', 5.1, '#dbb7a2', [[-7, 56], [-8, 43], [-8, 31], [-8, 19], [-8, 9], [-6, 4], [-7, -5]]],
@@ -330,6 +336,14 @@ export function terrainHeight(x: number, z: number) {
 
 export function acrossBridge(x: number, z: number) {
   return BRIDGES.some((bridge) => bridgePosition(bridge, x, z) !== null)
+}
+
+export function nearTravelSurface(x: number, z: number, clearance: number) {
+  return Boolean(nearestTrail(x, z, clearance))
+    || BRIDGES.some((bridge) => bridgePosition(bridge, x, z, clearance) !== null)
+    || roadDistance(x, z) <= TRAFFIC_ROAD.halfWidth + .32 + clearance
+    || (x >= TRAFFIC_ROAD.sidewalkWest - clearance && x <= TRAFFIC_ROAD.sidewalkEast + clearance
+      && Math.abs(z - TRAFFIC_ROAD.sidewalkZ) <= 1.57 + clearance)
 }
 
 export function groundHeight(x: number, z: number) {

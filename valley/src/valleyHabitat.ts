@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Bathymetry, type SubmergedRock } from './valleyAquaticMap'
-import { acrossBridge, LAKE_OUTLINE, onLake, terrainHeight, WATER_LEVEL } from './valleyMap'
+import { acrossBridge, LAKE_OUTLINE, nearTravelSurface, onLake, terrainHeight, WATER_LEVEL } from './valleyMap'
 import type { VoxelMaterials } from './voxelMaterials'
 import { Blocks, randomSource } from './voxelModels'
 
@@ -58,7 +58,7 @@ export function buildHabitat(scene: THREE.Scene, basin: Bathymetry, materials: V
             waterlilies.add(x, WATER_LEVEL + .143, z, .11, .108, .11, '#f1c16b')
           }
         } else reed(x, z, basin.bedAt(x, z), Math.min(.74, depth - .26), false)
-      } else if (!onLake(x, z) && j < 3) {
+      } else if (!onLake(x, z) && j < 3 && !nearTravelSurface(x, z, .52)) {
         const y = terrainHeight(x, z)
         reed(x, z, y, .31 + random() * .55, true)
         if (j % 2 === 0) {

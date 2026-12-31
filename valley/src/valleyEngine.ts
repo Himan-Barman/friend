@@ -6,7 +6,7 @@ import { makeBirds } from './valleyBirds'
 import { makeCelebration } from './valleyCelebration'
 import { makeValleyCharacters, type ValleyAvatar } from './valleyCharacters'
 import type { ValleyTime, ValleyWeather } from './valleyEnvironment'
-import { CHARACTER_PORTRAIT, GATE, groundHeight, GUIDE, HEART, HOME, MEMORY_ROUTE, roomInteractionPoint, ROOMS, SPAWN, TRAFFIC_STOP, WORLD_BOUNDS, type GroundPoint, type RoomId, type ScenicView, type WorldSpot } from './valleyMap'
+import { CHARACTER_PORTRAIT, GATE, groundHeight, GUIDE, HEART, HOME, onHeartIsland, roomAction, roomInteractionPoint, ROOMS, SCENIC_VIEWS, SPAWN, TRAFFIC_STOP, WORLD_BOUNDS, type GroundPoint, type RoomId, type ScenicView, type StoryRoom, type WorldSpot } from './valleyMap'
 import { makeNavigation } from './valleyMovement'
 import { atFriendshipWall } from './valleyPassWall'
 import { recoverPlayer, RUN_SPEED, spawnPlayer, STEP, stepPlayer, WALK_SPEED, type MovePace, type PlayerBody } from './valleyPlayer'
@@ -14,6 +14,7 @@ import { createBikeRide, type RideControl, type RideStatus } from './valleyRide'
 import { atBikeStop, TRAFFIC_ROAD } from './valleyRoadLoop'
 import type { Quality } from './valleySave'
 import { buildValley } from './valleyScenery'
+import { GUIDED_STOPS, guideWaitingPoint, onTourSurface, walkTourRoute, type TourState } from './valleyTour'
 import { createVehicleAudio } from './valleyVehicleAudio'
 import { createWaterAudio } from './valleyWaterAudio'
 import { ATMOSPHERE, makePrecipitation } from './valleyWeather'
@@ -39,9 +40,13 @@ const BIKE_KEYS: Record<string, RideControl | undefined> = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'boost', ShiftRight: 'boost',
 }
 
+const SUN_DIRECTION = new THREE.Vector3(.62, .34, -.71).normalize()
+const MOON_DIRECTION = new THREE.Vector3(.335, .31, -.89).normalize()
+
 function addSky(scene: THREE.Scene) {
   const uniforms = {
     horizon: { value: new THREE.Color('#fac1a1') }, dusk: { value: new THREE.Color('#c588b7') }, zenith: { value: new THREE.Color('#7874aa') },
+    sunDirection: { value: SUN_DIRECTION }, moonDirection: { value: MOON_DIRECTION },
     cloudDetail: { value: 1 }, night: { value: 0 }, overcast: { value: 0 }, clock: { value: 0 },
   }
   const sky = new THREE.Mesh(new THREE.SphereGeometry(260, 30, 16), new THREE.ShaderMaterial({
@@ -57,6 +62,8 @@ function addSky(scene: THREE.Scene) {
       uniform vec3 horizon;
       uniform vec3 dusk;
       uniform vec3 zenith;
+      uniform vec3 sunDirection;
+      uniform vec3 moonDirection;
       uniform float cloudDetail;
       uniform float night;
       uniform float overcast;
@@ -73,7 +80,7 @@ function addSky(scene: THREE.Scene) {
       void main() {
         vec3 skyDirection = normalize(direction);
         float y = skyDirection.y;
-        float alignment = clamp(dot(skyDirection, normalize(vec3(.62, .125, -.77))), -1.0, 1.0);
+        float alignment = clamp(dot(skyDirection, sunDirection), -1.0, 1.0);
         float sunDist = acos(alignment);
         float clear = 1.0 - overcast;
         vec3 color = mix(horizon, dusk, smoothstep(.02, .33, y));
@@ -98,7 +105,7 @@ function addSky(scene: THREE.Scene) {
         float starRadius = mix(.08, .135, seed);
         float star = (1.0 - smoothstep(starRadius * .66, starRadius, max(pixel.x, pixel.y))) * step(.93, seed);
         color = mix(color, vec3(.78, .87, 1.0), star * smoothstep(.045, .29, y) * night * clear * (.61 + seed * .26));
-        float moonDist = acos(clamp(dot(skyDirection, normalize(vec3(.335, .31, -.89))), -1.0, 1.0));
+        float moonDist = acos(clamp(dot(skyDirection, moonDirection), -1.0, 1.0));
         float moonHalo = exp(-moonDist * 18.0) * night * (1.0 - overcast * .71) * (1.0 - veil * .40);
         color += vec3(.12, .21, .39) * moonHalo;
         float moon = (1.0 - smoothstep(.033, .035, moonDist)) * night * (1.0 - overcast * .78) * (1.0 - veil * .32);
@@ -190,7 +197,7 @@ function animateAvatar(avatar: ValleyAvatar, time: number, speed: number, direct
   avatar.head.rotation.x += (headPitch - avatar.head.rotation.x) * turnEase
 }
 
-export function createValley(mount: HTMLDivElement, names: { friendName: string; senderName: string }, callbacks: { onState: (state: ValleyState) => void; onInteract: (spot: WorldSpot, plan?: PlanId) => void; onFailure: () => void; onView: (mode: CameraMode) => void; onMenu: (menu: 'map' | 'controls') => void; onMovement: (pace: MovePace | null) => void; onScenic: (view: ScenicView | null) => void }) {
+export function createValley(mount: HTMLDivElement, names: { friendName: string; senderName: string }, callbacks: { onState: (state: ValleyState) => void; onTour: (state: TourState) => void; onInteract: (spot: WorldSpot, plan?: PlanId, storyPage?: number) => void; onFailure: () => void; onView: (mode: CameraMode) => void; onMenu: (menu: 'map' | 'controls') => void; onMovement: (pace: MovePace | null) => void; onScenic: (view: ScenicView | null) => void }) {
   const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -210,8 +217,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   const hemi = new THREE.HemisphereLight('#ede1fb', '#93817b', 1.02)
   scene.add(hemi)
   const sun = new THREE.DirectionalLight('#ffd4a1', 2.56)
-  sun.position.set(-43, 57, 29)
-  sun.target.position.set(10, 0, -14)
+  sun.position.copy(SUN_DIRECTION).multiplyScalar(96)
   sun.castShadow = true
   sun.shadow.camera.left = -77
   sun.shadow.camera.right = 77
@@ -220,18 +226,37 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   sun.shadow.camera.near = 1
   sun.shadow.camera.far = 192
   sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.bias = -.00024
-  sun.shadow.normalBias = .064
+  sun.shadow.bias = -.00014
+  sun.shadow.normalBias = .035
   scene.add(sun, sun.target)
+  const shadowCenter = new THREE.Vector3()
+  const lightRight = new THREE.Vector3()
+  const lightUp = new THREE.Vector3()
+  const worldUp = new THREE.Vector3(0, 1, 0)
+  let lastShadow = -Infinity
+  let shadowInterval = .050
+  let shadowRadius = 34
+  let lampShadows = false
 
-  const { obstacles, rooms, passFrames, archBeam, lanterns, lanternGlow, birdPerches, clouds, aquatic, road, traffic, surfaceWeather, treeDetails, fallingBlossoms, updatePetals } = buildValley(scene)
+  const { obstacles, rooms, passFrames, storyFrames, archBeam, lanterns, lanternGlow, birdPerches, clouds, aquatic, road, traffic, surfaceWeather, treeDetails, fallingBlossoms, updatePetals } = buildValley(scene, names)
   const view = createValleyCamera(camera, obstacles)
   const planFrames = passFrames.map(({ frame }) => frame)
+  const storyPanels = { letter: storyFrames.letter.map(({ frame }) => frame), terms: storyFrames.terms.map(({ frame }) => frame) }
   const nearbyLights = [new THREE.PointLight('#ffc87d', 17, 8, 2), new THREE.PointLight('#ffc87d', 17, 8, 2)]
+  nearbyLights[0].shadow.mapSize.setScalar(256)
+  nearbyLights[0].shadow.camera.near = .18
+  nearbyLights[0].shadow.bias = -.001
+  nearbyLights[0].shadow.normalBias = .025
   scene.add(...nearbyLights)
+  const locationRoom = (x: number, z: number) => rooms.find(({ room }) => Math.abs(x - room.x) < room.width / 2 && Math.abs(z - room.z) < room.depth / 2)?.room.id
+  const fixtures = lanterns.map((position) => ({ position, room: locationRoom(position.x, position.z) }))
   const { canWalk, findPath } = makeNavigation(obstacles)
+  const onGuidedStep = (x: number, z: number) => onTourSurface(x, z, .04) && canWalk(x, z)
   const body = spawnPlayer()
   const previous = { x: body.x, z: body.z, y: body.y }
+  const guideBody = spawnPlayer()
+  recoverPlayer(guideBody, GUIDE, groundHeight)
+  const guidePrevious = { x: guideBody.x, z: guideBody.z, y: guideBody.y }
   let safePoint: GroundPoint = SPAWN
   const gl = renderer.getContext()
   const flags = gl.getExtension('WEBGL_debug_renderer_info')
@@ -264,15 +289,6 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   himan.group.position.set(GUIDE.x, groundHeight(GUIDE.x, GUIDE.z), GUIDE.z)
   himan.group.rotation.y = Math.atan2(SPAWN.x - GUIDE.x, SPAWN.z - GUIDE.z)
   scene.add(brishti.group, himan.group)
-  const shadowMaterial = new THREE.MeshBasicMaterial({ color: '#3f2e41', transparent: true, opacity: .24, depthWrite: false })
-  const shadowGeometry = new THREE.CircleGeometry(.55, 18)
-  const playerShadow = new THREE.Mesh(shadowGeometry, shadowMaterial)
-  const guideShadow = new THREE.Mesh(shadowGeometry, shadowMaterial)
-  for (const shadow of [playerShadow, guideShadow]) {
-    shadow.rotation.x = -Math.PI / 2
-    shadow.scale.set(1, .80, 1)
-    scene.add(shadow)
-  }
   let portraits: ReturnType<typeof createCharacters> | undefined
   const portraitStage = new THREE.Group()
   portraitStage.visible = false
@@ -295,9 +311,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       avatar.arms[1].rotation.z = .069
       avatar.arms[index].rotation.x = -.070
       avatar.setOutfit(weather, timeOfDay)
-      const shadow = playerShadow.clone()
-      shadow.position.set(x, y + .040, z)
-      portraitStage.add(avatar.group, shadow)
+      portraitStage.add(avatar.group)
     }
   }
 
@@ -336,9 +350,14 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   const groundHit = new THREE.Vector3()
   const pointerNdc = new THREE.Vector2()
   let route: GroundPoint[] = []
+  let roadEntry: GroundPoint[] = []
+  let followingRoad = false
   let guideRoute: GroundPoint[] = []
-  let guideStarted = false
-  let guided = false
+  let tour: TourState | null = null
+  let trail: ReturnType<typeof makeNavigation> | undefined
+  let meetingGuide = false
+  let lastCameraInput = -Infinity
+  let focusGalleryUntil = -Infinity
   let nearby: WorldSpot | null = null
   let nearBike = false
   let indoor: RoomId | null = null
@@ -352,7 +371,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   let worldTime = 0
   let booted = false
   let forceFrame = true
-  let tappedPlan: PlanId | undefined
+  let tappedFrame: { spot: 'pass'; plan: PlanId } | { spot: StoryRoom; page: number } | undefined
   let pointer: { x: number; y: number; id: number; dragging: boolean } | null = null
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -363,7 +382,8 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   }
 
   function goTo(point: GroundPoint) {
-    guided = false
+    pauseTour()
+    clearRoute()
     seated = false
     const x = THREE.MathUtils.clamp(point.x, WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX)
     const z = THREE.MathUtils.clamp(point.z, WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ)
@@ -376,27 +396,79 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     groundMarker.visible = route.length > 0
   }
 
+  function clearRoute() {
+    route = []
+    roadEntry = []
+    followingRoad = false
+  }
+
+  function roadPlan(start: GroundPoint, destination: GroundPoint) {
+    const network = trail ??= makeNavigation(obstacles, onTourSurface)
+    let paved = network.findPath(start, destination)
+    if (paved.length) return { entry: [], paved }
+    const entry = findPath(start, (point) => {
+      if (!network.canWalk(point.x, point.z)) return false
+      paved = network.findPath(point, destination)
+      return paved.length > 0
+    })
+    return entry.length && paved.length ? { entry, paved } : null
+  }
+
+  function goToDestination(point: GroundPoint) {
+    if (ride.active) return false
+    const path = roadPlan(body, point)
+    if (!path) return false
+    pauseTour()
+    resetInput()
+    seated = false
+    setControllerPace(null)
+    route = path.paved
+    roadEntry = path.entry
+    followingRoad = true
+    groundMarker.position.set(point.x, groundHeight(point.x, point.z) + .075, point.z)
+    return true
+  }
+
+  function walkRoad(pace: number) {
+    return roadEntry.length ? walkTourRoute(body, roadEntry, pace, canWalk) : walkTourRoute(body, route, pace, onGuidedStep)
+  }
+
+  function setTour(next: TourState) {
+    tour = next
+    callbacks.onTour(next)
+  }
+
+  function pauseTour(returnToPath = false) {
+    if (tour?.phase !== 'walking') return
+    guideRoute = []
+    clearRoute()
+    guideBody.vx = guideBody.vz = 0
+    setTour({ index: tour.index, phase: 'paused', returnToPath })
+  }
+
   function followHiman() {
-    const room = ROOMS.find(({ id }) => id === 'memory')!
-    const destination = roomInteractionPoint(room)
-    if (guideStarted) {
-      goTo(destination)
+    if (ride.active || tour?.phase === 'walking') return
+    const index = !tour || tour.phase === 'complete' ? 0 : tour.index + Number(tour.phase === 'arrived')
+    const { point } = GUIDED_STOPS[index]
+    trail ??= makeNavigation(obstacles, onTourSurface)
+    const guideStart = { x: guideBody.x, z: guideBody.z }
+    const approach = roadPlan(body, guideStart)
+    const leg = trail.findPath(guideStart, point)
+    if (!approach || !leg.length || !body.grounded) {
+      setTour({ index, phase: 'paused', returnToPath: true })
       return
     }
-    guideStarted = true
+    resetInput()
     setControllerPace(null)
-    guided = true
     seated = false
-    function throughStops(start: GroundPoint, stops: GroundPoint[]) {
-      return stops.flatMap((stop) => {
-        const segment = findPath(start, stop)
-        start = segment.at(-1) ?? start
-        return segment
-      })
-    }
-    guideRoute = throughStops(himan.group.position, MEMORY_ROUTE)
-    route = throughStops(body, [...MEMORY_ROUTE, destination])
-    groundMarker.position.set(destination.x, groundHeight(destination.x, destination.z) + .075, destination.z)
+    meetingGuide = approach.entry.length > 0 || approach.paved.some((stop) => Math.hypot(stop.x - body.x, stop.z - body.z) > 1.8)
+    const wait = guideWaitingPoint(point, trail.canWalk)
+    guideRoute = [...leg, ...trail.findPath(point, wait)]
+    route = [...approach.paved, ...leg]
+    roadEntry = approach.entry
+    followingRoad = true
+    groundMarker.position.set(point.x, groundHeight(point.x, point.z) + .075, point.z)
+    setTour({ index, phase: 'walking' })
   }
 
   function planUnderRay() {
@@ -404,28 +476,38 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     return passFrames.find(({ frame }) => frame === hit?.object)?.plan
   }
 
+  function openSpot(spot: WorldSpot, plan?: PlanId, storyPage?: number) {
+    pauseTour()
+    clearRoute()
+    wave = 1
+    if (spot === 'himan') guideWave = 1.7
+    if (spot === 'pass' && nearby === 'pass' && !plan) {
+      raycaster.setFromCamera(pointerNdc.set(0, 0), camera)
+      plan = planUnderRay()
+    }
+    callbacks.onInteract(spot, plan, storyPage)
+  }
+
   function interact(plan?: PlanId) {
-    if (paused || ride.active || !body.grounded) return
+    if (paused || ride.active) return
+    const action = roomAction(indoor) ?? (nearby === 'garden' ? 'garden' : null)
+    if (action) {
+      openSpot(action, plan)
+      return
+    }
+    if (!body.grounded) return
     if (atBikeStop(body.x, body.z)) {
+      pauseTour()
       resetInput()
       setControllerPace(null)
-      route = []
-      guided = seated = false
+      clearRoute()
+      seated = false
       ride.mount()
       if (document.pointerLockElement === canvas) document.exitPointerLock()
       sample = -Infinity
       return
     }
-    if (nearby) {
-      route = []
-      wave = 1
-      if (nearby === 'himan') guideWave = 1.7
-      if (nearby === 'pass' && !plan) {
-        raycaster.setFromCamera(pointerNdc.set(0, 0), camera)
-        plan = planUnderRay()
-      }
-      callbacks.onInteract(nearby, plan)
-    }
+    if (nearby) openSpot(nearby)
   }
 
   function leaveBike() {
@@ -459,6 +541,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   }
 
   function orient() {
+    focusGalleryUntil = -Infinity
     view.reset()
     faceView = true
   }
@@ -481,6 +564,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     const movement = MOTION_KEYS[event.code]
     if (movement) {
       event.preventDefault()
+      pauseTour()
       keys.add(movement)
     }
     if (event.code === 'KeyE' && !event.repeat) interact()
@@ -493,7 +577,10 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     }
     if (event.code === 'KeyQ' && !event.repeat) orient()
     if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') running = true
-    if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) { event.preventDefault(); if (!event.repeat) jumpQueued = true }
+    if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
+      event.preventDefault()
+      if (!event.repeat) { pauseTour(); jumpQueued = true }
+    }
     if (event.code === 'KeyV' && !event.repeat) toggleView()
     if (event.code === 'KeyM' && !event.repeat) callbacks.onMenu('map')
     if (event.code === 'Escape' && !event.repeat && !document.pointerLockElement) callbacks.onMenu('controls')
@@ -510,7 +597,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   const canvas = renderer.domElement
   function pointerDown(event: PointerEvent) {
     if (paused || ride.active || view.scenic || document.pointerLockElement === canvas || pointer || event.button !== 0) return
-    tappedPlan = undefined
+    tappedFrame = undefined
     pointer = { x: event.clientX, y: event.clientY, id: event.pointerId, dragging: false }
     canvas.setPointerCapture(event.pointerId)
   }
@@ -524,6 +611,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     pointer.x = event.clientX
     pointer.y = event.clientY
     faceView = true
+    lastCameraInput = performance.now()
     view.turn(dx * .0078 * sensitivity, dy * .0067 * sensitivity)
   }
 
@@ -536,9 +624,14 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       pointerNdc.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
       raycaster.setFromCamera(pointerNdc, camera)
       if (nearby === 'pass' && body.grounded) {
-        tappedPlan = planUnderRay()
-        if (tappedPlan) return
+        const plan = planUnderRay()
+        if (plan) tappedFrame = { spot: 'pass', plan }
+      } else if (indoor === 'terms' || indoor === 'letter') {
+        const [hit] = raycaster.intersectObjects(storyPanels[indoor], false)
+        const story = storyFrames[indoor].find(({ frame }) => frame === hit?.object)
+        if (story) tappedFrame = { spot: indoor, page: story.page }
       }
+      if (tappedFrame) return
       for (let distance = .15; distance <= 175; distance += .58) {
         raycaster.ray.at(distance, groundHit)
         if (groundHit.y > groundHeight(groundHit.x, groundHit.z)) continue
@@ -557,11 +650,12 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     }
   }
 
-  // Let the tap reach the canvas before mounting the plan dialog.
-  function clickPlan() {
-    const plan = tappedPlan
-    tappedPlan = undefined
-    if (plan && nearby === 'pass') interact(plan)
+  // Let the tap reach the canvas before mounting the dialog.
+  function clickFrame() {
+    const frame = tappedFrame
+    tappedFrame = undefined
+    if (frame?.spot === 'pass' && nearby === 'pass') interact(frame.plan)
+    if (frame && frame.spot !== 'pass' && indoor === frame.spot && !paused) openSpot(frame.spot, undefined, frame.page)
   }
 
   function onWheel(event: WheelEvent) {
@@ -589,14 +683,15 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     resolution = maximumScale
     frames = elapsedFrames = 0
     renderer.setPixelRatio(resolution)
-    renderer.shadowMap.enabled = !low
     skyState.cloudDetail.value = Number(!low)
     lowSurfaces.setEnabled(low)
-    if (low) scene.remove(...nearbyLights)
-    else scene.add(...nearbyLights)
+    shadowInterval = low ? .13 : profile === 'medium' ? .067 : .038
+    shadowRadius = low ? 24 : profile === 'medium' ? 34 : 45
+    lampShadows = profile === 'high' || profile === 'ultra'
+    nearbyLights[0].castShadow = lampShadows && timeOfDay === 'night'
     sun.shadow.map?.dispose()
     sun.shadow.map = null
-    sun.shadow.mapSize.setScalar(profile === 'ultra' ? 3072 : profile === 'high' ? 2048 : 1024)
+    sun.shadow.mapSize.setScalar(low ? 512 : profile === 'ultra' ? 3072 : profile === 'high' ? 2048 : 1024)
     renderer.shadowMap.needsUpdate = true
     camera.far = low ? 326 : 420
     density = low ? .24 : profile === 'medium' ? .61 : 1
@@ -628,7 +723,8 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     hemi.intensity = mode.ambient
     sun.color.set(mode.sun)
     sun.intensity = mode.direct
-    sun.position.set(night ? 34 : -43, 57, night ? -32 : 29)
+    sun.shadow.intensity = weather === 'rainy' ? .65 : .95
+    nearbyLights[0].castShadow = lampShadows && night
     surfaceWeather.snow.value = Number(weather === 'winter')
     surfaceWeather.wet.value = Number(weather === 'rainy')
     aquatic.setEnvironment(weather, timeOfDay)
@@ -640,10 +736,6 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     portraits?.himan.setOutfit(weather, timeOfDay)
     lanternGlow.opacity = night ? .95 : weather === 'rainy' ? .80 : .63
     lanternGlow.size = night ? 3.1 : 2.25
-    for (const light of nearbyLights) {
-      light.intensity = night ? 31 : 17
-      light.distance = night ? 12 : 8
-    }
     clouds.visible = !night && weather === 'normal'
     renderer.shadowMap.needsUpdate = true
     forceFrame = true
@@ -675,6 +767,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
 
   function pointerLook(event: MouseEvent) {
     if (paused || document.pointerLockElement !== canvas) return
+    lastCameraInput = performance.now()
     view.turn(event.movementX * .0035 * sensitivity, event.movementY * .0035 * sensitivity)
   }
 
@@ -708,29 +801,71 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   }
 
   function updateNearbyLights(observer: THREE.Vector3) {
-    let first = Infinity; let second = Infinity
-    for (const fixture of lanterns) {
-      const distance = fixture.distanceToSquared(observer)
+    const room = locationRoom(observer.x, observer.z)
+    const night = timeOfDay === 'night'
+    const range = night ? 11 : 7.5
+    const closest: THREE.Vector3[] = []
+    let first = range ** 2, second = first
+    for (const fixture of fixtures) {
+      if (fixture.room !== room) continue
+      const distance = fixture.position.distanceToSquared(observer)
       if (distance < first) {
         second = first; first = distance
-        nearbyLights[1].position.copy(nearbyLights[0].position)
-        nearbyLights[0].position.copy(fixture)
+        closest[1] = closest[0]
+        closest[0] = fixture.position
       } else if (distance < second) {
         second = distance
-        nearbyLights[1].position.copy(fixture)
+        closest[1] = fixture.position
       }
     }
+    nearbyLights.forEach((light, index) => {
+      const fixture = closest[index]
+      light.distance = range
+      light.intensity = fixture ? (night ? 29 : 14) : 0
+      if (fixture) light.position.copy(fixture)
+    })
     if (Number.isFinite(detailDistance)) for (const tile of treeDetails.children) {
       if (tile instanceof THREE.InstancedMesh && tile.boundingSphere) tile.visible = tile.boundingSphere.center.distanceToSquared(camera.position) < (portrait ? detailDistance * .82 : detailDistance) ** 2
     }
   }
 
+  function updateShadowMap(scenic: boolean) {
+    if (!renderer.shadowMap.needsUpdate && worldTime - lastShadow < shadowInterval) return
+    lastShadow = worldTime
+    const shot = scenic && SCENIC_VIEWS.find(({ id }) => id === view.scenic)
+    const wide = shot && (shot.id === 'valley' || shot.id === 'road-loop' || shot.id === 'pavilion')
+    const radius = wide ? Math.max(80, shadowRadius * 1.8) : shadowRadius
+    if (shot) shadowCenter.fromArray(shot.target)
+    else if (ride.active) shadowCenter.copy(brishti.group.position)
+    else shadowCenter.set(body.x, body.y + 1, body.z)
+
+    const direction = timeOfDay === 'night' ? MOON_DIRECTION : SUN_DIRECTION
+    lightRight.crossVectors(worldUp, direction).normalize()
+    lightUp.crossVectors(direction, lightRight)
+    const texel = radius * 2 / sun.shadow.mapSize.x
+    for (const axis of [lightRight, lightUp]) {
+      const coord = shadowCenter.dot(axis)
+      shadowCenter.addScaledVector(axis, Math.round(coord / texel) * texel - coord)
+    }
+    sun.target.position.copy(shadowCenter)
+    sun.position.copy(shadowCenter).addScaledVector(direction, 96)
+    if (sun.shadow.camera.right !== radius) {
+      sun.shadow.camera.left = sun.shadow.camera.bottom = -radius
+      sun.shadow.camera.right = sun.shadow.camera.top = radius
+      sun.shadow.camera.updateProjectionMatrix()
+    }
+    renderer.shadowMap.needsUpdate = true
+  }
+
   function nearSpot(position: GroundPoint, roomId: RoomId | null): WorldSpot | null {
+    if (onHeartIsland(position.x, position.z)) return 'garden'
+    if (roomId === 'garden') return null
     if (roomId) {
       if (roomId === 'home' && atFriendshipWall(position)) return 'pass'
       const target = roomInteractionPoint(ROOMS.find(({ id }) => id === roomId)!)
       return Math.hypot(position.x - target.x, position.z - target.z) <= 3.45 ? roomId : null
     }
+    if (tour?.phase === 'walking') return null
     const guidePosition = himan.group.position
     const dx = guidePosition.x - position.x
     const dz = guidePosition.z - position.z
@@ -771,7 +906,6 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       const pose = ride.update(delta, worldTime, camera, reducedMotion, weather === 'rainy' ? .91 : weather === 'winter' ? .83 : 1)
       brishti.group.visible = himan.group.visible = true
       playerName.visible = guideName.visible = findMarker.visible = objectMarker.visible = groundMarker.visible = false
-      playerShadow.visible = guideShadow.visible = false
       if (!archBeam.visible) {
         archBeam.visible = true
         renderer.shadowMap.needsUpdate = true
@@ -785,7 +919,6 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       renderWorld(delta, scenic)
       return
     }
-    playerShadow.visible = guideShadow.visible = true
     const pressed = (key: MoveKey) => Number(keys.has(key))
     const activePace = focused ? controllerPace : null
     const wantsRun = activePace ? activePace === 'run' : running
@@ -797,20 +930,43 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     if (playing) stepBank += delta
     while (stepBank >= STEP) {
       previous.x = body.x; previous.y = body.y; previous.z = body.z
+      guidePrevious.x = guideBody.x; guidePrevious.y = guideBody.y; guidePrevious.z = guideBody.z
       relative.set(0, 0)
+      if (lateral || forward || jumpQueued) { pauseTour(); clearRoute() }
+      if (tour?.phase === 'walking' && trail) {
+        const gap = Math.hypot(guideBody.x - body.x, guideBody.z - body.z)
+        if (meetingGuide && !roadEntry.length && gap < 1.85) meetingGuide = false
+        const guidePace = !meetingGuide && gap < 4.35 ? 4.15 : 0
+        const playerPace = meetingGuide || guideRoute.length === 0 || gap > 1.55 ? 4.70 : 0
+        if (!walkTourRoute(guideBody, guideRoute, guidePace, onGuidedStep) || !walkRoad(playerPace)) pauseTour(true)
+        else if (!route.length && !roadEntry.length && !guideRoute.length) {
+          body.vx = body.vz = guideBody.vx = guideBody.vz = 0
+          followingRoad = false
+          setTour({ index: tour.index, phase: tour.index === GUIDED_STOPS.length - 1 ? 'complete' : 'arrived' })
+          guideWave = 1.1
+        }
+        stepBank -= STEP
+        continue
+      }
+      guideBody.vx = guideBody.vz = 0
+      if (followingRoad && body.grounded) {
+        if (!walkRoad(indoor ? 4.65 : 6.3) || (!roadEntry.length && !route.length)) {
+          clearRoute()
+          body.vx = body.vz = 0
+        }
+        stepBank -= STEP
+        continue
+      }
       let speed = wantsRun ? RUN_SPEED : WALK_SPEED
       if (lateral || forward) {
-        route = []
-        guided = false
         seated = false
         relative.set(lateral * Math.cos(view.yaw) - forward * Math.sin(view.yaw), -lateral * Math.sin(view.yaw) - forward * Math.cos(view.yaw))
-      } else if (route.length) {
+      } else if (!followingRoad && route.length) {
         if (Math.hypot(route[0].x - body.x, route[0].z - body.z) < .25) route.shift()
         const stop = route[0]
-        const waiting = guided && guideRoute.length && Math.hypot(guidePosition.x - body.x, guidePosition.z - body.z) < 1.92
-        if (stop && !waiting) {
+        if (stop) {
           if (canWalk(stop.x, stop.z)) relative.set(stop.x - body.x, stop.z - body.z).normalize()
-          speed = Math.min(guided ? 6.7 : 8.2, Math.hypot(stop.x - body.x, stop.z - body.z) * 13)
+          speed = Math.min(8.2, Math.hypot(stop.x - body.x, stop.z - body.z) * 13)
         }
       }
       if (jumpQueued) seated = false
@@ -820,9 +976,10 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       stepBank -= STEP
     }
     if (!Number.isFinite(body.y) || body.y < -3 || !canWalk(body.x, body.z)) {
+      pauseTour(true)
       recoverPlayer(body, safePoint, groundHeight)
       Object.assign(previous, body)
-      route = []
+      clearRoute()
     } else if (body.grounded) {
       safePoint = { x: body.x, z: body.z }
     }
@@ -831,27 +988,18 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     position.set(THREE.MathUtils.lerp(previous.x, body.x, alpha), THREE.MathUtils.lerp(previous.y, body.y, alpha), THREE.MathUtils.lerp(previous.z, body.z, alpha))
     const moving = Math.hypot(body.vx, body.vz)
     if (moving > .18) relative.set(body.vx, body.vz)
-    groundMarker.visible = route.length > 0
+    groundMarker.visible = roadEntry.length > 0 || route.length > 0
     animateAvatar(brishti, worldTime, moving, relative, delta, position.y, body, { yaw: view.yaw + Math.PI, pitch: view.pitch, faceView }, seated, wave)
     brishti.animateDetails(worldTime, moving, reducedMotion, seated)
     wave = Math.max(0, wave - delta)
     guideWave = Math.max(0, guideWave - delta)
 
-    guideDirection.set(0, 0)
-    if (playing && guideRoute.length) {
-      const target = guideRoute[0]
-      const distanceToStop = Math.hypot(target.x - guidePosition.x, target.z - guidePosition.z)
-      if (distanceToStop < .19) {
-        guideRoute.shift()
-      } else {
-        guideDirection.set(target.x - guidePosition.x, target.z - guidePosition.z).normalize()
-        const guideStride = Math.min(delta * 4.6, distanceToStop)
-        guidePosition.x += guideDirection.x * guideStride
-        guidePosition.z += guideDirection.y * guideStride
-      }
-    }
-    animateAvatar(himan, worldTime, guideDirection.length() * 4.6, guideDirection, delta, groundHeight(guidePosition.x, guidePosition.z), undefined, undefined, false, guideWave)
-    himan.animateDetails(worldTime, guideDirection.length() * 4.6, reducedMotion)
+    guidePosition.set(THREE.MathUtils.lerp(guidePrevious.x, guideBody.x, alpha), THREE.MathUtils.lerp(guidePrevious.y, guideBody.y, alpha), THREE.MathUtils.lerp(guidePrevious.z, guideBody.z, alpha))
+    guideDirection.set(playing ? guideBody.vx : 0, playing ? guideBody.vz : 0)
+    const guideSpeed = guideDirection.length()
+    const faceBrishti = guideSpeed < .18 && Math.hypot(position.x - guidePosition.x, position.z - guidePosition.z) < 6
+    animateAvatar(himan, worldTime, guideSpeed, guideDirection, delta, guidePosition.y, guideBody, { yaw: Math.atan2(position.x - guidePosition.x, position.z - guidePosition.z), pitch: 0, faceView: faceBrishti }, false, guideWave)
+    himan.animateDetails(worldTime, guideSpeed, reducedMotion)
 
     let currentRoom: RoomId | null = null
     for (const entry of rooms) {
@@ -861,13 +1009,18 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       if ('lighting' in entry && entry.lighting) {
         const eye = camera.position
         entry.lighting.visible = inside || (Math.abs(eye.x - room.x) < room.width / 2 && Math.abs(eye.z - room.z) < room.depth / 2 && eye.y < groundHeight(room.x, room.z) + 4.45)
+        entry.lighting.castShadow = lampShadows && entry.lighting.visible
       }
-      const approach = Math.abs(position.x - room.x) < 2.7 && Math.abs(position.z - room.z - room.depth / 2) < 3.2
+      const approach = [position, guidePosition].some((actor) => Math.abs(actor.x - room.x) < 2.7 && Math.abs(actor.z - room.z - room.depth / 2) < 3.2)
       leaves.forEach((leaf, index) => {
         leaf.rotation.y = THREE.MathUtils.lerp(leaf.rotation.y, approach ? (index ? -1 : 1) * 1.46 : 0, 1 - Math.exp(-delta * 10))
       })
     }
     const currentSpot = nearSpot(position, currentRoom)
+    const canAutoLook = playing && now - lastCameraInput > 3500 && view.mode === 'third person'
+    const storyRoom = currentRoom === 'terms' || currentRoom === 'letter' ? currentRoom : null
+    const enteringGallery = (storyRoom && indoor !== storyRoom) || (currentSpot === 'pass' && nearby !== 'pass')
+    if (enteringGallery && canAutoLook) focusGalleryUntil = now + 2400
     const canBoard = atBikeStop(body.x, body.z)
     if (currentSpot !== nearby || currentRoom !== indoor || nearBike !== canBoard || grounded !== body.grounded || now - sample >= 130) {
       indoor = currentRoom
@@ -879,10 +1032,14 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       updateNearbyLights(scenic ? camera.position : position)
     }
 
-    view.update(position, indoor, delta, nearby === 'pass')
-    objectMarker.visible = !scenic && nearby !== null && nearby !== 'himan' && nearby !== 'memory' && nearby !== 'pass'
-    if (currentRoom && objectMarker.visible) {
-      const site = ROOMS.find(({ id }) => id === currentRoom)!
+    const gallery = nearby === 'pass' ? 'pass' : storyRoom
+    const focusGallery = canAutoLook && gallery !== null && now < focusGalleryUntil
+    if (!focusGallery && followingRoad && playing && moving > .3 && now - lastCameraInput > 3500) view.followHeading(body.vx, body.vz, delta)
+    view.update(position, indoor, delta, gallery, focusGallery)
+    objectMarker.visible = !scenic && !gallery && nearby !== null && nearby !== 'himan' && nearby !== 'memory'
+    const markerRoom = nearby === 'garden' ? 'garden' : currentRoom
+    if (markerRoom && objectMarker.visible) {
+      const site = ROOMS.find(({ id }) => id === markerRoom)!
       const z = site.id === 'garden' ? site.z + site.depth / 2 - .71 : site.z - site.depth / 2 + 1.75
       objectMarker.position.set(site.x, groundHeight(site.x, z) + 1.84 + Math.sin(worldTime * 2.5) * .12, z)
       objectMarker.rotation.y = worldTime
@@ -902,11 +1059,9 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       portraits.himan.animateDetails(worldTime, 0, reducedMotion)
     }
     guideName.visible = findMarker.visible = !scenic
-    groundMarker.visible = !scenic && route.length > 0
+    groundMarker.visible = !scenic && (roadEntry.length > 0 || route.length > 0)
     updateNameTag(playerName, playerNameWidth, position)
     updateNameTag(guideName, guideNameWidth, guidePosition)
-    playerShadow.position.set(position.x, groundHeight(position.x, position.z) + .075, position.z)
-    guideShadow.position.set(guidePosition.x, groundHeight(guidePosition.x, guidePosition.z) + .075, guidePosition.z)
     findMarker.position.set(guidePosition.x, guidePosition.y + 3.16 + (reducedMotion ? 0 : Math.sin(worldTime * 2.5) * .17), guidePosition.z)
     findMarker.rotation.y = reducedMotion ? .35 : worldTime * 1.4
     renderWorld(delta, scenic)
@@ -935,6 +1090,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     celebration.update(worldTime)
     clouds.position.x = reducedMotion ? 0 : Math.sin(worldTime * .025) * 11
     sky.position.copy(camera.position)
+    updateShadowMap(scenic)
     renderer.render(scene, camera)
   }
 
@@ -955,7 +1111,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   canvas.addEventListener('pointerup', pointerUp)
   canvas.addEventListener('pointercancel', pointerUp)
   canvas.addEventListener('lostpointercapture', pointerUp)
-  canvas.addEventListener('click', clickPlan)
+  canvas.addEventListener('click', clickFrame)
   canvas.addEventListener('wheel', onWheel, { passive: false })
   canvas.addEventListener('webglcontextlost', contextLost)
   setQuality('auto')
@@ -964,8 +1120,10 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
 
   return {
     goTo,
+    goToDestination,
     followHiman,
     interact,
+    openHome() { if (!paused && body.grounded && nearby === 'home') openSpot('home') },
     leaveBike,
     bikeControl: ride.setControl,
     bikeTilt(value: number) { if (!paused && !document.hidden) ride.setTilt(value) },
@@ -983,12 +1141,21 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
         if (document.pointerLockElement === canvas) document.exitPointerLock()
       }
     },
-    toggleMovement(pace: MovePace) { if (!paused) setControllerPace(controllerPace === pace ? null : pace) },
-    steer(lateral: number, forward: number) { if (!paused && !view.scenic) thumbstick.set(lateral, forward).clampLength(0, 1) },
-    jump() { if (!paused) jumpQueued = true },
+    toggleMovement(pace: MovePace) {
+      if (paused) return
+      pauseTour()
+      setControllerPace(controllerPace === pace ? null : pace)
+    },
+    steer(lateral: number, forward: number) {
+      if (paused || view.scenic) return
+      if (lateral || forward) pauseTour()
+      thumbstick.set(lateral, forward).clampLength(0, 1)
+    },
+    jump() { if (!paused) { pauseTour(); jumpQueued = true } },
     sit() {
+      pauseTour()
       setControllerPace(null)
-      route = []
+      clearRoute()
       seated = true
       recoverPlayer(body, { x: HOME.x - 6.5, z: HOME.z + .56 }, groundHeight)
       Object.assign(previous, body)
@@ -1040,6 +1207,8 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       })
       geometries.forEach((geometry) => geometry.dispose())
       sun.shadow.map?.dispose()
+      nearbyLights.forEach((light) => light.shadow.map?.dispose())
+      for (const room of rooms) if ('lighting' in room) room.lighting?.shadow.map?.dispose()
       renderer.dispose()
       canvas.remove()
     },

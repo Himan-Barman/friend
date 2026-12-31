@@ -9,7 +9,7 @@ function heightMesh(
   x: number, z: number, width: number, depth: number, step: number,
   height: (x: number, z: number) => number,
   tint: (x: number, z: number, y: number) => THREE.Color,
-  material: THREE.Material,
+  material: THREE.Material, castsShadow = false,
 ) {
   const columns = Math.ceil(width / step)
   const rows = Math.ceil(depth / step)
@@ -29,6 +29,7 @@ function heightMesh(
   geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
   const mesh = new THREE.Mesh(geometry, material)
+  mesh.castShadow = castsShadow
   mesh.receiveShadow = true
   return mesh
 }
@@ -103,7 +104,7 @@ export function buildTerrain(scene: THREE.Scene, materials: VoxelMaterials, basi
   const height = (x: number, z: number) => onLake(x, z) ? basin.bedAt(x, z) : terrainHeight(x, z)
 
   for (let x = -127; x < 117; x += 27) for (let z = -135; z < 81; z += 27) {
-    scene.add(heightMesh(x, z, 27, 27, 1.08, height, grassTint, surface))
+    scene.add(heightMesh(x, z, 27, 27, 1.08, height, grassTint, surface, true))
   }
 
   const rock = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .99 })
@@ -149,6 +150,6 @@ export function buildTerrain(scene: THREE.Scene, materials: VoxelMaterials, basi
       }
       return -.7 + section * Math.max(0, elevation + 4.4 * Math.sin(x * .19 + z * .15) + 3.2 * Math.sin(x * .44 - z * .19))
     }
-    scene.add(heightMesh(-328, range.z, 675, range.depth, 4.75, mountain, tint, rock))
+    scene.add(heightMesh(-328, range.z, 675, range.depth, 4.75, mountain, tint, rock, true))
   }
 }
