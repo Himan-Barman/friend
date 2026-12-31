@@ -130,7 +130,6 @@ function getInitialConfig(): PersonalizationConfig {
 
 export function App() {
   const [config] = useState<PersonalizationConfig>(getInitialConfig)
-  const [previewing, setPreviewing] = useState(false)
   const [serverSynced, setServerSynced] = useState(false)
   const [verifyingTime, setVerifyingTime] = useState(
     () => import.meta.env.PROD && Date.now() >= UNLOCK_TARGET_MS
@@ -184,7 +183,7 @@ export function App() {
     }
   }, [])
 
-  const showCountdown = !previewing && (verifyingTime || remainingMs > 0)
+  const showCountdown = verifyingTime || remainingMs > 0
 
   if (showCountdown) {
     return (
@@ -195,7 +194,6 @@ export function App() {
         remainingMs={remainingMs}
         serverSynced={serverSynced}
         verifyingTime={verifyingTime}
-        onPreview={() => setPreviewing(true)}
       />
     )
   }

@@ -1,6 +1,6 @@
 import { Fragment, useState, type RefObject } from 'react'
 import { motion } from 'framer-motion'
-import { Clock, Eye, Flower2, Lock, Sparkles } from 'lucide-react'
+import { Clock, Flower2, Lock, Sparkles } from 'lucide-react'
 import { getCountdownParts } from '../services/newYearClock'
 import { CuteSticker, MochiMascotSticker } from './Stickers'
 import { BouquetDialog } from './BouquetDialog'
@@ -17,7 +17,6 @@ interface NewYearCountdownGateProps {
   remainingMs: number
   serverSynced: boolean
   verifyingTime?: boolean
-  onPreview: () => void
 }
 
 export function NewYearCountdownGate({
@@ -27,7 +26,6 @@ export function NewYearCountdownGate({
   remainingMs,
   serverSynced,
   verifyingTime = false,
-  onPreview,
 }: NewYearCountdownGateProps) {
   const [bouquetOpen, setBouquetOpen] = useState(false)
   const { days, hours, minutes, seconds } = getCountdownParts(remainingMs)
@@ -137,7 +135,7 @@ export function NewYearCountdownGate({
           </div>
         )}
 
-        {/* Clock status and preview controls */}
+        {/* Clock status */}
         <div className="new-year-status relative z-10 pt-0.5 flex flex-col items-center gap-2">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8B738E]">
             <Clock className="w-3.5 h-3.5 text-[#FF6B8B] shrink-0" />
@@ -148,28 +146,17 @@ export function NewYearCountdownGate({
             </span>
           </div>
 
-          <div className="new-year-previews">
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setBouquetOpen(true)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#2D1E2F] bg-[#FFE8F0] px-4 py-2 text-xs font-extrabold text-[#8B294F] shadow-[0_3px_0_#2D1E2F] hover:bg-[#FFD9EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B23363] cursor-pointer transition-colors"
-              >
-                <Flower2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                Open your moonlit bouquet
-              </button>
-
-            )}
+          {import.meta.env.DEV && (
             <button
               type="button"
-              onClick={onPreview}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#5B4794] bg-[#F6F2FF] px-4 py-2 text-xs font-extrabold text-[#5B4794] shadow-[0_3px_0_#5B4794] hover:bg-[#EAE1FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5B4794] cursor-pointer transition-colors"
+              aria-haspopup="dialog"
+              onClick={() => setBouquetOpen(true)}
+              className="new-year-bouquet-preview inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#2D1E2F] bg-[#FFE8F0] px-4 py-2 text-xs font-extrabold text-[#8B294F] shadow-[0_3px_0_#2D1E2F] hover:bg-[#FFD9EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B23363] cursor-pointer transition-colors"
             >
-              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-              Enter Website for Testing
+              <Flower2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Open your moonlit bouquet
             </button>
-          </div>
+          )}
         </div>
       </motion.section>
       {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} onClose={() => setBouquetOpen(false)} />}
