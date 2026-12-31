@@ -4,7 +4,6 @@ import { Clock, Eye, Flower2, Lock, Sparkles } from 'lucide-react'
 import { getCountdownParts } from '../services/newYearClock'
 import { CuteSticker, MochiMascotSticker } from './Stickers'
 import { BouquetDialog } from './BouquetDialog'
-import { PortalEditionLink } from './PortalEditionLink'
 import './NewYearCountdownGate.css'
 
 function padTwo(value: number): string {
@@ -18,8 +17,7 @@ interface NewYearCountdownGateProps {
   remainingMs: number
   serverSynced: boolean
   verifyingTime?: boolean
-  allowDevBypass?: boolean
-  onDevBypass?: () => void
+  onPreview: () => void
 }
 
 export function NewYearCountdownGate({
@@ -29,8 +27,7 @@ export function NewYearCountdownGate({
   remainingMs,
   serverSynced,
   verifyingTime = false,
-  allowDevBypass = false,
-  onDevBypass,
+  onPreview,
 }: NewYearCountdownGateProps) {
   const [bouquetOpen, setBouquetOpen] = useState(false)
   const { days, hours, minutes, seconds } = getCountdownParts(remainingMs)
@@ -52,7 +49,6 @@ export function NewYearCountdownGate({
         backgroundSize: '100% 100%, 100% 100%, 24px 24px',
       }}
     >
-      <header className="portal-edition-corner"><PortalEditionLink /></header>
       <motion.section
         initial={{ opacity: 0, y: 18, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -93,11 +89,11 @@ export function NewYearCountdownGate({
               : `Hold On, ${friendName}! Unlocks at Midnight ✨`}
           </h1>
           <p className="text-xs sm:text-sm font-semibold text-[#6E5A6F] max-w-md mx-auto leading-relaxed">
-            Your BestiePass™ 2027 surprise is sealed until{' '}
+            Your BestiePass™ 2027 surprise opens at{' '}
             <span className="text-[#2D1E2F] font-extrabold">
               Jan 1, 2027 at 00:00
             </span>
-            . Come back when the countdown hits zero! 💖
+            . 💖
           </p>
         </div>
 
@@ -141,7 +137,7 @@ export function NewYearCountdownGate({
           </div>
         )}
 
-        {/* Clock status and local preview controls */}
+        {/* Clock status and preview controls */}
         <div className="new-year-status relative z-10 pt-0.5 flex flex-col items-center gap-2">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#8B738E]">
             <Clock className="w-3.5 h-3.5 text-[#FF6B8B] shrink-0" />
@@ -152,8 +148,8 @@ export function NewYearCountdownGate({
             </span>
           </div>
 
-          {import.meta.env.DEV && (
-            <div className="new-year-previews">
+          <div className="new-year-previews">
+            {import.meta.env.DEV && (
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -164,18 +160,16 @@ export function NewYearCountdownGate({
                 Open your moonlit bouquet
               </button>
 
-              {allowDevBypass && onDevBypass && (
-                <button
-                  type="button"
-                  onClick={onDevBypass}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F2FF] hover:bg-[#EAE1FF] text-[#5B4794] border border-[#D7CCFF] text-[11px] font-extrabold cursor-pointer transition-colors"
-                >
-                  <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Preview Website (Local Dev Only)
-                </button>
-              )}
-            </div>
-          )}
+            )}
+            <button
+              type="button"
+              onClick={onPreview}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-[#5B4794] bg-[#F6F2FF] px-4 py-2 text-xs font-extrabold text-[#5B4794] shadow-[0_3px_0_#5B4794] hover:bg-[#EAE1FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5B4794] cursor-pointer transition-colors"
+            >
+              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Enter Website for Testing
+            </button>
+          </div>
         </div>
       </motion.section>
       {import.meta.env.DEV && bouquetOpen && <BouquetDialog timeRef={bouquetTimeRef} onClose={() => setBouquetOpen(false)} />}

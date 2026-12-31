@@ -130,7 +130,7 @@ function getInitialConfig(): PersonalizationConfig {
 
 export function App() {
   const [config] = useState<PersonalizationConfig>(getInitialConfig)
-  const [devBypassed, setDevBypassed] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
   const [serverSynced, setServerSynced] = useState(false)
   const [verifyingTime, setVerifyingTime] = useState(
     () => import.meta.env.PROD && Date.now() >= UNLOCK_TARGET_MS
@@ -191,10 +191,9 @@ export function App() {
     }
   }, [])
 
-  const isBypassed = import.meta.env.DEV && devBypassed
-  const isLocked = !isBypassed && (verifyingTime || remainingMs > 0)
+  const showCountdown = !previewing && (verifyingTime || remainingMs > 0)
 
-  if (isLocked) {
+  if (showCountdown) {
     return (
       <NewYearCountdownGate
         friendName={config.friendName}
@@ -203,12 +202,7 @@ export function App() {
         remainingMs={remainingMs}
         serverSynced={serverSynced}
         verifyingTime={verifyingTime}
-        allowDevBypass={import.meta.env.DEV}
-        onDevBypass={() => {
-          if (import.meta.env.DEV) {
-            setDevBypassed(true)
-          }
-        }}
+        onPreview={() => setPreviewing(true)}
       />
     )
   }
