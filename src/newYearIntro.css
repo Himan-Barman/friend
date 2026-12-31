@@ -37,7 +37,7 @@
   transform: translateY(14px);
   text-shadow: 0 2px 21px #1b1029, 0 5px 39px #0b0819;
 }
-.new-year-intro[data-playing='true'] .new-year-intro__greeting { animation: new-year-title 1.15s 13.05s cubic-bezier(.21,.66,.25,1) both; }
+.new-year-intro[data-playing='true'] .new-year-intro__greeting { animation: new-year-title 1.15s 5.15s cubic-bezier(.21,.66,.25,1) both; }
 @keyframes new-year-title { to { opacity: 1; transform: translateY(0); } }
 .new-year-intro h1 {
   margin: 0;
@@ -51,6 +51,7 @@
   -webkit-text-stroke: .028em #33233f;
   text-shadow: 0 .042em #ba8263, 0 .075em #99634f, -.032em .108em #694257, -.055em .145em #382a48, 0 .17em .18em #100b1bdb;
 }
+.new-year-intro__bro { color: #ffb5c9; text-transform: none; }
 .new-year-intro__year {
   display: flex;
   align-items: center;
@@ -68,7 +69,7 @@
   height: 7px;
   background: repeating-linear-gradient(90deg, #f5cf978f 0 4px, transparent 4px 8px) left center / 100% 3px no-repeat;
 }
-.new-year-intro__skip, .new-year-intro__sound {
+.new-year-intro__continue, .new-year-intro__sound {
   position: absolute;
   right: max(20px, env(safe-area-inset-right));
   bottom: max(21px, calc(env(safe-area-inset-bottom) + 10px));
@@ -87,9 +88,11 @@
 .new-year-intro__sound::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-inline-end: 8px; border-radius: 50%; background: #ad92a6; vertical-align: .1em; }
 .new-year-intro__sound[aria-pressed='true'] { color: #ffe0a1; border-color: #efc59cbb; background: #34253a; }
 .new-year-intro__sound[aria-pressed='true']::before { background: #ffd583; box-shadow: 0 0 9px #ffc76c; }
-.new-year-intro__skip span { margin-inline-start: .28rem; color: #f7d6ae; }
-.new-year-intro__skip:hover, .new-year-intro__sound:hover { background: #302139; border-color: #f7d6ae; }
-.new-year-intro__skip:focus-visible, .new-year-intro__sound:focus-visible { outline: 2px solid #f7d6ae; outline-offset: 3px; }
+.new-year-intro__continue { background: #ffe0ae; color: #342139; border-color: #ffeacd; box-shadow: 0 2px 22px #ffbf7740; }
+.new-year-intro__continue span { margin-inline-start: .28rem; }
+.new-year-intro__continue:hover { background: #fff1d8; }
+.new-year-intro__sound:hover { background: #302139; border-color: #f7d6ae; }
+.new-year-intro__continue:focus-visible, .new-year-intro__sound:focus-visible { outline: 2px solid #f7d6ae; outline-offset: 3px; }
 .new-year-intro[data-still='true'], .new-year-intro[data-still='true']::backdrop { transition-duration: .27s; }
 .new-year-intro[data-still='true'] .new-year-intro__greeting { opacity: 1; transform: none; animation: none; }
 @media (max-width: 640px) {

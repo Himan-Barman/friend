@@ -13,6 +13,17 @@ export interface FireworkCue {
 }
 
 export const SHOW_SECONDS = 16.8
+const LOOP_START = 3.15
+export const LOOP_SECONDS = SHOW_SECONDS - LOOP_START
+
+export function showCycleAt(elapsed: number) {
+  return Math.max(0, Math.floor((elapsed - LOOP_START) / LOOP_SECONDS))
+}
+
+export function showTimeAt(elapsed: number) {
+  return elapsed - showCycleAt(elapsed) * LOOP_SECONDS
+}
+
 const GOLD = '#ffb85e', PEARL = '#fff0ba', ROSE = '#ff649c', LILAC = '#b199ff', ICE = '#70dfdb'
 const shots: readonly [number, number, number, number, FireworkShape, number, string, string][] = [
   [5.48, -19, 24, -66, 'chrysanthemum', 11.4, GOLD, PEARL],

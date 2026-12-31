@@ -1,7 +1,7 @@
 import '@fontsource-variable/pixelify-sans'
 import { createNewYearFireworks } from './newYearFireworks'
 import { createNewYearAudio } from './newYearAudio'
-import { SHOW_SECONDS } from './newYearScore'
+import { showTimeAt } from './newYearScore'
 import './newYearIntro.css'
 
 export function startNewYearIntro(editionArrival: boolean) {
@@ -24,10 +24,10 @@ export function startNewYearIntro(editionArrival: boolean) {
     <div class="new-year-intro__shade" aria-hidden="true"></div>
     <div class="new-year-intro__greeting">
       <p class="new-year-intro__year">2027</p>
-      <h1 id="new-year-intro-title" tabindex="-1">Happy New Year</h1>
+      <h1 id="new-year-intro-title" tabindex="-1">Happy New Year <span class="new-year-intro__bro">bro</span></h1>
     </div>
     <button type="button" class="new-year-intro__sound" aria-pressed="false">Fireworks sound</button>
-    <button type="button" class="new-year-intro__skip">Skip intro <span aria-hidden="true">→</span></button>`
+    <button type="button" class="new-year-intro__continue">Continue <span aria-hidden="true">→</span></button>`
 
   document.body.append(stage)
   stage.showModal()
@@ -37,10 +37,9 @@ export function startNewYearIntro(editionArrival: boolean) {
   const video = stage.querySelector('video')!
   const fallback = stage.querySelector<HTMLCanvasElement>('.new-year-intro__fallback')!
   const soundButton = stage.querySelector<HTMLButtonElement>('.new-year-intro__sound')!
-  const skipButton = stage.querySelector<HTMLButtonElement>('.new-year-intro__skip')!
+  const continueButton = stage.querySelector<HTMLButtonElement>('.new-year-intro__continue')!
   const paint = createNewYearFireworks(fallback)
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !paint
-  const duration = still ? 2250 : SHOW_SECONDS * 1000
   const fade = still ? 270 : 620
   if (still) {
     stage.dataset.still = 'true'
@@ -50,7 +49,6 @@ export function startNewYearIntro(editionArrival: boolean) {
 
   return new Promise<void>((reveal) => {
     let frame = 0
-    let endTimer = 0
     let fadeTimer = 0
     let started = 0
     let frameTime = -Infinity
@@ -78,18 +76,16 @@ export function startNewYearIntro(editionArrival: boolean) {
     }
 
     function startVideo() {
-      if (tryingVideo || disposed || closing || time() > 13.5 || !video.canPlayType('video/webm; codecs="vp8"')) return
+      if (tryingVideo || disposed || closing || !video.canPlayType('video/webm; codecs="vp8"')) return
       tryingVideo = true
       video.muted = true
       video.addEventListener('loadedmetadata', () => {
         if (closing || disposed) return
-        video.currentTime = Math.min(video.duration, time() + .05)
+        video.currentTime = Math.min(video.duration, showTimeAt(time()))
         void video.play().catch(() => { /* Keep the real-time or Canvas show underneath. */ })
       }, { once: true })
       video.addEventListener('playing', () => {
         if (closing || disposed) return
-        const elapsed = time()
-        if (!video.seeking && Math.abs(video.currentTime - elapsed) > .40) video.currentTime = Math.min(video.duration, elapsed + .05)
         const current = film
         film = undefined
         stage.dataset.renderer = 'video'
@@ -97,6 +93,7 @@ export function startNewYearIntro(editionArrival: boolean) {
         if (current) window.setTimeout(() => current.dispose(), 80)
       })
       video.addEventListener('waiting', () => { if (!closing && stage.dataset.renderer === 'video') stage.dataset.renderer = 'canvas' })
+      video.addEventListener('ended', () => { if (!closing && stage.dataset.renderer === 'video') stage.dataset.renderer = 'canvas' })
       video.addEventListener('error', () => { if (!closing && stage.dataset.renderer === 'video') stage.dataset.renderer = 'canvas' })
       video.src = `${art}.webm`
       video.load()
@@ -135,18 +132,17 @@ export function startNewYearIntro(editionArrival: boolean) {
 
     function onSoundGesture(event: Event) {
       if (soundEnabled || !(event.target instanceof Node)) return
-      if (!soundButton.contains(event.target) && !skipButton.contains(event.target)) void startSound()
+      if (!soundButton.contains(event.target) && !continueButton.contains(event.target)) void startSound()
     }
 
     function finish() {
       if (disposed) return
       disposed = true
       if (!closing) reveal()
-      window.clearTimeout(endTimer)
       window.clearTimeout(fadeTimer)
       window.cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', visibilityChanged)
-      window.removeEventListener('pagehide', finish)
+      window.removeEventListener('pagehide', pageHidden)
       window.removeEventListener('resize', drawStill)
       filmCanvas.removeEventListener('webglcontextlost', onContextLost)
       if (stage.open) stage.close()
@@ -157,26 +153,35 @@ export function startNewYearIntro(editionArrival: boolean) {
       if (film) window.setTimeout(releaseFilm, 0)
     }
 
+    function pageHidden(event: PageTransitionEvent) { if (!event.persisted) finish() }
+
     function dismiss() {
       if (closing) return
       closing = true
       stage.dataset.leaving = 'true'
       document.removeEventListener('visibilitychange', visibilityChanged)
-      window.clearTimeout(endTimer)
       window.cancelAnimationFrame(frame)
       audio?.dispose()
       soundButton.disabled = true
+      continueButton.disabled = true
       reveal()
       fadeTimer = window.setTimeout(finish, fade)
     }
 
     function draw(now: number) {
       const elapsed = (now - started) / 1000
+      const phase = showTimeAt(elapsed)
       if (elapsed > 2.65) delete stage.dataset.booting
+      if (tryingVideo && !video.seeking && Number.isFinite(video.duration) && phase < video.duration) {
+        if (video.ended || Math.abs(video.currentTime - phase) > .45) {
+          video.currentTime = phase
+          if (video.paused) void video.play().catch(() => { /* Keep the Canvas show underneath. */ })
+        }
+      }
       if (stage.dataset.renderer !== 'video' && now - frameTime > (film ? 12 : 27)) {
         if (film) {
           try {
-            const quality = film.render(elapsed)
+            const quality = film.render(phase)
             if (quality !== undefined) {
               const tier = ['low', 'medium', 'high'][quality.tier]
               if (stage.dataset.quality !== tier) stage.dataset.quality = tier
@@ -188,7 +193,7 @@ export function startNewYearIntro(editionArrival: boolean) {
             }
           } catch { releaseFilm(); startVideo() }
         }
-        if (!film) paint?.(elapsed)
+        if (!film) paint?.(phase)
         frameTime = now
       }
       frame = window.requestAnimationFrame(draw)
@@ -216,27 +221,25 @@ export function startNewYearIntro(editionArrival: boolean) {
           if (!film) startVideo()
         }).catch(startVideo)
       }
-      endTimer = window.setTimeout(dismiss, duration - fade)
     }
 
     function visibilityChanged() {
       if (document.hidden) { audio?.setMuted(true); return }
       if (!started) { begin(); return }
-      if (time() >= (duration - fade) / 1000) { dismiss(); return }
       void startSound()
     }
 
-    skipButton.addEventListener('click', dismiss)
+    continueButton.addEventListener('click', dismiss)
     soundButton.addEventListener('click', toggleSound)
     if (!soundButton.hidden) {
       stage.addEventListener('click', onSoundGesture)
       stage.addEventListener('keydown', onSoundGesture)
     }
-    stage.addEventListener('cancel', (event) => { event.preventDefault(); dismiss() })
+    stage.addEventListener('cancel', (event) => event.preventDefault())
     filmCanvas.addEventListener('webglcontextlost', onContextLost)
     document.addEventListener('visibilitychange', visibilityChanged)
     if (still) window.addEventListener('resize', drawStill)
-    window.addEventListener('pagehide', finish)
+    window.addEventListener('pagehide', pageHidden)
     begin()
   })
 }

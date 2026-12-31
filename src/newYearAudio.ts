@@ -1,4 +1,4 @@
-import { SHOW_CUES, type FireworkCue, type Position } from './newYearScore'
+import { LOOP_SECONDS, SHOW_CUES, showCycleAt, type FireworkCue, type Position } from './newYearScore'
 
 // Real firework field recordings, published under CC0.
 const burstFiles = [
@@ -41,11 +41,16 @@ export function createNewYearAudio(readTime: () => number, spread: number) {
   master.gain.value = 0
   master.connect(dynamics).connect(context.destination)
   let clips: ReturnType<typeof loadBursts> | undefined
-  let scheduled = false
+  let scheduledCycle = -1
+  let scheduleTimer: number | undefined
   let closed = false
 
   function schedule(bursts: Map<BurstFile, AudioBuffer>, fallback: AudioBuffer) {
-    const clock = context.currentTime + .03 - readTime()
+    const elapsed = readTime()
+    const first = Math.max(scheduledCycle + 1, showCycleAt(elapsed))
+    const last = showCycleAt(elapsed + 2)
+    if (first > last) return
+    const clock = context.currentTime + .03 - elapsed
 
     function blast(cue: FireworkCue, file: BurstFile, index: number, offset = 0, scale = 1) {
       const space = position(cue.center, spread)
@@ -64,24 +69,29 @@ export function createNewYearAudio(readTime: () => number, spread: number) {
       tone.frequency.value = 2400 + 7800 * space.weight ** 2
       tone.Q.value = .42
       source.connect(tone).connect(level).connect(pan).connect(master)
+      source.onended = () => { source.disconnect(); tone.disconnect(); level.disconnect(); pan.disconnect() }
       source.start(when)
     }
 
-    for (const [index, cue] of SHOW_CUES.entries()) {
-      switch (cue.shape) {
-        case 'willow':
-        case 'heart':
-          blast(cue, 'burst-echo.mp3', index)
-          break
-        case 'crackle':
-        case 'staged':
-          blast(cue, 'burst-spark.mp3', index)
-          blast(cue, 'burst-sharp.mp3', index + 1, .37, .48)
-          break
-        default:
-          blast(cue, index % 2 === 0 ? 'burst-sharp.mp3' : 'burst-spark.mp3', index)
+    for (let cycle = first; cycle <= last; cycle += 1) {
+      const offset = cycle * LOOP_SECONDS
+      for (const [index, cue] of SHOW_CUES.entries()) {
+        switch (cue.shape) {
+          case 'willow':
+          case 'heart':
+            blast(cue, 'burst-echo.mp3', index, offset)
+            break
+          case 'crackle':
+          case 'staged':
+            blast(cue, 'burst-spark.mp3', index, offset)
+            blast(cue, 'burst-sharp.mp3', index + 1, offset + .37, .48)
+            break
+          default:
+            blast(cue, index % 2 === 0 ? 'burst-sharp.mp3' : 'burst-spark.mp3', index, offset)
+        }
       }
     }
+    scheduledCycle = last
   }
 
   return {
@@ -93,10 +103,8 @@ export function createNewYearAudio(readTime: () => number, spread: number) {
       if (closed) return false
       const fallback = bursts.values().next().value
       if (!fallback) throw new Error('Could not decode any firework recordings')
-      if (!scheduled) {
-        schedule(bursts, fallback)
-        scheduled = true
-      }
+      schedule(bursts, fallback)
+      scheduleTimer ??= window.setInterval(() => schedule(bursts, fallback), 350)
       return true
     },
     setMuted(muted: boolean) {
@@ -105,6 +113,7 @@ export function createNewYearAudio(readTime: () => number, spread: number) {
     dispose() {
       if (closed) return
       closed = true
+      window.clearInterval(scheduleTimer)
       downloads.abort()
       master.gain.setTargetAtTime(0, context.currentTime, .033)
       window.setTimeout(() => { if (context.state !== 'closed') void context.close().catch(() => undefined) }, 145)

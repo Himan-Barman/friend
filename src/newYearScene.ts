@@ -307,13 +307,13 @@ export function createNewYearScene(canvas: HTMLCanvasElement, capture = false) {
     const now = performance.now()
     if (!capture && last && time > 1.4) { spent += Math.min(90, now - last); samples++ }
     last = now
-    if (samples >= 36 && time - lastChange > 1.2) {
+    if (samples >= 36 && now - lastChange > 1200) {
       const average = spent / samples
       if (average > (tier === 0 ? 43 : 31)) {
         if (tier > 0) { tier--; lake.quality(tier) }
         else pixelScale = Math.max(.51, pixelScale * .76)
         forceSize = true
-        lastChange = time
+        lastChange = now
       }
       spent = samples = 0
     }
