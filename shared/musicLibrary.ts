@@ -7,8 +7,14 @@ export interface MusicTrack {
   src: string
 }
 
+export const featuredSongs = [
+  { name: 'Hello Honey Bunny', filename: /\bhello[\s._-]+honey[\s._-]+bunny\b/i },
+  { name: 'Sang Rahiyo', filename: /\bsang[\s._-]+rahiyo\b/i },
+]
+
 function track(file: string, src: string): MusicTrack {
-  return { file, name: file.replace(/\.[^.]+$/, ''), src }
+  const name = featuredSongs.find(({ filename }) => filename.test(file))?.name ?? file.replace(/\.[^.]+$/, '')
+  return { file, name, src }
 }
 
 export function siteTracks(names: string[], folder: string) {

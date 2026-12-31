@@ -71,7 +71,7 @@ export function ValleyMusicPanel({ onDance, ...props }: MusicPanelProps & { onDa
       <MusicControls {...props} />
       <button type="button" className="button button--glass music-watch" onClick={() => { if (!music.playing) music.start(); onDance() }}><Film size={18} /> Watch Brishti and Himan dance</button>
     </>}
-    <MusicFilePicker onChoose={music.addFiles} className="button button--glass music-watch" />
+    <MusicFilePicker tracks={tracks} onChoose={music.addFiles} className="button button--glass music-watch" />
     <p className="music-status">Songs from your device play in this tab.</p>
   </div>
 }

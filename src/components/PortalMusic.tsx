@@ -43,7 +43,7 @@ export function PortalMusic({ music }: { music: ReturnType<typeof usePortalMusic
           </button>
         </div>}
         {error && <p role="status" className="text-sm text-[#8B294F]">{error}</p>}
-        <MusicFilePicker onChoose={music.onChoose} className={`${controlClass} w-full bg-white hover:bg-[#FFF0F5]`} />
+        <MusicFilePicker tracks={tracks} onChoose={music.onChoose} className={`${controlClass} w-full bg-white hover:bg-[#FFF0F5]`} />
         <p className="text-xs text-[#6E5A6F]">Songs from your device play in this tab.</p>
       </div>
     </dialog>

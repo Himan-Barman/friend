@@ -24,9 +24,8 @@ export function useValleyMusic(volume: number, muted: boolean) {
     if (player) { player.volume = volume; player.muted = muted }
   }, [muted, volume])
 
-  function start(next = index) {
+  function start(next = index, selected = tracks[next]) {
     const player = audio.current
-    const selected = tracks[next]
     if (!player || !selected) return
     const active = ++request.current
     setError('')
@@ -39,14 +38,14 @@ export function useValleyMusic(volume: number, muted: boolean) {
     })
   }
 
-  function select(next: number) {
+  function select(next: number, selected = tracks[next]) {
     const player = audio.current
-    if (!player || !tracks[next] || next === index) return
-    if (!player.paused) { start(next); return }
+    if (!player || !selected || next === index) return
+    if (!player.paused) { start(next, selected); return }
     request.current += 1
     setError('')
     setIndex(next)
-    player.src = tracks[next].src
+    player.src = selected.src
   }
 
   function toggle() {
@@ -65,7 +64,12 @@ export function useValleyMusic(volume: number, muted: boolean) {
     else if (repeat && tracks.length > 1) start(0)
   }
 
-  return { audio, track, tracks, index, playing, repeat, error, start, select, toggle, seek, ended, setPlaying, setError, setRepeat, addFiles: device.addFiles }
+  function addFiles(files: File[], selectFirst = false) {
+    const [first] = device.addFiles(files)
+    if (selectFirst && first) select(tracks.length, withDanceTiming(first))
+  }
+
+  return { audio, track, tracks, index, playing, repeat, error, start, select, toggle, seek, ended, setPlaying, setError, setRepeat, addFiles }
 }
 
 export type Music = ReturnType<typeof useValleyMusic>

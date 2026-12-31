@@ -1,0 +1,29 @@
+.music-device-songs {
+  display: grid;
+  gap: .45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.music-device-song {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .5rem .75rem;
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: .55rem;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.music-device-song:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.music-device-song:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.music-device-song span { display: inline-flex; flex: none; align-items: center; gap: .35rem; font-size: .75rem; }

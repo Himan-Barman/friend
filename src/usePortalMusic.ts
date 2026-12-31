@@ -49,9 +49,9 @@ export function usePortalMusic() {
     if (wasPlaying) play(song, true)
   }
 
-  function onChoose(files: File[]) {
+  function onChoose(files: File[], selectFirst = false) {
     const [first] = device.addFiles(files)
-    if (!track && first) select(first)
+    if (first && (selectFirst || !track)) select(first)
   }
 
   function pause() {
