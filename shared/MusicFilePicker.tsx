@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Upload } from 'lucide-react'
+import { ExternalLink, Upload } from 'lucide-react'
 import { featuredSongs, type MusicTrack } from './musicLibrary'
 import './musicFilePicker.css'
 
@@ -26,10 +26,13 @@ export function MusicFilePicker({ className, tracks, onChoose }: {
   }
 
   return <>
-    {missing.length > 0 && <ul className="music-device-songs" aria-label="Songs to add from your device">
-      {missing.map((song) => <li key={song.name}>
-        <button className="music-device-song" type="button" onClick={() => choose(song)} aria-label={`Choose a local file for ${song.name}`}>
-          <strong>{song.name}</strong><span><Upload size={14} aria-hidden="true" /> Choose file</span>
+    {missing.length > 0 && <ul className="music-device-songs" aria-label="Featured songs">
+      {missing.map((song) => <li className="music-device-row" key={song.name}>
+        <a className="music-device-song" href={song.listenUrl} target="_blank" rel="noopener noreferrer" aria-label={`${song.name} — ${song.listenLabel} on YouTube`}>
+          <strong>{song.name}</strong><span>{song.listenLabel} <ExternalLink size={14} aria-hidden="true" /></span>
+        </a>
+        <button className="music-device-upload" type="button" onClick={() => choose(song)} aria-label={`Choose a local file for ${song.name}`} title="Choose a local file">
+          <Upload size={16} aria-hidden="true" />
         </button>
       </li>)}
     </ul>}

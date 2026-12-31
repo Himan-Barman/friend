@@ -8,8 +8,8 @@ export interface MusicTrack {
 }
 
 export const featuredSongs = [
-  { name: 'Hello Honey Bunny', filename: /\bhello[\s._-]+honey[\s._-]+bunny\b/i },
-  { name: 'Sang Rahiyo', filename: /\bsang[\s._-]+rahiyo\b/i },
+  { name: 'Hello Honey Bunny', filename: /\bhello[\s._-]+honey[\s._-]+bunny\b/i, listenUrl: 'https://www.youtube.com/watch?v=5aaPMBXKQLI', listenLabel: 'Watch ad' },
+  { name: 'Sang Rahiyo', filename: /\bsang[\s._-]+rahiyo\b/i, listenUrl: 'https://www.youtube.com/watch?v=8PTOkwze0Vw', listenLabel: 'Watch video' },
 ]
 
 function track(file: string, src: string): MusicTrack {
