@@ -1,0 +1,43 @@
+.music-panel, .dance-view { display: grid; gap: 16px; min-width: 0; }
+.music-track { display: flex; align-items: center; gap: 15px; min-width: 0; }
+.music-cover { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border: 1px solid #a87390; border-radius: 8px; background: linear-gradient(145deg, #6a3855, #302706 160%); color: #ffd8c3; box-shadow: inset 0 0 0 4px #2018204d; }
+.music-track strong { font-size: clamp(17px, 3.5vw, 23px); overflow-wrap: anywhere; }
+.music-track select { width: 100%; min-width: 0; padding: 9px; color: #fbe6ef; background: #2e253a; border: 1px solid #8c6a86; border-radius: 4px; font: inherit; }
+.music-controls { display: grid; gap: 10px; min-width: 0; }
+.music-timeline { display: grid; grid-template-columns: 3.1ch minmax(0, 1fr) 3.1ch; gap: 10px; align-items: center; color: #e6bed1; font-variant-numeric: tabular-nums; font-size: 13px; }
+.music-timeline span:last-child { text-align: right; }
+.music-controls input[type='range'] { width: 100%; min-width: 0; min-height: 26px; margin: 0; accent-color: #f2a9cc; cursor: pointer; }
+.music-transport, .music-volume, .music-playback { display: flex; align-items: center; gap: 8px; }
+.music-transport { justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.music-controls .music-volume input[type='range'] { width: clamp(56px, 16vw, 110px); }
+.music-volume .valley-icon, .music-playback .valley-icon, .music-play { min-width: 42px; min-height: 42px; padding: 8px; justify-content: center; }
+.music-playback [aria-pressed='true'] { color: #ffe5ef; border-color: #db86b0; background: #5d3455; }
+.music-watch { justify-self: start; margin-top: 3px; }
+.music-status { color: #f2c0d8; font-size: 14px; }
+.music-header-action.is-playing { color: #ffd2e6; box-shadow: inset 0 -3px 0 #cc79a5; }
+
+.world-dialog:has(.dance-view) { width: min(1080px, calc(100% - 26px)); background: #1e182c; border-color: #9d6e8d; }
+.world-dialog:has(.dance-view)::backdrop { background: #0d0917ed; }
+.world-dialog:has(.dance-view) .dialog-head { margin-bottom: 12px; }
+.world-dialog:has(.dance-view) .dialog-head h2 { font-size: clamp(24px, 3.8vw, 38px); }
+.dance-view { gap: 11px; }
+.dance-stage { position: relative; overflow: hidden; isolation: isolate; min-height: 205px; height: min(52vw, 58dvh, 535px); border: 1px solid #9d6e8d; border-radius: 5px; background: radial-gradient(ellipse at 42% 28%, #704260, #272044 48%, #17162d 85%); }
+.dance-stage::after { position: absolute; inset: 0; pointer-events: none; content: ''; box-shadow: inset 0 0 min(6vw, 70px) #170e2b75; }
+.dance-canvas, .dance-canvas canvas { display: block; width: 100%; height: 100%; }
+.dance-stage[data-visual='failed'] .dance-canvas { visibility: hidden; }
+.dance-status { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; padding: 14px; text-align: center; color: #ffdeec; }
+.dance-caption { min-width: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.dance-caption strong, .dance-caption button { display: inline-flex; align-items: center; gap: 7px; }
+.dance-caption strong { min-height: 25px; color: #f4ccdf; font-size: 15px; }
+.dance-caption button { padding-block: 7px; color: #ffc4df; }
+.dance-view .music-timeline { padding-inline: 1px; }
+@media (max-width: 640px) {
+  .dance-stage { height: min(99vw, 50dvh); }
+  .music-cover { width: 54px; height: 54px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .world-dialog:has(.dance-view) .dialog-head { margin-bottom: 7px; }
+  .world-dialog:has(.dance-view) .dialog-interior { padding: 9px 12px; }
+  .dance-stage { min-height: 156px; height: 45dvh; }
+  .dance-view { gap: 5px; }
+}

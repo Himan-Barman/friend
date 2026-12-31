@@ -4,6 +4,7 @@ import { Clock, Eye, Flower2, Lock, Sparkles } from 'lucide-react'
 import { getCountdownParts } from '../services/newYearClock'
 import { CuteSticker, MochiMascotSticker } from './Stickers'
 import { BouquetDialog } from './BouquetDialog'
+import { PortalEditionLink } from './PortalEditionLink'
 import './NewYearCountdownGate.css'
 
 function padTwo(value: number): string {
@@ -51,6 +52,7 @@ export function NewYearCountdownGate({
         backgroundSize: '100% 100%, 100% 100%, 24px 24px',
       }}
     >
+      <header className="portal-edition-corner"><PortalEditionLink /></header>
       <motion.section
         initial={{ opacity: 0, y: 18, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}

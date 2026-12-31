@@ -14,6 +14,7 @@ import {
 import { NewYearCountdownGate } from './components/NewYearCountdownGate'
 import { OpeningSplash } from './components/OpeningSplash'
 import { PhotoGalleryCard } from './components/PhotoGalleryCard'
+import { PortalEditionLink } from './components/PortalEditionLink'
 import { SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
@@ -23,6 +24,7 @@ import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data
 import { sendRenewalEmails } from './services/emailService'
 import { rememberSavedEmail } from './services/googleAuth'
 import { fetchServerNowMs, UNLOCK_TARGET_MS } from './services/newYearClock'
+import { editionArrival } from '../shared/editionTransition'
 import type {
   EmailDeliveryState,
   FlowStage,
@@ -240,7 +242,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
   const [stage, setStage] = useState<FlowStage>(() =>
     initialSub ? 'member' : 'review'
   )
-  const [showOpening, setShowOpening] = useState(true)
+  const [showOpening, setShowOpening] = useState(() => !editionArrival())
   const [showGalleryOnly, setShowGalleryOnly] = useState(false)
   const [hoverMood, setHoverMood] = useState<MascotMood | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(
@@ -541,18 +543,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
       {/* Top Navigation Pill Bar */}
       <header inert={showOpening} className="portal-header relative z-10 w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5">
         <div className="rounded-full bg-white/90 backdrop-blur-md border-2 border-[#2D1E2F] px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 shadow-[0_4px_0_#2D1E2F]">
-          <button
-            type="button"
-            onClick={() => setShowGalleryOnly(false)}
-            className="flex items-center gap-2 min-w-0 cursor-pointer text-left"
-          >
-            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFE8F0] border-2 border-[#2D1E2F] flex items-center justify-center text-sm sm:text-base shrink-0">
-              🍓
-            </span>
-            <span className="font-display font-bold text-base sm:text-lg text-[#2D1E2F] truncate">
-              BestiePass<span className="text-[#FF6B8B]">™</span>
-            </span>
-          </button>
+          <PortalEditionLink />
 
           <div className="flex items-center gap-2 shrink-0">
             {audioReady && (

@@ -1,0 +1,68 @@
+import { useEffect, useRef, useState } from 'react'
+import files from 'virtual:valley-playlist'
+
+export const tracks = files.map((file) => ({
+  name: file.replace(/\.[^.]+$/, ''),
+  src: `${import.meta.env.BASE_URL}valley/audio/${encodeURIComponent(file)}`,
+  timing: file === 'Hello Honey Bunny (Full Song).mp3' ? { beat: .41398, offset: .089 } : { beat: .52, offset: 0 },
+}))
+
+export function useValleyMusic(volume: number, muted: boolean) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const request = useRef(0)
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [repeat, setRepeat] = useState(true)
+  const [error, setError] = useState('')
+  const track = tracks[index]
+
+  useEffect(() => {
+    const player = audio.current
+    if (player) { player.volume = volume; player.muted = muted }
+  }, [muted, volume])
+
+  function start(next = index) {
+    const player = audio.current
+    const selected = tracks[next]
+    if (!player || !selected) return
+    const active = ++request.current
+    setError('')
+    if (player.getAttribute('src') !== selected.src) player.src = selected.src
+    else if (player.ended) player.currentTime = 0
+    setIndex(next)
+    void player.play().catch((cause: DOMException) => {
+      if (request.current !== active || cause.name === 'AbortError') return
+      setError(cause.name === 'NotAllowedError' ? 'Press Play to start the music.' : 'This track could not be played.')
+    })
+  }
+
+  function select(next: number) {
+    const player = audio.current
+    if (!player || !tracks[next] || next === index) return
+    if (!player.paused) { start(next); return }
+    request.current += 1
+    setError('')
+    setIndex(next)
+    player.src = tracks[next].src
+  }
+
+  function toggle() {
+    if (audio.current?.paused !== false) start()
+    else { request.current += 1; audio.current.pause() }
+  }
+
+  function seek(seconds: number) {
+    const player = audio.current
+    if (player && Number.isFinite(player.duration)) player.currentTime = seconds
+  }
+
+  function ended() {
+    setPlaying(false)
+    if (index < tracks.length - 1) start(index + 1)
+    else if (repeat && tracks.length > 1) start(0)
+  }
+
+  return { audio, track, index, playing, repeat, error, start, select, toggle, seek, ended, setPlaying, setError, setRepeat }
+}
+
+export type Music = ReturnType<typeof useValleyMusic>

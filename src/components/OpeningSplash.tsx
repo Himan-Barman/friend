@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
+import { PortalEditionLink } from './PortalEditionLink'
 import { PartyPopper, Sparkles } from 'lucide-react'
 import { BouquetCard } from './BouquetCard'
 import { CuteSticker } from './Stickers'
@@ -109,6 +110,7 @@ export function OpeningSplash({
         backgroundSize: '100% 100%, 100% 100%, 24px 24px',
       }}
     >
+      <header className="portal-edition-corner"><PortalEditionLink /></header>
       {/* Ambient Drifting Sparkles */}
       <motion.span
         aria-hidden="true"

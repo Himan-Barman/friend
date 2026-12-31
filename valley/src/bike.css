@@ -1,0 +1,173 @@
+.bike-hud {
+  --cyan: #46edff;
+  --amber: #ffc447;
+  --coral: #ff858b;
+  --edge: #627d91;
+  --face: #101c29f2;
+  --cut: 12px;
+  --hud-font: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --hud-top: max(clamp(12px, 2.4vh, 25px), calc(env(safe-area-inset-top) + 6px));
+  --hud-bottom: max(clamp(13px, 3.4vh, 31px), calc(env(safe-area-inset-bottom) + 7px));
+  --side: clamp(9px, 2.7vw, 34px);
+  --dial-size: clamp(89px, 15vw, 125px);
+  --steer-width: clamp(59px, 13.2vw, 94px);
+  --steer-height: clamp(62px, 11vw, 85px);
+  --gas-width: clamp(77px, 15vw, 113px);
+  --gas-height: clamp(99px, 20vw, 146px);
+  --brake-width: clamp(57px, 11.7vw, 81px);
+  --control-gap: clamp(6px, 1.4vw, 11px);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  color: #f7fbff;
+  font-family: var(--hud-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.bike-instruments, .bike-button, .bike-exit, .bike-tilt-button {
+  --frame: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  isolation: isolate;
+  filter: drop-shadow(0 4px 7px #050d19a6);
+}
+
+.bike-instruments::before, .bike-instruments::after,
+.bike-button::before, .bike-button::after,
+.bike-exit::before, .bike-exit::after,
+.bike-tilt-button::before, .bike-tilt-button::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--frame);
+  pointer-events: none;
+}
+
+.bike-instruments::before, .bike-button::before, .bike-exit::before, .bike-tilt-button::before {
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(138deg, var(--accent, var(--cyan)) 0 13%, var(--edge) 26% 72%, var(--accent, var(--cyan)) 88% 100%);
+}
+
+.bike-instruments::after, .bike-button::after, .bike-exit::after, .bike-tilt-button::after {
+  z-index: -1;
+  inset: 1.6px 1.6px 2.8px;
+  background: linear-gradient(153deg, var(--glint, #253948cf), transparent 74%), var(--face);
+}
+
+.bike-instruments {
+  --cut: 15px;
+  position: absolute;
+  top: var(--hud-top);
+  left: 50%;
+  translate: -50%;
+  width: clamp(130px, 27vw, 188px);
+  padding: 7px 12px 10px;
+}
+
+.bike-speed { position: relative; display: grid; place-items: start center; height: calc(var(--dial-size) * .74); }
+.bike-speed-reading { position: absolute; top: 30%; display: grid; justify-items: center; gap: 1px; line-height: 1; }
+.bike-speed-reading strong { font-size: clamp(32px, 7.6vw, 48px); font-weight: 900; font-style: italic; letter-spacing: -.065em; padding-inline: .11em .16em; }
+.bike-speed-reading span { color: #cee3ee; font-size: 9px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.bike-speed-reading b { position: absolute; right: calc(100% + 3px); top: 40%; color: var(--amber); font-size: 13px; }
+.bike-dial { position: absolute; top: 0; left: 50%; translate: -50%; width: var(--dial-size); height: var(--dial-size); }
+.bike-dial i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--dial-size) * .105);
+  height: calc(var(--dial-size) * .067);
+  border-radius: 1px;
+  background: #416278;
+  transform: translate(-50%, -50%) rotate(var(--tick-angle)) translateY(calc(var(--dial-size) * -.44));
+}
+.bike-dial i[data-lit] { background: var(--cyan); box-shadow: 0 0 8px #32dffb80; }
+.bike-instrument-details { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 5px 2px 0; border-top: 1px solid #8fcce148; }
+.bike-boost-meter, .bike-laps { display: flex; align-items: center; gap: 4px; }
+.bike-boost-meter { color: var(--amber); }
+.bike-boost-meter progress { display: block; width: clamp(38px, 6.5vw, 70px); height: 6px; border: 0; border-radius: 2px; appearance: none; accent-color: var(--amber); background: #4c3922; transform: skewX(-15deg); }
+.bike-boost-meter progress::-webkit-progress-bar { background: #644a2b; border-radius: 2px; }
+.bike-boost-meter progress::-webkit-progress-value { background: linear-gradient(90deg, #f29727, #ffd75a); border-radius: 2px; }
+.bike-boost-meter progress::-moz-progress-bar { background: #ffc447; }
+.bike-laps { color: #e4eef5; white-space: nowrap; font-size: 10px; font-weight: 800; font-style: italic; letter-spacing: .04em; text-transform: uppercase; }
+.bike-hud[data-boosting="true"] .bike-instruments { --accent: var(--amber); filter: drop-shadow(0 0 11px #ffa62468); }
+
+.bike-button, .bike-exit, .bike-tilt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: italic 800 12px/1 var(--hud-font);
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.bike-button:active, .bike-exit:active, .bike-tilt-button:active { --face: #27445b; --edge: var(--accent, var(--cyan)); }
+.bike-button:focus-visible, .bike-exit:focus-visible, .bike-tilt-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.bike-exit, .bike-tilt-button { --cut: 9px; min-height: 46px; padding: 6px 11px; }
+.bike-exit { position: absolute; top: var(--hud-top); right: max(var(--side), env(safe-area-inset-right)); }
+.bike-exit svg { width: 20px; height: 20px; flex: none; }
+.bike-exit span { max-width: 4ch; line-height: 1.05; text-align: left; }
+.bike-tilt { position: absolute; top: var(--hud-top); left: max(var(--side), env(safe-area-inset-left)); display: grid; justify-items: start; gap: 5px; }
+.bike-tilt-actions, .bike-tilt-direction { display: flex; align-items: center; gap: 4px; }
+.bike-tilt-button { position: relative; }
+.bike-tilt-button + .bike-tilt-button { width: 46px; padding-inline: 0; }
+.bike-tilt-button[aria-pressed="true"] { color: var(--cyan); }
+.bike-tilt-switch { position: relative; width: 22px; height: 12px; margin-inline-start: 2px; border-radius: 8px; background: #405462; }
+.bike-tilt-switch::before { content: ''; position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #eaf5fa; }
+.bike-tilt-button[aria-pressed="true"] .bike-tilt-switch { background: #226779; }
+.bike-tilt-button[aria-pressed="true"] .bike-tilt-switch::before { left: 12px; background: var(--cyan); }
+.bike-tilt-direction svg { opacity: .35; }
+.bike-tilt-button[data-direction="left"] .bike-tilt-direction svg:first-child,
+.bike-tilt-button[data-direction="right"] .bike-tilt-direction svg:last-child { opacity: 1; }
+.bike-tilt small { max-width: 24ch; padding: 5px 8px; background: #101c29ed; color: #dfedf5; font-size: 11px; }
+
+.bike-steering, .bike-pedals { position: absolute; bottom: var(--hud-bottom); display: grid; align-items: end; gap: var(--control-gap); }
+.bike-steering {
+  left: max(var(--side), env(safe-area-inset-left));
+  grid-template-columns: repeat(2, var(--steer-width));
+  grid-template-areas: "back ." "left right";
+}
+.bike-pedals {
+  right: max(var(--side), env(safe-area-inset-right));
+  grid-template-columns: var(--brake-width) var(--gas-width);
+  grid-template-areas: ". boost" "brake throttle";
+  justify-items: center;
+}
+.bike-button { position: relative; flex-direction: column; width: 100%; height: var(--steer-height); padding: 5px 2px; }
+.bike-button svg { width: 27px; height: 27px; stroke-width: 2.7; }
+.bike-button--left { grid-area: left; --frame: polygon(20% 0, 100% 0, 88% 76%, 75% 100%, 12% 100%, 0 79%); }
+.bike-button--right { grid-area: right; --frame: polygon(12% 0, 80% 0, 100% 75%, 85% 100%, 0 100%); }
+.bike-button--back { grid-area: back; width: 48px; height: 48px; --accent: #a6bdcf; }
+.bike-button--back svg { width: 24px; height: 24px; }
+.bike-hud[data-reversing="true"] .bike-button--back { --accent: var(--amber); color: var(--amber); }
+.bike-button--brake { grid-area: brake; --accent: var(--coral); --glint: #532834; --frame: polygon(22% 0, 84% 0, 100% 17%, 89% 81%, 73% 100%, 0 100%, 7% 52%); }
+.bike-button--brake svg { color: var(--coral); }
+.bike-button--throttle { grid-area: throttle; height: var(--gas-height); --accent: var(--cyan); --edge: #30b4ce; --glint: #17627a; --face: #0a2635f5; --frame: polygon(29% 0, 90% 0, 100% 12%, 86% 86%, 70% 100%, 10% 100%, 0 88%, 14% 19%); font-size: 15px; }
+.bike-button--throttle svg { width: 44px; height: 44px; color: var(--cyan); filter: drop-shadow(0 0 5px #32e5ff65); }
+.bike-button--boost { grid-area: boost; height: clamp(55px, 11vw, 74px); --accent: var(--amber); --edge: #a8722b; --glint: #55371f; --face: #2c2118f6; --frame: polygon(24% 0, 76% 0, 100% 50%, 76% 100%, 24% 100%, 0 50%); }
+.bike-button--boost svg { color: var(--amber); fill: currentColor; stroke-width: 1.4; }
+.bike-hud[data-boosting="true"] .bike-button--boost { --face: #694622; filter: drop-shadow(0 0 10px #ffb83e80); }
+.bike-keys { position: absolute; bottom: var(--hud-bottom); left: 50%; translate: -50%; margin: 0; padding: 7px 10px; background: #111d2bea; border-bottom: 1px solid #52879d; color: #dceaf1; font: 700 11px/1.15 var(--mono); white-space: nowrap; }
+.bike-keys kbd { color: #c4f5fc; background: #253949; border-color: #4d7385; }
+
+@media (max-width: 1050px), (pointer: coarse) {
+  .bike-keys { display: none; }
+}
+
+@media (max-width: 620px) {
+  .bike-tilt { top: calc(var(--hud-top) + var(--dial-size) * .74 + 44px); }
+  .bike-button { font-size: 11px; }
+  .bike-button--throttle { font-size: 14px; }
+  .bike-exit { font-size: 10px; padding-inline: 8px; }
+  .bike-exit svg { width: 16px; height: 16px; }
+}
+
+@media (max-height: 450px) {
+  .bike-hud { --hud-bottom: max(9px, env(safe-area-inset-bottom)); --steer-height: 56px; --gas-height: 86px; --dial-size: 87px; }
+  .bike-speed-reading strong { font-size: 32px; }
+}

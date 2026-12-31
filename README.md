@@ -58,8 +58,10 @@ The player automatically attempts playback starting at `44` seconds (`0:44`), tr
 
 ## Run Locally
 
+Run these commands from this repository. The dev server opens the original portal at `http://localhost:5174/` and Cherry Blossom Valley at `/valley/`. Tap the BestiePass logo in either edition to switch.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -69,3 +71,5 @@ Build and lint:
 npm run lint
 npm run build
 ```
+
+The valley source lives in `valley/`. `npm run build` bundles both editions into `dist/`, which the existing Vercel project serves as one site with the original portal at `/` and the game at `/valley/`. Add songs to `public/valley/audio/` to include them in the valley playlist.

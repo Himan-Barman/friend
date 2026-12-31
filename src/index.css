@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+.portal-edition-link { display: inline-flex; align-items: center; gap: 8px; min-width: 0; text-decoration: none; border-radius: 999px; }
+.portal-edition-link:hover { background: #ffe8f0; }
+.portal-edition-link:focus-visible { outline: 2px solid #b23363; outline-offset: 4px; }
+.portal-edition-corner { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); }
+.portal-edition-corner .portal-edition-link { padding: 4px 9px 4px 4px; background: #fff9f5e8; border: 1px solid #e6b8ca; }
+
 @theme {
   --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;

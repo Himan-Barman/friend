@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>html.new-year-pending::before{content:'';position:fixed;inset:0;z-index:2147483646;background:radial-gradient(ellipse at 51% 62%,#3d253e,#11152c 55%,#080b1d)}</style>
+    <script>
+      (() => {
+        const started = Number(new URLSearchParams(location.search).get('editionSwitch'));
+        const age = Date.now() - started;
+        if (started && age >= 0 && age < 30000) return;
+        document.documentElement.classList.add('new-year-pending');
+        setTimeout(() => document.documentElement.classList.remove('new-year-pending'), 12000);
+      })();
+    </script>
     <meta name="theme-color" content="#fff9f5" />
     <meta name="description" content="Your official friendship renewal. Pick a sweet plan, collect your bestie perks, and make another year of memories." />
     <title>BestiePass™ — Friendship Subscription Renewal</title>
