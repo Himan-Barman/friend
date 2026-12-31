@@ -46,15 +46,11 @@ VITE_OWNER_EMAIL=srhimonbarman@gmail.com
 
 > If deploying to Vercel, Netlify, or GitHub Pages, add these same `VITE_*` variables in your hosting environment settings.
 
-## Background Music (44s Continuous Loop)
+## Background Music
 
-Place your `pascal-friendships.mp3` file (Pascal Letoublon – *Friendships*) at:
+Both editions list audio included in `public/audio/`. Add Valley-only tracks to `public/valley/audio/`. The hosted playlist reflects the files included in the deployed build. To play files directly from your device, open **Music** and select **Add songs from device**.
 
-```text
-public/audio/pascal-friendships.mp3
-```
-
-The player automatically attempts playback starting at `44` seconds (`0:44`), triggers smoothly on welcome card tap if browser autoplay is restricted, and loops continuously back to `0:44` whenever the song ends.
+If `pascal-friendships.mp3` is present, the portal keeps its 44-second loop point when the track is long enough.
 
 ## Run Locally
 

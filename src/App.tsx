@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useLenis } from 'lenis/react'
-import { ArrowLeft, Camera, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, Camera, Sparkles } from 'lucide-react'
 import brishtiBaddiePhoto from './assets/brishti-baddie.jpg'
 import { ActivatedCertificate } from './components/ActivatedCertificate'
 import { FloatingStickerField } from './components/FloatingStickerField'
@@ -15,6 +15,7 @@ import { NewYearCountdownGate } from './components/NewYearCountdownGate'
 import { OpeningSplash } from './components/OpeningSplash'
 import { PhotoGalleryCard } from './components/PhotoGalleryCard'
 import { PortalEditionLink } from './components/PortalEditionLink'
+import { PortalMusic } from './components/PortalMusic'
 import { SubscriptionTierCard } from './components/PlanSelector'
 import { RenewalDecisionPanel } from './components/RenewalDecisionPanel'
 import { StackCard } from './components/StackCard'
@@ -24,6 +25,7 @@ import { DEFAULT_PERSONALIZATION, PERK_ADDONS, SUBSCRIPTION_PLANS } from './data
 import { sendRenewalEmails } from './services/emailService'
 import { rememberSavedEmail } from './services/googleAuth'
 import { fetchServerNowMs, UNLOCK_TARGET_MS } from './services/newYearClock'
+import { usePortalMusic } from './usePortalMusic'
 import { editionArrival } from '../shared/editionTransition'
 import type {
   EmailDeliveryState,
@@ -36,8 +38,6 @@ import type {
 
 const STORAGE_KEY = 'bestiepass_personalization_v2'
 const SUBSCRIPTION_STORAGE_KEY = 'bestiepass_active_subscription_v1'
-const MUSIC_SRC = '/audio/pascal-friendships.mp3'
-const MUSIC_LOOP_START_SEC = 44
 
 const HERO_STICKERS = [
   {
@@ -247,50 +247,9 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
       initialSub?.selectedPerks ?? PERK_ADDONS.map((p) => p.id)
   )
   const [stickerToast, setStickerToast] = useState<string | null>(null)
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const attemptedAutoplayRef = useRef(false)
-  const [audioReady, setAudioReady] = useState(false)
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false)
+  const music = usePortalMusic()
 
   const lenis = useLenis()
-
-  const getMusicLoopStart = (el: HTMLAudioElement) =>
-    Number.isFinite(el.duration) && el.duration > MUSIC_LOOP_START_SEC
-      ? MUSIC_LOOP_START_SEC
-      : 0
-
-  const startMusicFromLoopPoint = useCallback(() => {
-    const el = audioRef.current
-    if (!el || el.error) return
-    const loopStart = getMusicLoopStart(el)
-    if (el.currentTime < loopStart) {
-      el.currentTime = loopStart
-    }
-    if (el.paused) {
-      el.play()
-        .then(() => setIsMusicPlaying(true))
-        .catch(() => setIsMusicPlaying(false))
-    }
-  }, [])
-
-  const pauseBackgroundMusic = useCallback(() => {
-    const el = audioRef.current
-    if (el && !el.paused) {
-      el.pause()
-      setIsMusicPlaying(false)
-    }
-  }, [])
-
-  const toggleMusic = () => {
-    const el = audioRef.current
-    if (!el || !audioReady) return
-    if (el.paused) {
-      startMusicFromLoopPoint()
-    } else {
-      el.pause()
-      setIsMusicPlaying(false)
-    }
-  }
 
   const handleCloseOpening = useCallback(() => {
     setShowOpening(false)
@@ -473,43 +432,13 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
   return (
     <div className="bestie-portal relative min-h-screen flex flex-col">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <audio
-        ref={audioRef}
-        src={MUSIC_SRC}
-        preload="auto"
-        onCanPlay={(e) => {
-          const el = e.currentTarget
-          setAudioReady(true)
-          if (!attemptedAutoplayRef.current) {
-            attemptedAutoplayRef.current = true
-            startMusicFromLoopPoint()
-          }
-          if (el.currentTime < getMusicLoopStart(el) && el.paused) {
-            el.currentTime = getMusicLoopStart(el)
-          }
-        }}
-        onEnded={(e) => {
-          const el = e.currentTarget
-          el.currentTime = getMusicLoopStart(el)
-          el.play()
-            .then(() => setIsMusicPlaying(true))
-            .catch(() => setIsMusicPlaying(false))
-        }}
-        onPause={() => setIsMusicPlaying(false)}
-        onPlay={() => setIsMusicPlaying(true)}
-        onError={() => {
-          setAudioReady(false)
-          setIsMusicPlaying(false)
-        }}
-      />
-
       <AnimatePresence>
         {showOpening && (
           <OpeningSplash
             senderName={config.senderName}
             bouquetTimeRef={bouquetTimeRef}
             alreadyActive={stage === 'member'}
-            onUserInteract={startMusicFromLoopPoint}
+            onUserInteract={music.play}
             onComplete={handleCloseOpening}
           />
         )}
@@ -540,26 +469,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
           <PortalEditionLink />
 
           <div className="flex items-center gap-2 shrink-0">
-            {audioReady && (
-              <button
-                type="button"
-                onClick={toggleMusic}
-                aria-label={isMusicPlaying ? 'Pause music' : 'Play music'}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-[#2D1E2F] bg-[#FFF4F8] hover:bg-[#FFE4EE] text-[#2D1E2F] text-[10px] sm:text-[11px] font-extrabold cursor-pointer transition-colors"
-              >
-                {isMusicPlaying ? (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5 text-[#FF6B8B]" />
-                    <span className="hidden sm:inline">Music</span>
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="w-3.5 h-3.5 text-[#7D687F]" />
-                    <span className="hidden sm:inline">Muted</span>
-                  </>
-                )}
-              </button>
-            )}
+            <PortalMusic music={music} />
             <button
               type="button"
               onClick={() => {
@@ -855,7 +765,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
                 }
               }}
               onLetterSent={showToast}
-              onOpenVideo={pauseBackgroundMusic}
+              onOpenVideo={music.pause}
             />
           </StackCard>
         ) : (

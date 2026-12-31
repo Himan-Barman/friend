@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import files from 'virtual:valley-playlist'
+import { portalTracks, siteTracks, useDeviceTracks, type MusicTrack } from '../../shared/musicLibrary'
 
-export const tracks = files.map((file) => ({
-  name: file.replace(/\.[^.]+$/, ''),
-  src: `${import.meta.env.BASE_URL}valley/audio/${encodeURIComponent(file)}`,
-  timing: file === 'Hello Honey Bunny (Full Song).mp3' ? { beat: .41398, offset: .089 } : { beat: .52, offset: 0 },
-}))
+function withDanceTiming(track: MusicTrack) {
+  return { ...track, timing: track.file === 'Hello Honey Bunny (Full Song).mp3' ? { beat: .41398, offset: .089 } : { beat: .52, offset: 0 } }
+}
+
+const published = [...siteTracks(files, 'valley/audio'), ...portalTracks.filter(({ file }) => !files.includes(file))].map(withDanceTiming)
 
 export function useValleyMusic(volume: number, muted: boolean) {
   const audio = useRef<HTMLAudioElement>(null)
@@ -14,6 +15,8 @@ export function useValleyMusic(volume: number, muted: boolean) {
   const [playing, setPlaying] = useState(false)
   const [repeat, setRepeat] = useState(true)
   const [error, setError] = useState('')
+  const device = useDeviceTracks()
+  const tracks = [...published, ...device.tracks.map(withDanceTiming)]
   const track = tracks[index]
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export function useValleyMusic(volume: number, muted: boolean) {
     else if (repeat && tracks.length > 1) start(0)
   }
 
-  return { audio, track, index, playing, repeat, error, start, select, toggle, seek, ended, setPlaying, setError, setRepeat }
+  return { audio, track, tracks, index, playing, repeat, error, start, select, toggle, seek, ended, setPlaying, setError, setRepeat, addFiles: device.addFiles }
 }
 
 export type Music = ReturnType<typeof useValleyMusic>

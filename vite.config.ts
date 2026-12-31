@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { editionDocument } from './shared/editionDocument.mts'
 
-function valleyPlaylist(): Plugin {
-  const directory = fileURLToPath(new URL('./public/valley/audio', import.meta.url))
-  const id = 'virtual:valley-playlist'
+function audioPlaylist(edition: 'portal' | 'valley', folder: string): Plugin {
+  const directory = fileURLToPath(new URL(`./public/${folder}`, import.meta.url))
+  const id = `virtual:${edition}-playlist`
   const resolvedId = `\0${id}`
   const formats = new Set(['.mp3', '.m4a', '.aac', '.wav', '.flac', '.ogg', '.opus', '.webm'])
   const isSong = (file: string) => formats.has(extname(file).toLowerCase())
   return {
-    name: 'valley-playlist',
+    name: `${edition}-playlist`,
     resolveId(source) { if (source === id) return resolvedId },
     load(source) {
       if (source !== resolvedId) return
@@ -36,7 +36,7 @@ function valleyPlaylist(): Plugin {
 
 export default defineConfig({
   appType: 'mpa',
-  plugins: [react(), tailwindcss(), editionDocument, valleyPlaylist()],
+  plugins: [react(), tailwindcss(), editionDocument, audioPlaylist('portal', 'audio'), audioPlaylist('valley', 'valley/audio')],
   server: { port: 5174, strictPort: true },
   optimizeDeps: {
     include: [

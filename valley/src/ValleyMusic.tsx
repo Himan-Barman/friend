@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, AudioLines, Film, Music2, Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
-import { tracks, type Music } from './valleyMusicPlayer'
+import { MusicFilePicker } from '../../shared/MusicFilePicker'
+import type { Music } from './valleyMusicPlayer'
 import './valleyMusic.css'
 
 type MusicPanelProps = { music: Music; volume: number; muted: boolean; onVolume: (value: number) => void; onMute: () => void }
 
 export function ValleyAudio({ music }: { music: Music }) {
-  return <audio ref={music.audio} preload="metadata" loop={tracks.length === 1 && music.repeat}
+  return <audio ref={music.audio} preload="metadata" loop={music.tracks.length === 1 && music.repeat}
     onPlaying={() => music.setPlaying(true)} onPause={() => music.setPlaying(false)} onEnded={music.ended}
     onError={() => { music.setPlaying(false); music.setError('This track could not be loaded.') }} />
 }
@@ -17,6 +18,7 @@ function timeLabel(seconds: number) {
 }
 
 function MusicControls({ music, volume, muted, onVolume, onMute }: MusicPanelProps) {
+  const { tracks } = music
   const [timeline, setTimeline] = useState({ position: 0, duration: 0 })
   useEffect(() => {
     const player = music.audio.current
@@ -57,16 +59,20 @@ function MusicControls({ music, volume, muted, onVolume, onMute }: MusicPanelPro
 
 export function ValleyMusicPanel({ onDance, ...props }: MusicPanelProps & { onDance: () => void }) {
   const { music } = props
-  if (!music.track) return <p className="music-status">There are no songs in the valley playlist yet.</p>
+  const { track, tracks } = music
   return <div className="music-panel">
-    <div className="music-track">
-      <span className="music-cover" aria-hidden="true"><Music2 size={29} /></span>
-      {tracks.length > 1 ? <select aria-label="Track" value={music.index} onChange={(event) => music.select(Number(event.currentTarget.value))}>
-        {tracks.map(({ name, src }, index) => <option key={src} value={index}>{name}</option>)}
-      </select> : <strong>{music.track.name}</strong>}
-    </div>
-    <MusicControls {...props} />
-    <button type="button" className="button button--glass music-watch" onClick={() => { if (!music.playing) music.start(); onDance() }}><Film size={18} /> Watch Brishti and Himan dance</button>
+    {track && <>
+      <div className="music-track">
+        <span className="music-cover" aria-hidden="true"><Music2 size={29} /></span>
+        {tracks.length > 1 ? <select aria-label="Track" value={music.index} onChange={(event) => music.select(Number(event.currentTarget.value))}>
+          {tracks.map(({ name, src }, index) => <option key={src} value={index}>{name}</option>)}
+        </select> : <strong>{track.name}</strong>}
+      </div>
+      <MusicControls {...props} />
+      <button type="button" className="button button--glass music-watch" onClick={() => { if (!music.playing) music.start(); onDance() }}><Film size={18} /> Watch Brishti and Himan dance</button>
+    </>}
+    <MusicFilePicker onChoose={music.addFiles} className="button button--glass music-watch" />
+    <p className="music-status">Songs from your device play in this tab.</p>
   </div>
 }
 
