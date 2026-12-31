@@ -19,16 +19,22 @@ export function getCountdownParts(remainingMs: number): CountdownParts {
 
 export async function fetchServerNowMs(): Promise<number | null> {
   if (typeof window === 'undefined') return null
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 5000)
   try {
     const response = await fetch(window.location.pathname || '/', {
       method: 'HEAD',
       cache: 'no-store',
+      signal: controller.signal,
     })
+    if (!response.ok) return null
     const dateHeader = response.headers.get('date')
     if (!dateHeader) return null
     const parsed = Date.parse(dateHeader)
     return Number.isFinite(parsed) ? parsed : null
   } catch {
     return null
+  } finally {
+    window.clearTimeout(timeout)
   }
 }

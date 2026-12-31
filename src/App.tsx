@@ -138,44 +138,37 @@ export function App() {
   const [remainingMs, setRemainingMs] = useState(() =>
     Math.max(0, UNLOCK_TARGET_MS - Date.now())
   )
-  const clockAnchorRef = useRef<{ baseMs: number; perfMs: number } | null>(null)
   const bouquetTimeRef = useRef(0)
 
   useEffect(() => {
-    clockAnchorRef.current = {
-      baseMs: Date.now(),
-      perfMs: performance.now(),
-    }
-
+    let baseMs = Date.now()
+    let anchor = performance.now()
+    let timer = 0
+    let latestRequest = 0
     let cancelled = false
 
+    function tick() {
+      window.clearTimeout(timer)
+      const nextRemaining = Math.max(0, UNLOCK_TARGET_MS - baseMs - (performance.now() - anchor))
+      setRemainingMs(nextRemaining)
+      if (nextRemaining > 0) timer = window.setTimeout(tick, 250)
+    }
+
     const syncServerTime = async () => {
+      const request = ++latestRequest
       const serverMs = await fetchServerNowMs()
-      if (cancelled) return
+      if (cancelled || request !== latestRequest) return
       if (serverMs !== null) {
-        clockAnchorRef.current = {
-          baseMs: serverMs,
-          perfMs: performance.now(),
-        }
+        baseMs = serverMs
+        anchor = performance.now()
         setServerSynced(true)
-        setRemainingMs(Math.max(0, UNLOCK_TARGET_MS - serverMs))
+        tick()
       }
       setVerifyingTime(false)
     }
 
+    tick()
     void syncServerTime()
-
-    const tickInterval = window.setInterval(() => {
-      const anchor = clockAnchorRef.current
-      const nowMs = anchor
-        ? anchor.baseMs + (performance.now() - anchor.perfMs)
-        : Date.now()
-      const nextRemaining = Math.max(0, UNLOCK_TARGET_MS - nowMs)
-      setRemainingMs(nextRemaining)
-      if (nextRemaining <= 0) {
-        window.clearInterval(tickInterval)
-      }
-    }, 250)
 
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
@@ -186,7 +179,7 @@ export function App() {
 
     return () => {
       cancelled = true
-      window.clearInterval(tickInterval)
+      window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [])
