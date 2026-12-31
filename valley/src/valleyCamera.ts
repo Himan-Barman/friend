@@ -77,6 +77,7 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
   let mode: CameraMode = 'third person'
   let visualPitch = pitch
   let transition = 1
+  let wallFraming = 0
   let scenic: typeof SCENIC_VIEWS[number] | undefined
 
   function traceDistance(boxes: THREE.Box3[], length: number) {
@@ -112,12 +113,17 @@ export function createValleyCamera(camera: THREE.PerspectiveCamera, obstacles: O
       targetPitch = START_PITCH
       zoom = DEFAULT_ZOOM
     },
-    update(position: THREE.Vector3, indoors: RoomId | null, elapsed: number) {
+    update(position: THREE.Vector3, indoors: RoomId | null, elapsed: number, viewingPassWall = false) {
       const lookEase = started ? 1 - Math.exp(-elapsed * 20) : 1
       let lens = scenic ? (camera.aspect < 1 ? scenic.fov + 13 : scenic.fov) : camera.aspect < .82 ? 58 : 52
+      const frameWall = viewingPassWall && mode === 'third person' && camera.aspect < .82
+      wallFraming += (Number(frameWall) - wallFraming) * lookEase
       if (scenic?.id === 'portraits') {
         const minHorizontalFov = THREE.MathUtils.degToRad(33)
         lens = Math.max(lens, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(minHorizontalFov / 2) / camera.aspect)))
+      } else if (!scenic && wallFraming > .001) {
+        const hallFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(18)) / camera.aspect))
+        lens += Math.max(0, hallFov - lens) * wallFraming
       }
       if (lens !== camera.fov) {
         camera.fov = lens

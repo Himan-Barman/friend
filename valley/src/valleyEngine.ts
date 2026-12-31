@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { editionDeparture } from '../../shared/editionTransition'
+import type { PlanId } from './types/friendship'
 import { createValleyCamera, type CameraMode } from './valleyCamera'
 import { makeBirds } from './valleyBirds'
 import { makeCelebration } from './valleyCelebration'
@@ -7,6 +8,7 @@ import { makeValleyCharacters, type ValleyAvatar } from './valleyCharacters'
 import type { ValleyTime, ValleyWeather } from './valleyEnvironment'
 import { CHARACTER_PORTRAIT, GATE, groundHeight, GUIDE, HEART, HOME, MEMORY_ROUTE, roomInteractionPoint, ROOMS, SPAWN, TRAFFIC_STOP, WORLD_BOUNDS, type GroundPoint, type RoomId, type ScenicView, type WorldSpot } from './valleyMap'
 import { makeNavigation } from './valleyMovement'
+import { atFriendshipWall } from './valleyPassWall'
 import { recoverPlayer, RUN_SPEED, spawnPlayer, STEP, stepPlayer, WALK_SPEED, type MovePace, type PlayerBody } from './valleyPlayer'
 import { createBikeRide, type RideControl, type RideStatus } from './valleyRide'
 import { atBikeStop, TRAFFIC_ROAD } from './valleyRoadLoop'
@@ -188,7 +190,7 @@ function animateAvatar(avatar: ValleyAvatar, time: number, speed: number, direct
   avatar.head.rotation.x += (headPitch - avatar.head.rotation.x) * turnEase
 }
 
-export function createValley(mount: HTMLDivElement, names: { friendName: string; senderName: string }, callbacks: { onState: (state: ValleyState) => void; onInteract: (spot: WorldSpot) => void; onFailure: () => void; onView: (mode: CameraMode) => void; onMenu: (menu: 'map' | 'controls') => void; onMovement: (pace: MovePace | null) => void; onScenic: (view: ScenicView | null) => void }) {
+export function createValley(mount: HTMLDivElement, names: { friendName: string; senderName: string }, callbacks: { onState: (state: ValleyState) => void; onInteract: (spot: WorldSpot, plan?: PlanId) => void; onFailure: () => void; onView: (mode: CameraMode) => void; onMenu: (menu: 'map' | 'controls') => void; onMovement: (pace: MovePace | null) => void; onScenic: (view: ScenicView | null) => void }) {
   const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -222,9 +224,9 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   sun.shadow.normalBias = .064
   scene.add(sun, sun.target)
 
-  const { obstacles, rooms, archBeam, lanterns, lanternGlow, birdPerches, clouds, aquatic, road, traffic, surfaceWeather, treeDetails, fallingBlossoms, updatePetals } = buildValley(scene)
+  const { obstacles, rooms, passFrames, archBeam, lanterns, lanternGlow, birdPerches, clouds, aquatic, road, traffic, surfaceWeather, treeDetails, fallingBlossoms, updatePetals } = buildValley(scene)
   const view = createValleyCamera(camera, obstacles)
-  const reception = ROOMS.find(({ id }) => id === 'pass')!
+  const planFrames = passFrames.map(({ frame }) => frame)
   const nearbyLights = [new THREE.PointLight('#ffc87d', 17, 8, 2), new THREE.PointLight('#ffc87d', 17, 8, 2)]
   scene.add(...nearbyLights)
   const { canWalk, findPath } = makeNavigation(obstacles)
@@ -350,6 +352,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   let worldTime = 0
   let booted = false
   let forceFrame = true
+  let tappedPlan: PlanId | undefined
   let pointer: { x: number; y: number; id: number; dragging: boolean } | null = null
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -396,7 +399,12 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
     groundMarker.position.set(destination.x, groundHeight(destination.x, destination.z) + .075, destination.z)
   }
 
-  function interact() {
+  function planUnderRay() {
+    const [hit] = raycaster.intersectObjects(planFrames, false)
+    return passFrames.find(({ frame }) => frame === hit?.object)?.plan
+  }
+
+  function interact(plan?: PlanId) {
     if (paused || ride.active || !body.grounded) return
     if (atBikeStop(body.x, body.z)) {
       resetInput()
@@ -412,7 +420,11 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       route = []
       wave = 1
       if (nearby === 'himan') guideWave = 1.7
-      callbacks.onInteract(nearby)
+      if (nearby === 'pass' && !plan) {
+        raycaster.setFromCamera(pointerNdc.set(0, 0), camera)
+        plan = planUnderRay()
+      }
+      callbacks.onInteract(nearby, plan)
     }
   }
 
@@ -472,6 +484,13 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       keys.add(movement)
     }
     if (event.code === 'KeyE' && !event.repeat) interact()
+    if (!event.repeat && nearby === 'pass' && /^Digit[1-3]$/.test(event.code)) {
+      const display = passFrames[Number(event.code.slice(-1)) - 1]
+      if (display) {
+        event.preventDefault()
+        interact(display.plan)
+      }
+    }
     if (event.code === 'KeyQ' && !event.repeat) orient()
     if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') running = true
     if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) { event.preventDefault(); if (!event.repeat) jumpQueued = true }
@@ -491,6 +510,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   const canvas = renderer.domElement
   function pointerDown(event: PointerEvent) {
     if (paused || ride.active || view.scenic || document.pointerLockElement === canvas || pointer || event.button !== 0) return
+    tappedPlan = undefined
     pointer = { x: event.clientX, y: event.clientY, id: event.pointerId, dragging: false }
     canvas.setPointerCapture(event.pointerId)
   }
@@ -509,10 +529,16 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
 
   function pointerUp(event: PointerEvent) {
     if (!pointer || pointer.id !== event.pointerId) return
-    if (event.type === 'pointerup' && !pointer.dragging && !paused) {
+    const { dragging } = pointer
+    pointer = null
+    if (event.type === 'pointerup' && !dragging && !paused) {
       const bounds = canvas.getBoundingClientRect()
       pointerNdc.set((event.clientX - bounds.left) / bounds.width * 2 - 1, 1 - (event.clientY - bounds.top) / bounds.height * 2)
       raycaster.setFromCamera(pointerNdc, camera)
+      if (nearby === 'pass' && body.grounded) {
+        tappedPlan = planUnderRay()
+        if (tappedPlan) return
+      }
       for (let distance = .15; distance <= 175; distance += .58) {
         raycaster.ray.at(distance, groundHit)
         if (groundHit.y > groundHeight(groundHit.x, groundHit.z)) continue
@@ -529,7 +555,13 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
         break
       }
     }
-    pointer = null
+  }
+
+  // Let the tap reach the canvas before mounting the plan dialog.
+  function clickPlan() {
+    const plan = tappedPlan
+    tappedPlan = undefined
+    if (plan && nearby === 'pass') interact(plan)
   }
 
   function onWheel(event: WheelEvent) {
@@ -695,7 +727,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
 
   function nearSpot(position: GroundPoint, roomId: RoomId | null): WorldSpot | null {
     if (roomId) {
-      if (roomId === 'home' && Math.hypot(position.x - reception.x, position.z - reception.z + 1.15) <= 2.95) return 'pass'
+      if (roomId === 'home' && atFriendshipWall(position)) return 'pass'
       const target = roomInteractionPoint(ROOMS.find(({ id }) => id === roomId)!)
       return Math.hypot(position.x - target.x, position.z - target.z) <= 3.45 ? roomId : null
     }
@@ -847,10 +879,10 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
       updateNearbyLights(scenic ? camera.position : position)
     }
 
-    view.update(position, indoor, delta)
-    objectMarker.visible = !scenic && nearby !== null && nearby !== 'himan' && nearby !== 'memory'
+    view.update(position, indoor, delta, nearby === 'pass')
+    objectMarker.visible = !scenic && nearby !== null && nearby !== 'himan' && nearby !== 'memory' && nearby !== 'pass'
     if (currentRoom && objectMarker.visible) {
-      const site = nearby === 'pass' ? reception : ROOMS.find(({ id }) => id === currentRoom)!
+      const site = ROOMS.find(({ id }) => id === currentRoom)!
       const z = site.id === 'garden' ? site.z + site.depth / 2 - .71 : site.z - site.depth / 2 + 1.75
       objectMarker.position.set(site.x, groundHeight(site.x, z) + 1.84 + Math.sin(worldTime * 2.5) * .12, z)
       objectMarker.rotation.y = worldTime
@@ -923,6 +955,7 @@ export function createValley(mount: HTMLDivElement, names: { friendName: string;
   canvas.addEventListener('pointerup', pointerUp)
   canvas.addEventListener('pointercancel', pointerUp)
   canvas.addEventListener('lostpointercapture', pointerUp)
+  canvas.addEventListener('click', clickPlan)
   canvas.addEventListener('wheel', onWheel, { passive: false })
   canvas.addEventListener('webglcontextlost', contextLost)
   setQuality('auto')

@@ -5,6 +5,7 @@ import { BikeController } from './BikeController'
 import { ValleyAudio, ValleyDancePanel, ValleyMusicPanel } from './ValleyMusic'
 import { useValleyMusic } from './valleyMusicPlayer'
 import { fetchServerNowMs, UNLOCK_TARGET_MS } from './services/newYearClock'
+import type { PlanId } from './types/friendship'
 import { WATERFALL_LOOKOUT } from './valleyAquaticMap'
 import { VALLEY_TIMES, WEATHER_MODES } from './valleyEnvironment'
 import { DESTINATIONS, groundHeight, GUIDE, HEART_OUTLINE, isRoadside, LAKE_OUTLINE, MAP_BOUNDS, mapPosition, nearestTrail, roomInteractionPoint, ROOMS, SCENIC_VIEWS, SPAWN, TRAFFIC_ROAD, TRAFFIC_STOP, TRAILS, type ScenicView, type WorldSpot } from './valleyMap'
@@ -135,6 +136,7 @@ export function ValleyApp() {
   const music = useValleyMusic(musicVolume, musicMuted)
   const WeatherIcon = weather === 'normal' && timeOfDay === 'night' ? Moon : WEATHER_OPTIONS[weather][0]
   const [waypoint, setWaypoint] = useState<Waypoint | null>(null)
+  const [initialPlan, setInitialPlan] = useState<PlanId>()
   const [preview, setPreview] = useState(false)
   const [cameraMode, setCameraMode] = useState<CameraMode>('third person')
   const [scenic, setScenic] = useState<ScenicView | null>(null)
@@ -154,7 +156,8 @@ export function ValleyApp() {
     if (state.bike) setWaypoint(null)
   }, [])
 
-  const interact = useCallback((spot: WorldSpot) => {
+  const interact = useCallback((spot: WorldSpot, plan?: PlanId) => {
+    if (spot === 'pass') setInitialPlan(plan)
     setOverlay(spot)
     setWaypoint(null)
     setSave((current) => spot === 'himan' ? { ...current, metGuide: true } : spot === 'home' || current.visited.includes(spot) ? current : { ...current, visited: [...current.visited, spot] })
@@ -247,7 +250,7 @@ export function ValleyApp() {
   const interaction = player.nearBike ? `Ride with ${config.senderName}` : player.nearby === 'himan' ? `Talk to ${config.senderName}` : nearbyRoom ? `Open ${nearbyRoom.title}` : null
   const bike = player.bike
   const waypointRoom = ROOMS.find(({ id }) => waypoint === id)
-  const location = currentRoom?.title || (isRoadside(player.x, player.z) ? TRAFFIC_ROAD.name : nearestTrail(player.x, player.z, 1.5)?.name) || 'The valley'
+  const location = (nearbyRoom?.id === 'pass' ? nearbyRoom.title : currentRoom?.title) || (isRoadside(player.x, player.z) ? TRAFFIC_ROAD.name : nearestTrail(player.x, player.z, 1.5)?.name) || 'The valley'
   const walkingSpot = waypoint === 'waterfall' || waypoint === 'blossom-road' ? WALKING_SPOTS[waypoint] : null
   const targetLabel = waypoint === 'himan' ? config.senderName : walkingSpot?.label || waypointRoom?.title
   const overlayTitle = room?.title ?? (overlay === 'himan' ? `Welcome, ${config.friendName}!` : overlay && MENU_TITLES[overlay]) ?? ''
@@ -375,7 +378,7 @@ export function ValleyApp() {
         {overlay === 'memory' && <MemoryWall />}
         {overlay === 'terms' && <Rulebook signed={save.signedRulebook} onSign={() => setSave({ ...save, signedRulebook: true })} />}
         {overlay === 'garden' && <PromiseNote senderName={config.senderName} />}
-        {overlay === 'pass' && <div className="room-pass"><WorldPass config={config} remainingMs={remainingMs} checkingTime={false} locked={remainingMs > 0 && !preview} preview={preview} onPreview={import.meta.env.DEV ? () => setPreview(true) : undefined}
+        {overlay === 'pass' && <div className="room-pass"><WorldPass config={config} initialPlan={initialPlan} remainingMs={remainingMs} checkingTime={false} locked={remainingMs > 0 && !preview} preview={preview} onPreview={import.meta.env.DEV ? () => setPreview(true) : undefined}
           onCelebrate={() => { setCelebrating(true); client.current?.celebrate() }} /></div>}
       </WorldDialog>}
     </div>

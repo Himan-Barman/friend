@@ -35,13 +35,14 @@ export const promenadeZ = (x: number) => {
   return PROMENADE.west.z + (PROMENADE.east.z - PROMENADE.west.z) * progress + .19 * Math.sin(Math.PI * progress)
 }
 export const FOUNTAIN = { x: -8.8, z: 2.7 }
+export const FRIENDSHIP_HALL: RoomSite = { id: 'pass', title: 'Friendship Hall', district: 'Our Little Home', description: 'Choose a friendship plan at the mansion reception.', x: .6, z: -16, width: 3.6, depth: 3.6, wall: '#e0c6a0', roof: '#668d74', glow: '#ffe1a5' }
 
 export const DESTINATIONS: RoomSite[] = [
   { id: 'letter', title: 'Letter Cottage', district: 'Lantern Lane', description: 'A letter from Himan, waiting by the fireplace.', x: -33, z: -5, width: 11, depth: 9, wall: '#ebc8a6', roof: '#8d4152', glow: '#ffd4a2' },
   { id: 'memory', title: 'Memory House', district: 'Memory Road', description: 'A gallery of Brishti and Himan’s favourite memories.', x: -2, z: -43, width: 13, depth: 11, wall: '#efcfb5', roof: '#86596d', glow: '#ffe1ab' },
   { id: 'terms', title: 'The Rulebook', district: 'Oakleaf Lane', description: 'The very unofficial rules of this friendship.', x: -36, z: -28, width: 12, depth: 10, wall: '#dac097', roof: '#72524d', glow: '#ffd5a0' },
   { id: 'garden', title: 'Promise Pavilion', district: 'Petal Garden', description: 'A rose garden and lantern-lit pavilion on the heart island.', ...PAVILION, wall: '#f0d6b8', roof: '#aa5969', glow: '#ffdb9e' },
-  { id: 'pass', title: 'Friendship Hall', district: 'Our Little Home', description: 'The mansion reception for the 2027 friendship pass.', x: .6, z: -16, width: 3.6, depth: 3.6, wall: '#e0c6a0', roof: '#668d74', glow: '#ffe1a5' },
+  FRIENDSHIP_HALL,
 ]
 export const HOME: RoomSite = { id: 'home', title: 'Our Little Home', district: 'Blossom Court', description: 'The lakeside mansion and its furnished great room.', x: -7, z: -14, width: 25, depth: 18, wall: '#eed1ad', roof: '#9f5362', glow: '#ffd99a' }
 export const MANSION_STAIR = { x: HOME.x, front: HOME.z + HOME.depth / 2, width: 6.1, depth: 3.5, foot: .96 }

@@ -78,8 +78,9 @@ function Countdown({ remainingMs }: { remainingMs: number }) {
   )
 }
 
-export function WorldPass({ config, remainingMs, checkingTime, locked, preview, onPreview, onCelebrate }: {
+export function WorldPass({ config, initialPlan, remainingMs, checkingTime, locked, preview, onPreview, onCelebrate }: {
   config: PersonalizationConfig
+  initialPlan?: PlanId
   remainingMs: number
   checkingTime: boolean
   locked: boolean
@@ -88,7 +89,7 @@ export function WorldPass({ config, remainingMs, checkingTime, locked, preview, 
   onCelebrate?: () => void
 }) {
   const [pass, setPass] = useState(readPass)
-  const [selected, setSelected] = useState<PlanId>(() => pass?.selectedPlan ?? DEFAULT_PLAN.id)
+  const [selected, setSelected] = useState<PlanId>(() => initialPlan ?? pass?.selectedPlan ?? DEFAULT_PLAN.id)
   const [email, setEmail] = useState(() => pass?.friendEmail ?? '')
   const [savedEmails] = useState(loadSavedEmails)
   const [emailError, setEmailError] = useState(false)
