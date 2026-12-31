@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, AudioLines, Film, Music2, Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, AudioLines, Film, Pause, Play, Repeat, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import { MusicFilePicker } from '../../shared/MusicFilePicker'
 import type { Music } from './valleyMusicPlayer'
 import './valleyMusic.css'
@@ -63,7 +63,6 @@ export function ValleyMusicPanel({ onDance, ...props }: MusicPanelProps & { onDa
   return <div className="music-panel">
     {track && <>
       <div className="music-track">
-        <span className="music-cover" aria-hidden="true"><Music2 size={29} /></span>
         {tracks.length > 1 ? <select aria-label="Track" value={music.index} onChange={(event) => music.select(Number(event.currentTarget.value))}>
           {tracks.map(({ name, src }, index) => <option key={src} value={index}>{name}</option>)}
         </select> : <strong>{track.name}</strong>}

@@ -469,7 +469,6 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
           <PortalEditionLink />
 
           <div className="flex items-center gap-2 shrink-0">
-            <PortalMusic music={music} />
             <button
               type="button"
               onClick={() => {
@@ -811,6 +810,7 @@ function PortalContent({ config, bouquetTimeRef }: { config: PersonalizationConf
             </button>
           )}
         </p>
+        <PortalMusic music={music} />
       </footer>
     </div>
   )

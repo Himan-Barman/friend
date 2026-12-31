@@ -1,6 +1,5 @@
 .music-panel, .dance-view { display: grid; gap: 16px; min-width: 0; }
-.music-track { display: flex; align-items: center; gap: 15px; min-width: 0; }
-.music-cover { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border: 1px solid #a87390; border-radius: 8px; background: linear-gradient(145deg, #6a3855, #302706 160%); color: #ffd8c3; box-shadow: inset 0 0 0 4px #2018204d; }
+.music-track { min-width: 0; }
 .music-track strong { font-size: clamp(17px, 3.5vw, 23px); overflow-wrap: anywhere; }
 .music-track select { width: 100%; min-width: 0; padding: 9px; color: #fbe6ef; background: #2e253a; border: 1px solid #8c6a86; border-radius: 4px; font: inherit; }
 .music-controls { display: grid; gap: 10px; min-width: 0; }
@@ -14,7 +13,6 @@
 .music-playback [aria-pressed='true'] { color: #ffe5ef; border-color: #db86b0; background: #5d3455; }
 .music-watch { justify-self: start; margin-top: 3px; }
 .music-status { color: #f2c0d8; font-size: 14px; }
-.music-header-action.is-playing { color: #ffd2e6; box-shadow: inset 0 -3px 0 #cc79a5; }
 
 .world-dialog:has(.dance-view) { width: min(1080px, calc(100% - 26px)); background: #1e182c; border-color: #9d6e8d; }
 .world-dialog:has(.dance-view)::backdrop { background: #0d0917ed; }
@@ -33,7 +31,6 @@
 .dance-view .music-timeline { padding-inline: 1px; }
 @media (max-width: 640px) {
   .dance-stage { height: min(99vw, 50dvh); }
-  .music-cover { width: 54px; height: 54px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .world-dialog:has(.dance-view) .dialog-head { margin-bottom: 7px; }

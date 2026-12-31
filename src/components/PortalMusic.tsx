@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Music2, Pause, Play, X } from 'lucide-react'
+import { Pause, Play, X } from 'lucide-react'
 import { MusicFilePicker } from '../../shared/MusicFilePicker'
 import type { usePortalMusic } from '../usePortalMusic'
 
@@ -16,18 +16,17 @@ export function PortalMusic({ music }: { music: ReturnType<typeof usePortalMusic
       onPlaying={() => music.setPlaying(true)}
       onPause={() => music.setPlaying(false)}
       onError={() => { music.setPlaying(false); music.setError('This song could not be loaded.') }} />
-    <button type="button" aria-label="Music" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-[#2D1E2F] bg-[#FFF4F8] px-2.5 py-1 text-[11px] font-extrabold text-[#2D1E2F] hover:bg-[#FFE4EE] cursor-pointer transition-colors">
-      <Music2 size={16} aria-hidden="true" className={playing ? 'text-[#D9466A]' : 'text-[#7D687F]'} />
-      <span className="hidden sm:inline">Music</span>
+    <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}
+      className="mt-2 inline-flex min-h-11 items-center px-3 text-xs font-bold text-[#6E5A6F] underline underline-offset-2 hover:text-[#2D1E2F] cursor-pointer">
+      Music
     </button>
 
     <dialog ref={dialog} aria-labelledby="portal-music-title"
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm max-h-[80dvh] overflow-auto rounded-3xl border-[3px] border-[#2D1E2F] bg-[#FFF9FC] p-5 text-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] backdrop:bg-[#211427]/60"
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm max-h-[80dvh] overflow-auto rounded-3xl border-[3px] border-[#2D1E2F] bg-[#FFF9FC] p-5 text-left text-[#2D1E2F] shadow-[0_6px_0_#2D1E2F] backdrop:bg-[#211427]/60"
       onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="portal-music-title" className="flex items-center gap-2 font-display text-xl font-bold"><Music2 size={20} className="text-[#D9466A]" aria-hidden="true" /> Music</h2>
+          <h2 id="portal-music-title" className="font-display text-xl font-bold">Music</h2>
           <button type="button" aria-label="Close music" autoFocus onClick={() => dialog.current?.close()} className="grid size-11 shrink-0 place-items-center rounded-full bg-[#FFE8F0] hover:bg-[#FFD6E5] cursor-pointer"><X size={19} aria-hidden="true" /></button>
         </div>
         {track && <div className="grid gap-2">

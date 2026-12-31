@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, BookOpen, Bus, Camera, Check, ChevronLeft, ChevronRight, CloudRain, CloudSun, Crosshair, Gem, Heart, House, Map, MapPin, Moon, Music2, Navigation, RotateCcw, ScrollText, Settings, Snowflake, Sun, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Bus, Camera, Check, ChevronLeft, ChevronRight, CloudRain, CloudSun, Crosshair, Gem, Heart, House, Map, MapPin, Moon, Navigation, RotateCcw, ScrollText, Settings, Snowflake, Sun, X } from 'lucide-react'
 import { DEFAULT_PERSONALIZATION } from './data/plans'
 import { BikeController } from './BikeController'
 import { ValleyAudio, ValleyDancePanel, ValleyMusicPanel } from './ValleyMusic'
@@ -279,7 +279,6 @@ export function ValleyApp() {
           <button className="valley-button" type="button" aria-label="World Map" onClick={() => setOverlay('map')}><Map size={17} /><span>World Map</span></button>
           {status === 'ready' && <button className="valley-button valley-icon" type="button" aria-label="Scenic views" title="Scenic views" onClick={() => setOverlay('scenic')}><Camera size={18} /></button>}
           {status === 'ready' && <button className="valley-button valley-icon" type="button" aria-label="Weather and time" title={`${WEATHER_OPTIONS[weather][1]} · ${TIME_OPTIONS[timeOfDay][1]}`} onClick={() => setOverlay('weather')}><WeatherIcon size={18} /></button>}
-          <button className={`valley-button valley-icon music-header-action${music.playing ? ' is-playing' : ''}`} type="button" aria-label="Music" title={music.playing ? `Playing ${music.track?.name}` : 'Valley music'} onClick={() => setOverlay('music')}><Music2 size={18} /></button>
           <button className="valley-button valley-icon" type="button" aria-label="Settings and controls" onClick={() => setOverlay('controls')}><Settings size={18} /></button>
         </div>
       </header>
@@ -297,7 +296,6 @@ export function ValleyApp() {
           <span aria-live="polite">{SCENIC_VIEWS[scenicIndex].label}</span>
           <button className="valley-button valley-icon" type="button" onClick={() => cycleScenic(1)} aria-label="Next scenic view"><ChevronRight size={19} /></button>
           <button className="valley-button valley-icon" type="button" aria-label="Weather and time" onClick={() => setOverlay('weather')}><WeatherIcon size={17} /></button>
-          <button className="valley-button valley-icon" type="button" aria-label="Music" onClick={() => setOverlay('music')}><Music2 size={17} /></button>
           <button className="valley-button valley-icon" type="button" onClick={() => client.current?.setScenic(null)} aria-label="Return to exploration"><X size={18} /></button>
         </nav>}
 
@@ -361,6 +359,7 @@ export function ValleyApp() {
           </div></fieldset>
         </div>}
         {overlay === 'controls' && <div className="controls-dialog">
+          <button className="button button--glass" type="button" onClick={() => setOverlay('music')}>Music</button>
           <label className="valley-setting"><span id="graphics-setting-label">Graphics</span><select aria-labelledby="graphics-setting-label" value={quality} onChange={(event) => setSave({ ...save, quality: event.target.value as Quality })}>{QUALITY.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
           <label className="valley-setting"><span id="look-sensitivity-label">Look sensitivity</span><input aria-labelledby="look-sensitivity-label" type="range" min="0.55" max="1.65" step="0.05" value={sensitivity} onChange={(event) => setSave({ ...save, sensitivity: event.target.valueAsNumber })} /></label>
           <label className="valley-setting valley-setting--check"><span>Show movement thumbstick</span><input type="checkbox" checked={thumbstick} onChange={(event) => setSave({ ...save, thumbstick: event.target.checked })} /></label>
